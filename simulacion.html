@@ -7,11 +7,11 @@
   <meta name="robots" content="noindex">
   <title>Un día en Acatlán · Mapa integrado</title>
   <script>
-    const destino = new URL("index.html", location.href);
+    const destino = new URL("cinematografico.html", location.href);
     for (const [clave, valor] of new URLSearchParams(location.search)) destino.searchParams.append(clave, valor);
     destino.hash = "contenido";
     location.replace(destino);
   </script>
 </head>
-<body><p>Esta vista ahora forma parte del campus. <a href="index.html#contenido">Abrir el mapa integrado</a>.</p></body>
+<body><p>Esta vista ahora forma parte del campus. <a href="cinematografico.html#contenido">Abrir el mapa integrado</a>.</p></body>
 </html>

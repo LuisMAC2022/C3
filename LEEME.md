@@ -1,7 +1,14 @@
 # Mapa de Cálculo 3
 
-Desde la raíz, ejecuta `python3 -m http.server` y abre el mapa en
-`http://localhost:8000/`. Para capturar coordenadas usa `?coords=1`.
+Abre `index.html` para consultar los cuatro cuadernos. La portada y su menú
+usan solo HTML y CSS y se pueden abrir directamente, sin JavaScript.
+Al actualizar un cuaderno, actualiza el enlace en la portada y en el
+`resultados.json` de su ficha.
+
+Para usar el modo cinematográfico y las herramientas, ejecuta
+`python3 -m http.server` en la raíz y abre `http://localhost:8000/`.
+El menú superior lleva a `cinematografico.html`; para capturar coordenadas usa
+`cinematografico.html?coords=1`.
 
 Descomprime `entrega_<id>.zip` dentro de `data/<id>/` y recarga. Los puntos del
 problema de basura usan la categoría `Contenedores de PET`.
@@ -11,7 +18,7 @@ trabajo. La entrega final sustituye el `resultados.json` de su carpeta.
 
 ## Presentación
 
-La portada es una película corta sobre el mapa: un día en el campus, con un
+El modo cinematográfico es una película corta sobre el mapa: un día en el campus, con un
 problema por escena (parada, estacionamiento, botella, charco) y al final la
 simulación completa. Se avanza deslizando o, para proyectar, con las flechas,
 espacio o AvPág; `F` activa la pantalla completa. En la escena final, tocar el

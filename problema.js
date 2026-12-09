@@ -150,12 +150,12 @@ function showPlan(problem, data) {
 async function show() {
   if (!problemIds.includes(id)) { report.textContent = "Elige un problema desde el mapa."; return; }
   const title = document.querySelector("#title");
-  document.querySelector(".back").href = `index.html?problema=${id}#contenido`;
+  document.querySelector(".back").href = `cinematografico.html?problema=${id}#contenido`;
   title.textContent = labels[id];
   if (id === "basura") {
     document.title = labels[id] + " | Cálculo 3";
     const mapLink = node("a", "Ver mapa de cafeterías y contenedores");
-    mapLink.href = "index.html?problema=basura#contenido";
+    mapLink.href = "cinematografico.html?problema=basura#contenido";
     const mapNav = node("p");
     mapNav.append(mapLink);
     title.parentElement.after(mapNav);

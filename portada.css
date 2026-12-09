@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  --fondo: #f5f4ef;
+  --superficie: #fffefa;
+  --tinta: #172720;
+  --secundario: #4b5a52;
+  --linea: #d9dfd6;
+  --marca: #164f38;
+  --foco: #005cc5;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+.wrap { width: min(68rem, calc(100% - 2 * clamp(1rem, 5vw, 3.25rem))); margin-inline: auto; }
+.skip { position: fixed; top: 1rem; left: 1rem; z-index: 3; padding: .75rem; background: var(--superficie); }
+.skip:not(:focus) { transform: translateY(-200%); }
+
+.site-header { border-bottom: 1px solid var(--linea); background: var(--superficie); }
+.nav { min-height: 4.25rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.brand { display: flex; align-items: center; gap: .65rem; font-weight: 740; text-decoration: none; line-height: 1.1; }
+.brand small { display: block; padding-top: .2rem; color: var(--secundario); font-size: .75rem; font-weight: 500; }
+.brand-mark { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: .5rem; color: #fff; background: var(--marca); font: 700 .95rem Georgia, serif; }
+.menu { position: relative; }
+.menu summary { display: list-item; min-height: 44px; padding: .55rem .85rem; border: 1px solid var(--linea); border-radius: .5rem; font-weight: 650; cursor: pointer; }
+.menu[open] summary, .menu summary:hover { border-color: var(--marca); }
+.menu ul {
+  position: absolute; z-index: 2; inset: calc(100% + .4rem) 0 auto auto;
+  width: min(16rem, 84vw); margin: 0; padding: .35rem; list-style: none;
+  border: 1px solid var(--linea); border-radius: .6rem; background: var(--superficie);
+  box-shadow: 0 .5rem 1.75rem #1727201c;
+}
+.menu a { display: flex; align-items: center; min-height: 44px; padding: .55rem .65rem; border-radius: .35rem; text-decoration: none; }
+.menu a:hover, .menu a:focus-visible { background: #e8f0e9; }
+
+.intro { padding-block: clamp(1.8rem, 5.5vw, 4rem) clamp(1.3rem, 3vw, 2.15rem); }
+.eyebrow { margin: 0 0 .4rem; color: var(--marca); font-size: .74rem; font-weight: 780; letter-spacing: .09em; text-transform: uppercase; }
+h1 { margin: 0; font: 700 clamp(2.2rem, 5.6vw, 4.35rem)/1.04 Georgia, serif; letter-spacing: -.045em; }
+.intro p:last-child { max-width: 54ch; margin: .8rem 0 0; color: var(--secundario); font-size: clamp(1rem, 2vw, 1.13rem); }
+
+.cuadernos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; padding: 0; margin: 0; list-style: none; }
+.cuaderno {
+  --acento: #154e38;
+  display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: .4rem;
+  padding: clamp(.95rem, 2.5vw, 1.4rem);
+  background: var(--superficie); border: 1px solid var(--linea);
+  border-top: 3px solid var(--acento); border-radius: .7rem;
+}
+.directo { --acento: #553d86; }
+.estacionamiento { --acento: #784619; }
+.agua { --acento: #165477; }
+.cuaderno h2 { margin: 0; font: 700 clamp(1.25rem, 3vw, 1.65rem)/1.2 Georgia, serif; }
+.cuaderno p { margin: 0; color: var(--secundario); }
+.cuaderno a {
+  display: inline-flex; align-items: center; gap: .7rem; min-height: 44px; margin-top: .25rem;
+  padding: .45rem .75rem; border: 1px solid var(--acento); border-radius: .42rem;
+  color: var(--acento); font-weight: 750; font-size: .9rem; text-decoration: none;
+}
+.cuaderno a:hover, .cuaderno a:focus-visible { color: #fff; background: var(--acento); }
+.salida { position: relative; width: .68rem; height: .68rem; flex: none; }
+.salida::before { content: ""; position: absolute; top: 0; right: 0; width: .4rem; height: .4rem; border-top: 1.5px solid; border-right: 1.5px solid; }
+.salida::after { content: ""; position: absolute; bottom: 0; left: 0; width: .83rem; border-top: 1.5px solid; transform: rotate(-45deg); transform-origin: left; }
+.site-footer { margin-top: clamp(1.6rem, 4vw, 2.4rem); padding-block: .9rem 1.25rem; border-top: 1px solid var(--linea); }
+.site-footer p { margin: 0; color: var(--secundario); font-size: .85rem; }
+@media (max-width: 40rem) { .cuadernos { grid-template-columns: 1fr; gap: .7rem; } }
