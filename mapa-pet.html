@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <meta name="robots" content="noindex">
+  <title>Mapa del PET · Mapa integrado</title>
+  <script>
+    const destino = new URL("index.html", location.href);
+    for (const [clave, valor] of new URLSearchParams(location.search)) destino.searchParams.append(clave, valor);
+    destino.searchParams.set('problema', 'basura');
+    destino.hash = "contenido";
+    location.replace(destino);
+  </script>
+</head>
+<body><p>Esta vista ahora forma parte del campus. <a href="index.html?problema=basura#contenido">Abrir el mapa integrado</a>.</p></body>
+</html>
