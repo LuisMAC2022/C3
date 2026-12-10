@@ -298,7 +298,11 @@
       growPuddle(44);
     }
     layers.links.classList.toggle("on", name === "todos" || name === "creditos");
-    if (quiet) settleInstantly();
+    if (quiet) {
+      emitters = [];
+      for (const a of agents) if (a.kind !== "hero") a.leaving = true;
+      settleInstantly();
+    }
   }
 
   function curve(from, to) {
@@ -478,7 +482,7 @@
       r.el.setAttribute("ry", (r.max * k * .5).toFixed(1));
       r.el.setAttribute("opacity", (1 - k).toFixed(2));
     }
-    if (raining) drawRain(dt);
+    if (raining && !quiet) drawRain(dt);
   }
 
   function pulse(p) {
@@ -570,7 +574,7 @@
 
   // ---------- Juego: en la escena final, tocar el mapa trae a alguien más ----------
   stage.addEventListener("click", event => {
-    if (scene !== "todos" && scene !== "creditos") return;
+    if (quiet || scene !== "todos" && scene !== "creditos") return;
     const rect = stage.getBoundingClientRect();
     const x = (event.clientX - rect.left - cam.tx) / cam.s;
     const y = (event.clientY - rect.top - cam.ty) / cam.s;
@@ -594,7 +598,7 @@
     if (next || prev) {
       event.preventDefault();
       const j = Math.max(0, Math.min(beats.length - 1, i + (next ? 1 : -1)));
-      if (next && i === beats.length - 1) document.querySelector("#contenido")?.scrollIntoView({ behavior: "smooth" });
+      if (next && i === beats.length - 1) document.querySelector("#contenido")?.scrollIntoView({ behavior: quiet ? "auto" : "smooth" });
       else goTo(beats[j]);
     }
     if (event.key === "f" || event.key === "F") {
