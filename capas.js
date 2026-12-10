@@ -14,75 +14,87 @@
     fes_directo: {
       idea: "Imagina que cada minuto cuentas cuántas personas llegan a la parada. Si dibujas esos conteos a lo largo de la mañana, aparece una curva: baja de madrugada, sube antes de la primera clase y vuelve a bajar. El área bajo la curva entre dos horas es exactamente cuánta gente llegó en ese rato.",
       prueba: "Mueve el inicio y el final del intervalo. Luego cambia el número de rectángulos: con pocos, la cuenta es tosca; con muchos, se pega al área verdadera.",
-      formula: String.raw`N(a,b)=\int_a^b \lambda(t)\,dt \qquad\qquad \lambda'(t^*)=0,\ \ \lambda''(t^*)<0`,
+      formula: String.raw`\begin{gathered}
+        D=\{(x,y):0\le x\le 20,\ 0\le y\le 4+2\sin(\pi x/20)\},\quad |D|=80+80/\pi\\
+        f_h(x,y)=\rho_{\mathrm{base}}+A\exp\left(-\frac{(x-10)^2}{40}-\frac{(y-1)^2}{8}\right),\quad Q_h=\iint_D f_h\,dA\\
+        C=35\lfloor 60/T\rfloor,\qquad \text{saturación}=Q_h/C,\qquad \text{fila}=\max(0,Q_h-C)
+      \end{gathered}`,
       simbolos: [
-        [String.raw`t`, "La hora del día, medida en minutos."],
-        [String.raw`\lambda(t)`, "Qué tan rápido llega gente en ese instante: personas por minuto."],
-        [String.raw`N(a,b)`, "Cuántas personas esperamos entre la hora a y la hora b."],
-        [String.raw`t^*`, "La hora pico: donde la curva deja de subir y empieza a bajar."]
+        [String.raw`D,\ |D|`, "Región de la parada y su área en metros cuadrados."],
+        [String.raw`h,\ f_h`, "Ventana de una hora y densidad de estudiantes que llegan a la parada, por metro cuadrado y por hora."],
+        [String.raw`\rho_{\mathrm{base}},\ A`, "Densidad de fondo y amplitud de la concentración cerca del centro de mayor afluencia."],
+        [String.raw`Q_h`, "Estudiantes que llegan a la parada durante la hora para salir del campus hacia Cuatro Caminos."],
+        [String.raw`T,\ C`, "Intervalo entre micros, en minutos, y capacidad estimada de transporte por hora."]
       ],
       porque: [
-        String.raw`En un intervalo corto $[t_i,\,t_i+\Delta t]$ la tasa casi no cambia, así que llegan aproximadamente $\lambda(t_i)\,\Delta t$ personas. Sumando todos los intervalos se obtiene la suma de Riemann $\sum_i \lambda(t_i)\,\Delta t$.`,
-        String.raw`Si $\lambda$ es continua en $[a,b]$, es integrable y esas sumas convergen a $\int_a^b \lambda(t)\,dt$ cuando $\Delta t\to 0$. Con $\Lambda(t)=\int_{t_0}^{t}\lambda(s)\,ds$, el teorema fundamental del cálculo da $N(a,b)=\Lambda(b)-\Lambda(a)$ y $\Lambda'(t)=\lambda(t)$: la tasa es la derivada del acumulado.`,
-        String.raw`El pico es un máximo de $\lambda$. En un punto interior y con $\lambda$ derivable, el máximo cumple $\lambda'(t^*)=0$; el criterio de la segunda derivada ($\lambda''(t^*)<0$) lo distingue de un mínimo. También deben revisarse los extremos del intervalo.`,
-        String.raw`Para quien quiera ir más lejos: si las llegadas son independientes, el conteo es un proceso de Poisson no homogéneo y $N(a,b)$ sigue una distribución de Poisson con media y varianza $\int_a^b\lambda(t)\,dt$. La integral no es solo un promedio: también dice cuánto puede variar un día respecto a otro.`
+        String.raw`Por Fubini, integrar la constante $1$ primero en $y$ da la altura $4+2\sin(\pi x/20)$. La integral en $x$ da el área exacta $80+80/\pi\approx 105.46\ \mathrm{m}^2$; el cuaderno la contrasta con sumas de Riemann y de Darboux.`,
+        String.raw`En cada subregión, la densidad por el área aproxima cuántos estudiantes llegan allí por hora. Al sumar sobre toda $D$, la integral doble da $Q_h$. El pico se identifica al comparar las tres ventanas del cuaderno, no derivando una curva en el tiempo.`,
+        String.raw`La parte entera de $60/T$ da cuántas salidas completas caben en una hora. Cada micro transporta hasta 35 estudiantes; por eso la demanda que rebasa $C$ queda en fila. Si la saturación es menor del 85 %, el estado es FLUIDO; del 85 % al 100 %, AL LÍMITE; y por encima del 100 %, SATURADO.`,
+        "Este es el modelo del equipo; el planteamiento original se explica en «Del plan a la entrega»."
       ],
       supuestos: [
-        "No hay mediciones del servicio: la curva se construye desde los horarios de clase y se declara como supuesto.",
-        "Una sola parada y un día típico de clases.",
-        "Las llegadas se tratan como independientes entre sí (grupos que llegan juntos rompen este supuesto).",
-        "El resultado describe el modelo, no predice la demanda real; con conteos en la parada se podría calibrar."
+        "Se modelan salidas del campus hacia Cuatro Caminos: son llegadas a la parada para abordar, no llegadas matutinas al campus.",
+        "La forma de la parada, las densidades y la frecuencia de micros son supuestos, no mediciones.",
+        "Dentro de cada ventana se usan la misma densidad y el mismo intervalo entre micros; su capacidad individual se supone constante.",
+        "La matrícula de MAC es un dato; dividirla en dos turnos y usar el turno mayor es un supuesto."
       ],
       juguete: curvaLlegadas
     },
     estacionamiento: {
       idea: "Un coche estacionado ocupa un rectángulo. Pero un estacionamiento no es solo cajones: también necesita pasillos para entrar y salir. La pregunta es cuánta superficie hace falta para que quepa la gente que llega en coche, sumando ambas cosas.",
       prueba: "Sube la demanda y mira cómo crece el estacionamiento. Luego cambia la parte que se dedica a pasillos: la misma cantidad de coches necesita mucho más espacio.",
-      formula: String.raw`A(R)=\iint_R dA=\int_{x_0}^{x_1}\!\big(g(x)-f(x)\big)\,dx \qquad n_{\max}=\left\lfloor\frac{(1-\rho)\,A(R)}{w\,\ell}\right\rfloor \qquad A_{\text{nec}}(D)=\frac{D\,w\,\ell}{1-\rho}`,
+      formula: String.raw`\begin{gathered}
+        |B|=\iint_{\mathbb R^2}\mathbf{1}_B\,dA,\qquad n_i=\left\lfloor\frac{L_i-2r}{a}\right\rfloor,\qquad C=2\sum_i n_i\\
+        A(D)=\left\lceil\frac{D+1}{2}\right\rceil a(2b+p)
+      \end{gathered}`,
       simbolos: [
-        [String.raw`R`, "La región del estacionamiento dibujada en el plano."],
-        [String.raw`f(x),\,g(x)`, "Los bordes inferior y superior de esa región."],
-        [String.raw`w,\ \ell`, "Ancho y largo de un cajón."],
-        [String.raw`\rho`, "La fracción del área que se va en pasillos y circulación."],
-        [String.raw`D`, "Cuántos coches llegan en un escenario de demanda."]
+        [String.raw`B,\ \mathbf{1}_B`, "Uno de los cuatro bloques del estacionamiento A y su función indicadora: uno dentro del bloque, cero fuera."],
+        [String.raw`L_i,\ r`, "Longitud del pasillo interior i y margen de maniobra de 3 m en cada extremo."],
+        [String.raw`a,\ b,\ p`, "Ancho y fondo del cajón (2.5 m y 5 m) y ancho del pasillo compartido (6 m)."],
+        [String.raw`n_i,\ C`, "Parejas de cajones en el pasillo i y capacidad total del sector."],
+        [String.raw`D,\ A(D)`, "Autos que demandan lugar simultáneamente y área de módulos requerida para alojarlos dejando al menos un lugar libre."]
       ],
       porque: [
-        String.raw`El área de una región es la integral doble de la función constante $1$: se cubre $R$ con rectángulos pequeños $\Delta A$ y se suman sus áreas. Si la región es acotada y su frontera tiene área cero, esas sumas convergen y el límite es $A(R)$.`,
-        String.raw`Si $R=\{(x,y):x_0\le x\le x_1,\ f(x)\le y\le g(x)\}$ con $f\le g$ continuas, el teorema de Fubini permite integrar primero en $y$: $\int_{f(x)}^{g(x)}dy=g(x)-f(x)$, que es la altura de la región en cada $x$.`,
-        String.raw`Los cajones son rectángulos disjuntos de área $w\ell$ dentro del área útil $(1-\rho)A(R)$, así que $n\,w\ell\le(1-\rho)A(R)$. Por eso $n_{\max}$ es una cota superior: la forma real del terreno puede hacer que quepan menos.`,
-        String.raw`Despejando la misma desigualdad para un escenario con $D$ coches se obtiene el área mínima necesaria $A_{\text{nec}}(D)$. Comparar $A_{\text{nec}}(D)$ con $A(R)$ dice si el estacionamiento alcanza.`
+        String.raw`La integral doble de $1$ en el bloque, extendida por cero fuera de él, mide su superficie. Su frontera poligonal permite separar el bloque en franjas de tipo I entre las abscisas de los vértices.`,
+        String.raw`Por Fubini, integrar primero en $y$ da la altura ocupada en cada franja. La altura varía linealmente entre vértices, así que el producto de la altura en el punto medio por el ancho integra exactamente esa franja. Sumar da el área bruta de los bloques, no el área de cajones disponibles.`,
+        String.raw`En cada pasillo se descuentan los dos márgenes y se toman únicamente parejas completas de ancho $a$. Dos cajones enfrentados y su pasillo forman un módulo de área $a(2b+p)=40\ \mathrm{m}^2$. El redondeo hacia arriba asegura módulos completos para $D$ autos y un cajón adicional de reserva.`,
+        "Este es el modelo del equipo; el planteamiento original se explica en «Del plan a la entrega»."
       ],
       supuestos: [
-        "Un solo estacionamiento y un conjunto acotado de escenarios de demanda.",
-        "Todos los cajones son iguales y la fracción de pasillos es constante.",
-        "La capacidad es una cota: no garantiza que siempre haya lugares libres.",
-        "En el juguete se usa un cajón de 2.5 × 5 m como ejemplo."
+        "Se estudian los tres pasillos interiores del sector de alumnos de MAC del estacionamiento A, no todo el estacionamiento.",
+        "Los bloques se trazaron sobre una captura de Google Maps con escala de 20 m por 90 píxeles; el área bruta se mide entre ejes.",
+        "Se suponen dos turnos que reparten la matrícula por igual, sin traslape, y como máximo un vehículo por estudiante.",
+        "Los cajones tienen dimensiones uniformes y se reserva al menos un lugar. No se cuentan lugares improvisados fuera de los módulos."
       ],
       juguete: cajones
     },
     basura: {
       idea: "Ata un hilo desde cada cafetería hasta el contenedor, y que cada hilo jale con la fuerza de cuánta gente sale de esa cafetería. Si sueltas el contenedor, se mueve solo hasta que los jalones se equilibran. Ese punto de equilibrio es donde la distancia total que camina la gente es la menor posible.",
       prueba: "Arrastra el contenedor a donde quieras y mira cómo cambia la distancia total. Luego pulsa «Soltar» y deja que los hilos lo lleven al equilibrio.",
-      formula: String.raw`C(x,y)=\sum_{i=1}^{m} w_i\sqrt{(x-x_i)^2+(y-y_i)^2} \qquad \nabla C(p)=\sum_{i=1}^{m} w_i\,\frac{p-p_i}{\lVert p-p_i\rVert}=\mathbf 0`,
+      formula: String.raw`\begin{gathered}
+        C(x,y)=\sum_i w_i\big[(x-x_i)^2+(y-y_i)^2\big]\\
+        \nabla C(p)=2\sum_i w_i(p-p_i),\qquad
+        p^*=\frac{\sum_i w_i p_i}{\sum_i w_i},\qquad
+        \nabla^2 C=2\left(\sum_i w_i\right)I
+      \end{gathered}`,
       simbolos: [
-        [String.raw`p=(x,y)`, "Dónde ponemos el contenedor."],
-        [String.raw`p_i=(x_i,y_i)`, "Dónde está la cafetería i."],
-        [String.raw`w_i`, "Qué tanto pesa esa cafetería: cuánta gente o cuántas botellas genera."],
-        [String.raw`C(x,y)`, "La distancia total caminada, ponderada por la gente de cada cafetería."],
-        [String.raw`\nabla C`, "Hacia dónde crece más rápido esa distancia; su contrario es hacia dónde conviene moverse."]
+        [String.raw`p=(x,y),\ p_i=(x_i,y_i)`, "Ubicación del contenedor y de la cafetería i en el mapa."],
+        [String.raw`w_i`, "Peso asignado a la cafetería i; por defecto, todas pesan uno."],
+        [String.raw`C(x,y)`, "Suma ponderada de distancias euclidianas al cuadrado dentro del grupo asignado."],
+        [String.raw`p^*,\ I`, "Centroide ponderado del grupo y matriz identidad de la hessiana."],
+        [String.raw`k`, "Número de contenedores que se van a ubicar."]
       ],
       porque: [
-        String.raw`Cada término $w_i\lVert p-p_i\rVert$ es una distancia por un peso. Su gradiente es $w_i$ por el vector unitario que apunta de la cafetería hacia el contenedor; sumarlos es sumar los jalones de los hilos. $\nabla C(p^*)=\mathbf 0$ significa que las fuerzas se cancelan: es el equilibrio del dispositivo de Varignon.`,
-        String.raw`La norma es convexa y una suma con pesos $w_i\ge 0$ de funciones convexas es convexa. Por eso todo punto crítico de $C$ es un mínimo global, y si las cafeterías no están todas sobre una recta el mínimo es único.`,
-        String.raw`$C$ no es derivable en las cafeterías mismas. Una cafetería $p_k$ es el óptimo si y solo si $\big\lVert\sum_{i\ne k} w_i\,\frac{p_k-p_i}{\lVert p_k-p_i\rVert}\big\rVert\le w_k$: su propio peso aguanta el jalón de las demás.`,
-        String.raw`No hay fórmula cerrada en general. Igualando el gradiente a cero y despejando $p$ se obtiene la iteración de Weiszfeld, $p_{k+1}=\dfrac{\sum_i w_i\,p_i/\lVert p_k-p_i\rVert}{\sum_i w_i/\lVert p_k-p_i\rVert}$, que es la que anima el botón «Soltar». Si se usan distancias al cuadrado, el gradiente $2\sum_i w_i(p-p_i)$ se anula en el centroide ponderado, que sí tiene fórmula cerrada.`,
-        String.raw`Con varios contenedores, cada cafetería se asigna al más cercano (eso parte el mapa en regiones de Voronoi) y se reubica cada contenedor en su región; repetir converge a un mínimo local, no necesariamente global.`
+        String.raw`El cuadrado de la distancia elimina la raíz: $C$ es un polinomio de clase $C^\infty$ incluso sobre las cafeterías. Anular el gradiente da el centroide ponderado; la hessiana es positiva definida si la suma de pesos es positiva, de modo que es el mínimo global de un grupo no vacío.`,
+        String.raw`Para $k$ contenedores, el cuaderno asigna cada cafetería al más cercano y aplica descenso por gradiente con derivadas estimadas por diferencias centradas. Reubica contenedores de grupos vacíos y compara arranques con todas las combinaciones de $k$ cafeterías.`,
+        String.raw`La comparación final reporta la suma de distancias en línea recta de cada cafetería a su contenedor más cercano. Esa métrica no es la misma que el costo cuadrático que se minimiza.`,
+        "Este es el modelo del equipo; el planteamiento original se explica en «Del plan a la entrega»."
       ],
       supuestos: [
-        "La distancia es en línea recta; los andadores reales pueden alargar el recorrido.",
-        "Las cafeterías son los únicos puntos donde se genera basura, sin contar los edificios.",
-        "Los pesos de cada cafetería son supuestos hasta tener conteos.",
-        "Se estudia una zona delimitada y un número fijo de contenedores."
+        "El cuaderno usa las 12 cafeterías y los 16 contenedores de referencia del mapa.",
+        "Los pesos son iguales mientras no se disponga de flujos distintos por cafetería.",
+        "Se consideran de 1 a 6 contenedores, con 3 por defecto.",
+        "Se mide distancia euclidiana en unidades del mapa, no recorridos por andadores; la conversión a metros no está calibrada."
       ],
       juguete: hilos
     },
@@ -127,7 +139,7 @@
   };
 
   const c1 = nivel(1, "La idea", "Para cualquier persona", true);
-  c1.innerHTML = `<p class="idea">${capa.idea}</p><p class="prueba">${capa.prueba}</p><figure class="juguete"></figure><p class="ejemplo">Números de ejemplo. Los del equipo aparecen abajo, en la entrega.</p>`;
+  c1.innerHTML = `<p class="idea">${capa.idea}</p><p class="prueba">${capa.prueba}</p><figure class="juguete"></figure><p class="ejemplo">Ilustra la idea del planteamiento original; los números del equipo están en la entrega.</p>`;
   capa.juguete(c1.querySelector(".juguete"));
 
   const c2 = nivel(2, "La fórmula", "Cada símbolo, en palabras");
