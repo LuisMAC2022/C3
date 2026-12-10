@@ -2,12 +2,136 @@
   "problema": {
     "id": "estacionamiento",
     "titulo": "Capacidad del estacionamiento",
-    "pregunta": "¿Cuántos vehículos puede admitir el estacionamiento y qué área se necesita para atender distintos escenarios de demanda?"
+    "pregunta": "¿Cuántos autos de estudiantes de MAC caben en los tres pasillos interiores del sector de alumnos del estacionamiento A y qué área se necesita para una demanda simultánea D dejando al menos un lugar libre?",
+    "autores": [
+      "Miranda Mateo Héctor Adolfo",
+      "López Blancas Tania",
+      "Marcelino Policarpo David",
+      "Martínez Arana Luis Daniel",
+      "Lara Ibarra Eduardo Federico",
+      "Carrillo Acevedo Michelle",
+      "Mendoza Guerrero Diego",
+      "Soria Zepeda Valeria Ivonne"
+    ]
   },
-  "modelo": "Se representará el estacionamiento como una región del plano. El modelo considerará las dimensiones de los cajones y el espacio necesario para circular. Se usarán funciones de varias variables e integrales dobles para calcular áreas en los escenarios de demanda. El programa en Python implementará el cálculo de las integrales dobles.",
   "colab": "https://colab.research.google.com/drive/164K_LtDV3kNRkqjvpBoBXu8nYtYJbQp0?usp=sharing",
-  "plan": {
-    "alcance": "El estudio se limita a un estacionamiento y a un conjunto acotado de escenarios. No evalúa todo el campus ni permite garantizar que siempre haya lugares libres.",
-    "entrega": "Una estimación de la capacidad y del área necesaria para cada escenario de demanda, con los supuestos del modelo."
-  }
+  "modelo": "Se trazaron cuatro bloques poligonales sobre una captura de Google Maps a escala de 20 m por 90 px. Para cada bloque se integra $f=1$, extendida por cero fuera del bloque: por Fubini se corta en regiones de tipo I y se aplica la regla del punto medio entre vértices, exacta para bordes rectos. Los tres pasillos admiten $C=2\\sum_i\\lfloor(L_i-2r)/a\\rfloor$ cajones, con ancho de cajón $a=2.5$ m y margen $r=3$ m por extremo. Para $D$ autos y al menos un lugar de reserva, $A(D)=\\lceil(D+1)/2\\rceil\\,a(2b+p)$, con fondo $b=5$ m y ancho del pasillo $p=6$ m.",
+  "puente": {
+    "planeado": "**Modelo previsto:** Se representará el estacionamiento como una región del plano. El modelo considerará las dimensiones de los cajones y el espacio necesario para circular. Se usarán funciones de varias variables e integrales dobles para calcular áreas en los escenarios de demanda. El programa en Python implementará el cálculo de las integrales dobles.\n\n**Alcance:** El estudio se limita a un estacionamiento y a un conjunto acotado de escenarios. No evalúa todo el campus ni permite garantizar que siempre haya lugares libres.\n\n**Entrega prevista:** Una estimación de la capacidad y del área necesaria para cada escenario de demanda, con los supuestos del modelo.",
+    "entregado": "El cuaderno **Estacionamiento_A_4_bloques** acota el problema a los tres pasillos interiores del sector de alumnos del estacionamiento A, con demanda de estudiantes de MAC. Mide los cuatro bloques y cuenta módulos de dos cajones con un pasillo compartido.",
+    "por_que": "En lugar de representar la circulación por una fracción del área $\\rho$, el equipo mide un módulo geométrico que incluye los cajones y el pasillo. La simulación web dibuja 33 cuadros de unos 10 autos (aproximadamente 330) para representar todo el estacionamiento. La ficha estudia la sección de MAC, no ese conjunto completo; las cifras responden a alcances distintos.",
+    "conexion": "Para conectar ambos modelos, la demanda $D$ puede obtenerse de la población simulada: el máximo de autos de MAC estacionados al mismo tiempo durante la jornada reemplazaría el valor escrito a mano."
+  },
+  "resultados": [
+    {
+      "nombre": "Área bruta de los cuatro bloques",
+      "valor": "≈ 2,332",
+      "unidad": "m²",
+      "descripcion": "Área medida entre los ejes de las calles."
+    },
+    {
+      "nombre": "Parejas por pasillo",
+      "valor": "10",
+      "unidad": "parejas",
+      "descripcion": "Se descuentan los márgenes de maniobra de ambos extremos."
+    },
+    {
+      "nombre": "Capacidad",
+      "valor": "60",
+      "unidad": "cajones",
+      "descripcion": "Capacidad conjunta de los tres pasillos interiores."
+    },
+    {
+      "nombre": "Área por pareja",
+      "valor": "40",
+      "unidad": "m²",
+      "descripcion": "Incluye el pasillo compartido."
+    },
+    {
+      "nombre": "Demanda de 59 autos",
+      "valor": "1,200",
+      "unidad": "m²",
+      "descripcion": "1 cajón libre y 0 autos sin lugar."
+    },
+    {
+      "nombre": "Demanda de 60 autos",
+      "valor": "1,240",
+      "unidad": "m²",
+      "descripcion": "0 cajones libres; falta 1 lugar para la reserva."
+    },
+    {
+      "nombre": "Demanda de 61 autos",
+      "valor": "1,240",
+      "unidad": "m²",
+      "descripcion": "1 auto sin lugar; faltan 2 lugares si se incluye la reserva."
+    }
+  ],
+  "figuras": {},
+  "datos": [
+    {
+      "nombre": "Escala de la captura",
+      "valor": "20 m / 90 px",
+      "unidad": "",
+      "fuente": "[1]",
+      "nota": "Escala usada para trazar y medir los bloques."
+    },
+    {
+      "nombre": "Matrícula de MAC 2025-II",
+      "valor": "1,367",
+      "unidad": "estudiantes",
+      "fuente": "[2]",
+      "nota": "Dato del informe; no es un conteo de autos."
+    },
+    {
+      "nombre": "Turnos",
+      "valor": "50/50",
+      "unidad": "",
+      "fuente": "Supuesto",
+      "nota": "Dos turnos sin traslape; hasta 684 estudiantes en el turno mayor."
+    },
+    {
+      "nombre": "Vehículos por estudiante",
+      "valor": "Hasta 1",
+      "unidad": "vehículo",
+      "fuente": "Supuesto",
+      "nota": "Límite para plantear escenarios, no un conteo de vehículos."
+    }
+  ],
+  "conclusion": "La sección estudiada admite 60 autos. Con una reserva de un lugar, la demanda simultánea máxima cubierta es de 59 autos.",
+  "referencias": {
+    "[1]": {
+      "apa": "Google. (s. f.). [Captura satelital de Google Maps del estacionamiento A de la FES Acatlán, 19.4817249, −99.247225, nivel de zoom 19]. Recuperada el 9 de diciembre de 2026.",
+      "enlace": "https://www.google.com/maps/@19.4817249,-99.247225,19z",
+      "verificada": false
+    },
+    "[2]": {
+      "apa": "Facultad de Estudios Superiores Acatlán, Universidad Nacional Autónoma de México. (2025). Matrícula de licenciatura 2025-II. En Informe de actividades 2024–2025 (p. 10).",
+      "enlace": "https://web.planeacion.unam.mx/informes/PDF/FESA-2024-2025.pdf",
+      "verificada": true
+    },
+    "[3]": {
+      "apa": "Carrillo Acevedo, Molina Muñoz, & Miranda Mateo. (s. f.). Apuntes de Cálculo III (caps. 1, 2, 11 y 12) [Apuntes del curso del Prof. R. Guzmán Fuentes].",
+      "verificada": false
+    }
+  },
+  "uso_ia": [
+    {
+      "herramienta": "Qwen",
+      "paso": "Comentarios y consultas de sintaxis.",
+      "prompt": "No registrado",
+      "verificacion": "No registrado"
+    },
+    {
+      "herramienta": "Claude",
+      "paso": "Comentarios y consultas de sintaxis.",
+      "prompt": "No registrado",
+      "verificacion": "No registrado"
+    },
+    {
+      "herramienta": "ChatGPT",
+      "paso": "Apoyo en modelado, programación, explicaciones y revisión del cuaderno.",
+      "prompt": "No registrado",
+      "verificacion": "No registrado"
+    }
+  ]
 }

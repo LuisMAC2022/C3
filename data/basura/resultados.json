@@ -2,12 +2,90 @@
   "problema": {
     "id": "basura",
     "titulo": "Ubicación óptima de contenedores de PET",
-    "pregunta": "¿Dónde conviene colocar un número fijo de contenedores de PET para reducir la distancia desde las cafeterías cercanas?"
+    "pregunta": "¿Dónde conviene colocar un número fijo de contenedores de PET para reducir la distancia desde las cafeterías cercanas?",
+    "autores": [
+      "Miranda Mateo Héctor Adolfo",
+      "López Blancas Tania",
+      "Marcelino Policarpo David",
+      "Martínez Arana Luis Daniel",
+      "Lara Ibarra Eduardo Federico",
+      "Carrillo Acevedo Michelle",
+      "Mendoza Guerrero Diego",
+      "Soria Zepeda Valeria Ivonne"
+    ]
   },
-  "modelo": "Las cafeterías se tomarán como puntos generadores. Se construirá una función de costo basada en las distancias y se usarán derivadas parciales, el gradiente y los criterios de mínimos para estudiar los puntos críticos y elegir ubicaciones.",
   "colab": "https://colab.research.google.com/drive/10ID8NVXVMi0WaKVJZdCEq4JOFzn7bO4g?usp=sharing",
-  "plan": {
-    "alcance": "Se estudiará una zona delimitada, con pocos puntos de referencia y un número fijo de contenedores. No se medirán las cantidades realmente recolectadas ni se harán estimaciones para todo el campus.",
-    "entrega": "Un mapa de las ubicaciones elegidas y de la región que atendería cada contenedor, más una comparación con las ubicaciones actuales para estimar el ahorro en metros bajo los supuestos del modelo."
-  }
+  "modelo": "Se minimiza el costo $C(x,y)=\\sum_i w_i[(x-x_i)^2+(y-y_i)^2]$, suma ponderada de distancias euclidianas al cuadrado. Es de clase $C^\\infty$: el gradiente se anula en el centroide ponderado y la hessiana $2(\\sum_i w_i)I$ es positiva definida, así que ese punto minimiza globalmente el costo de un grupo. Con $k$ contenedores se alterna la asignación al más cercano y el descenso por gradiente, con derivadas por diferencias centradas. Se reubican los grupos vacíos y se prueban como arranques todas las combinaciones de $k$ cafeterías.",
+  "puente": {
+    "planeado": "**Modelo previsto:** Las cafeterías se tomarán como puntos generadores. Se construirá una función de costo basada en las distancias y se usarán derivadas parciales, el gradiente y los criterios de mínimos para estudiar los puntos críticos y elegir ubicaciones.\n\n**Alcance:** Se estudiará una zona delimitada, con pocos puntos de referencia y un número fijo de contenedores. No se medirán las cantidades realmente recolectadas ni se harán estimaciones para todo el campus.\n\n**Entrega prevista:** Un mapa de las ubicaciones elegidas y de la región que atendería cada contenedor, más una comparación con las ubicaciones actuales para estimar el ahorro en metros bajo los supuestos del modelo.",
+    "entregado": "**Proyecto PET** optimiza la distancia al cuadrado y compara, para un mismo número de contenedores, la suma de distancias euclidianas en línea recta desde cada cafetería hasta su contenedor más cercano. La comparación se reporta en unidades del mapa. Con 3 contenedores, el recorrido de la propuesta es aproximadamente 3 % menor que el de las mejores 3 referencias. Con los 16 actuales a la vez, el recorrido es menor que la mitad del de la propuesta de 3.",
+    "por_que": "La explicación original del sitio usaba la distancia simple $\\sum_i w_i\\lVert p-p_i\\rVert$ (problema de Weber, iteración de Weiszfeld). El equipo eligió la distancia al cuadrado porque es diferenciable en todas partes y da una solución cerrada para un grupo: el centroide. Con ello se penaliza más la lejanía. Con pesos iguales, los óptimos de ambos criterios quedan cerca, pero no coinciden.",
+    "conexion": "Al conectar el modelo con el campus, los pesos $w_i$ pasarían de 1 al flujo de personas que pasa por cada cafetería en la simulación común."
+  },
+  "resultados": [
+    {
+      "nombre": "Propuesta con k = 3",
+      "valor": "1,309",
+      "unidad": "u",
+      "descripcion": "Posiciones: (468.5, 425.5), (692.8, 469.0) y (933.7, 552.3). Los mejores 3 actuales (C-2, C-6 y C-10) suman 1,346 u."
+    },
+    {
+      "nombre": "Los 16 contenedores actuales",
+      "valor": "596",
+      "unidad": "u",
+      "descripcion": "Recorrido total con todas las referencias actuales, no solo con las tres mejores."
+    },
+    {
+      "nombre": "Propuesta con k = 1",
+      "valor": "2,320",
+      "unidad": "u",
+      "descripcion": "Posición: (678.2, 475.3), frente a 2,366 u con C-6."
+    },
+    {
+      "nombre": "Propuesta con k = 2",
+      "valor": "1,627",
+      "unidad": "u",
+      "descripcion": "Posiciones: (570.0, 440.9) y (894.8, 544.3), frente a 1,671 u con C-2 y C-8."
+    },
+    {
+      "nombre": "Propuesta con k = 4",
+      "valor": "1,042",
+      "unidad": "u",
+      "descripcion": "Frente a 1,157 u con C-2, C-3, C-8 y C-14."
+    }
+  ],
+  "figuras": {},
+  "datos": [
+    {
+      "nombre": "Cafeterías",
+      "valor": "12",
+      "unidad": "puntos",
+      "fuente": "data/basura/cafeterias.json",
+      "nota": "Peso inicial 1 para todas."
+    },
+    {
+      "nombre": "Contenedores de referencia",
+      "valor": "16",
+      "unidad": "puntos",
+      "fuente": "data/basura/contenedores.json",
+      "nota": "Ubicaciones de referencia."
+    },
+    {
+      "nombre": "Contenedores por escenario",
+      "valor": "1 a 6",
+      "unidad": "contenedores",
+      "fuente": "Cuaderno Proyecto PET",
+      "nota": "Por defecto, 3."
+    },
+    {
+      "nombre": "Conversión a metros",
+      "valor": "Sin calibrar",
+      "unidad": "m/u",
+      "fuente": "Cuaderno Proyecto PET",
+      "nota": "La escala es opcional; las distancias publicadas están en unidades del mapa."
+    }
+  ],
+  "conclusion": "Con 3 contenedores, la propuesta reduce el recorrido alrededor de 3 % frente a las mejores 3 referencias. Usar los 16 actuales a la vez da un recorrido menor que la mitad del de la propuesta de 3. Los metros no se estiman porque la escala no está calibrada.",
+  "referencias": {},
+  "uso_ia": []
 }

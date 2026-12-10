@@ -2,12 +2,118 @@
   "problema": {
     "id": "fes_directo",
     "titulo": "Curva de llegadas a la parada del FES Directo",
-    "pregunta": "¿Cómo se distribuyen a lo largo del día las llegadas de estudiantes a la parada del FES Directo y en qué horarios se concentra la demanda?"
+    "pregunta": "¿Cómo se distribuyen a lo largo del día las llegadas de estudiantes a la parada del FES Directo y en qué horarios se concentra la demanda?",
+    "autores": [
+      "Miranda Mateo Héctor Adolfo",
+      "López Blancas Tania",
+      "Marcelino Policarpo David",
+      "Martínez Arana Luis Daniel",
+      "Lara Ibarra Eduardo Federico",
+      "Carrillo Acevedo Michelle",
+      "Mendoza Guerrero Diego",
+      "Soria Zepeda Valeria Ivonne"
+    ]
   },
-  "modelo": "No hay datos del servicio, así que la curva se construirá desde cero con supuestos explícitos sobre los horarios de clase. Se propondrá una función de tasa de llegadas $\\lambda(t)$. Su integral en un intervalo dará el número esperado de llegadas, y con la derivada se localizarán los horarios pico. El programa en Python calculará las integrales y los puntos críticos sin delegarlos a bibliotecas.",
   "colab": "https://colab.research.google.com/drive/1j4wgLz0ENr77vX99kKzrvicDqufAag6S",
-  "plan": {
-    "alcance": "Una sola parada y un día típico de clases. Sin mediciones de aforo, los resultados dependen de los supuestos y no predicen la demanda real.",
-    "entrega": "Una calculadora en Python que integre la curva por intervalos y ubique los picos, con los supuestos separados de las mediciones."
-  }
+  "modelo": "La parada se representa por $D=\\{(x,y):0\\le x\\le20,\\;0\\le y\\le4+2\\sin(\\pi x/20)\\}$, en metros. El área exacta $80+80/\\pi\\approx105.46\\,\\mathrm{m}^2$ se comprueba con sumas de Riemann y de Darboux ($p=q$ de 10 a 120). En cada hora, la densidad $f_h(x,y)=\\rho_{\\mathrm{base}}+A\\exp[-(x-10)^2/40-(y-1)^2/8]$ está en estudiantes por metro cuadrado y hora. La integral $Q_h=\\iint_D f_h\\,dA$ estima la demanda. Con intervalo $T$ entre micros, la capacidad es $C=35\\lfloor60/T\\rfloor$ estudiantes/h; la saturación es $Q_h/C$ y la fila estimada es $\\max(0,Q_h-C)$. El estado es FLUIDO por debajo de 85 %, AL LÍMITE de 85 % a 100 %, y SATURADO por encima de 100 %.",
+  "puente": {
+    "planeado": "**Modelo previsto:** No hay datos del servicio, así que la curva se construirá desde cero con supuestos explícitos sobre los horarios de clase. Se propondrá una función de tasa de llegadas $\\lambda(t)$. Su integral en un intervalo dará el número esperado de llegadas, y con la derivada se localizarán los horarios pico. El programa en Python calculará las integrales y los puntos críticos sin delegarlos a bibliotecas.\n\n**Alcance:** Una sola parada y un día típico de clases. Sin mediciones de aforo, los resultados dependen de los supuestos y no predicen la demanda real.\n\n**Entrega prevista:** Una calculadora en Python que integre la curva por intervalos y ubique los picos, con los supuestos separados de las mediciones.",
+    "entregado": "El cuaderno **Flujo_FES_Directo** integra una densidad espacial de llegadas de estudiantes a la parada en tres ventanas de una hora. Estudia a quienes **salen del campus hacia Cuatro Caminos** al terminar sus turnos.",
+    "por_que": "La idea inicial integraba una curva en el tiempo $\\lambda(t)$ y usaba su derivada para buscar un pico. La entrega aplica integrales dobles en el espacio, en línea con el temario, y compara los tres valores horarios: el pico es el mayor de ellos, no un punto crítico. Las llegadas matutinas de la película y las salidas estudiadas por el cuaderno son flujos en sentidos opuestos.",
+    "conexion": "Los tres valores $Q_h$ servirían como puntos de calibración de una curva continua de salidas hacia la parada en la simulación común. Esa curva es distinta de la de llegadas al campus que muestra actualmente."
+  },
+  "resultados": [
+    {
+      "nombre": "Área exacta de la parada",
+      "valor": "≈ 105.46",
+      "unidad": "m²",
+      "descripcion": "Área dada por 80 + 80/π; comprobada con sumas de Riemann y de Darboux."
+    },
+    {
+      "nombre": "13–14 h · AL LÍMITE",
+      "valor": "230.78",
+      "unidad": "estudiantes/h",
+      "descripcion": "7 micros; capacidad de 245 estudiantes/h; saturación 94.2 %; 0 en fila. Se necesitan 7 micros para no formar fila."
+    },
+    {
+      "nombre": "18–19 h · SATURADO (hora pico)",
+      "valor": "346.17",
+      "unidad": "estudiantes/h",
+      "descripcion": "6 micros; capacidad de 210 estudiantes/h; saturación 164.8 %; 136.2 en fila. Se necesitan 10 micros para no formar fila."
+    },
+    {
+      "nombre": "21–22 h · SATURADO",
+      "valor": "169.37",
+      "unidad": "estudiantes/h",
+      "descripcion": "4 micros; capacidad de 140 estudiantes/h; saturación 121.0 %; 29.4 en fila. Se necesitan 5 micros para no formar fila."
+    }
+  ],
+  "figuras": {},
+  "datos": [
+    {
+      "nombre": "13–14 h",
+      "valor": "ρ = 1.2; A = 2.8; T = 8",
+      "unidad": "T en min",
+      "fuente": "Supuesto",
+      "nota": "Densidad base, amplitud e intervalo entre micros."
+    },
+    {
+      "nombre": "18–19 h",
+      "valor": "ρ = 1.8; A = 4.2; T = 10",
+      "unidad": "T en min",
+      "fuente": "Supuesto",
+      "nota": "Densidad base, amplitud e intervalo entre micros."
+    },
+    {
+      "nombre": "21–22 h",
+      "valor": "ρ = 0.9; A = 2.0; T = 15",
+      "unidad": "T en min",
+      "fuente": "Supuesto",
+      "nota": "Densidad base, amplitud e intervalo entre micros."
+    },
+    {
+      "nombre": "Capacidad por micro",
+      "valor": "35",
+      "unidad": "estudiantes",
+      "fuente": "Supuesto",
+      "nota": "Capacidad por vehículo."
+    },
+    {
+      "nombre": "Matrícula de MAC 2025-II",
+      "valor": "1,367",
+      "unidad": "estudiantes",
+      "fuente": "[4]",
+      "nota": "Dato del informe."
+    },
+    {
+      "nombre": "Turno mayor",
+      "valor": "684",
+      "unidad": "estudiantes",
+      "fuente": "Supuesto",
+      "nota": "Escenario a partir de la matrícula; no es un conteo de viajeros."
+    }
+  ],
+  "conclusion": "Entre las tres ventanas, la mayor demanda estimada es de 18 a 19 h. También hay fila estimada de 21 a 22 h. Los valores son resultados del escenario, no mediciones.",
+  "referencias": {
+    "[1]": {
+      "apa": "Guzmán Fuentes, R. (2026). Apuntes de Cálculo III [Material de curso, grupo 1302]. FES Acatlán, Universidad Nacional Autónoma de México.",
+      "verificada": false
+    },
+    "[2]": {
+      "apa": "Python Software Foundation. (s. f.). Referencia del lenguaje Python [Documentación oficial].",
+      "enlace": "https://docs.python.org/3/reference/index.html",
+      "verificada": false
+    },
+    "[3]": {
+      "apa": "Python Software Foundation. (s. f.). math: Funciones matemáticas [Documentación oficial].",
+      "enlace": "https://docs.python.org/3/library/math.html",
+      "verificada": false
+    },
+    "[4]": {
+      "apa": "Facultad de Estudios Superiores Acatlán, Universidad Nacional Autónoma de México. (2025). Matrícula de licenciatura 2025-II. En Informe de actividades 2024–2025 (p. 10).",
+      "enlace": "https://web.planeacion.unam.mx/informes/PDF/FESA-2024-2025.pdf",
+      "verificada": true
+    }
+  },
+  "uso_ia": []
 }
