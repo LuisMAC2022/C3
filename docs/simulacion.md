@@ -42,6 +42,18 @@ ir al mapa interactivo. La escena final se llama «La hora pico» en el código.
   más cercanos. Cuatro Caminos se dibuja a la izquierda del plano, con X
   negativa; ese decorado y el trayecto por carretera no están a escala.
 
+## Menú y duración de las escenas
+
+El menú dorado de la barra superior lleva al mapa, la portada, Juegos,
+Laboratorio o [los resultados](../resultados.html). Si el mapa ya está
+cargado, elegir Juegos o Laboratorio desde el menú conserva la jornada.
+
+El anillo junto al reloj se llena durante la animación principal del
+capítulo. Usa el tiempo de la escena y los límites de `limitesEscena`
+en `pelicula.js`. Se reinicia al cambiar de capítulo. Cuando llega al
+final, los efectos de ambiente pueden seguir: el anillo no avanza la
+película. Con movimiento reducido señala que la escena es estática.
+
 ## Una jornada, tres modos
 
 El selector de **El campus en vivo** cambia la vista sin crear otra jornada:

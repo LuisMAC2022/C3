@@ -174,7 +174,49 @@
       font: .66rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase;
       transition: height 2s cubic-bezier(.65, .02, .2, 1);
     }
-    .bar.top { top: 0; }
+    .cine-ui { position: sticky; top: 0; z-index: 4; height: 0; pointer-events: none; }
+    .cine-ui .bar.top { top: 0; min-height: 3.25rem; gap: clamp(.5rem, 2vw, 1rem); }
+    .cine-contexto { flex: 1; }
+    .cine-controles { display: flex; align-items: center; gap: clamp(.5rem, 2vw, .9rem); }
+    .cine-menu { position: relative; pointer-events: auto; color: var(--ochre); }
+    .cine-menu summary {
+      display: flex; align-items: center; gap: .55rem; min-height: 44px;
+      padding: .35rem .65rem; border: 1px solid #88663c; border-radius: .45rem;
+      font: 600 .9rem/1.25 system-ui, sans-serif; letter-spacing: normal; text-transform: none;
+      cursor: pointer; background: #17130d;
+    }
+    .cine-menu summary::-webkit-details-marker { display: none; }
+    .cine-menu summary::after {
+      content: ""; width: .38rem; height: .38rem; border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0; transform: translateY(-.1rem) rotate(45deg);
+    }
+    .cine-menu[open] summary::after { transform: translateY(.1rem) rotate(225deg); }
+    .cine-menu summary:hover, .cine-menu summary:focus-visible { border-color: var(--ochre); }
+    .cine-menu ul {
+      position: absolute; inset: calc(100% + .4rem) auto auto 0;
+      width: min(15.5rem, calc(100vw - 2rem)); max-height: 65svh; overflow: auto;
+      list-style: none; padding: .3rem; margin: 0;
+      background: #17130d; border: 1px solid #88663c; border-radius: .5rem;
+      box-shadow: 0 .6rem 1.5rem #0008;
+    }
+    .cine-menu a {
+      color: inherit; display: flex; align-items: center; min-height: 44px;
+      padding: .45rem .65rem; border-radius: .28rem; text-decoration: none;
+      font: 500 .9rem/1.35 system-ui, sans-serif; letter-spacing: normal; text-transform: none;
+    }
+    .cine-menu a:is(:hover, :focus-visible) { background: #352919; }
+    .cine-menu a:focus-visible { outline-offset: -3px; }
+    .cine-progreso { display: inline-flex; color: var(--ochre); }
+    .cine-progreso svg { display: block; overflow: visible; }
+    .cine-progreso circle { fill: none; stroke: currentColor; stroke-width: 2.4; }
+    .cine-progreso .pista { opacity: .28; }
+    .cine-progreso .avance {
+      stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round;
+      transform: rotate(-90deg); transform-origin: center;
+    }
+    @media (max-width: 375px) {
+      .cine-contexto { visibility: hidden; font-size: 0; }
+    }
     .bar.bottom { bottom: 0; }
     .film[data-escena="titulo"] .bar { height: 13vh; height: 13svh; }
     .clock time { color: var(--ink); font-size: 1.05rem; letter-spacing: .12em; }
@@ -349,8 +391,35 @@
     </main>
   </noscript>
   <section class="film" id="pelicula" data-escena="titulo" aria-label="Un día en Acatlán: presentación del proyecto">
-    <div class="stage" aria-hidden="true">
-      <div class="world">
+    <div class="cine-ui">
+      <div class="bar top">
+        <nav aria-label="Navegación del modo cinematográfico">
+          <details class="cine-menu" id="menu-cine">
+            <summary>Menú</summary>
+            <ul>
+              <li><a href="#contenido">Salir del cine</a></li>
+              <li><a href="index.html">Portada</a></li>
+              <li><a href="?modo=juego#contenido" data-modo-cine="juego">Juegos</a></li>
+              <li><a href="?modo=laboratorio#contenido" data-modo-cine="laboratorio">Laboratorio</a></li>
+              <li><a href="resultados.html">Resultados de los proyectos</a></li>
+            </ul>
+          </details>
+        </nav>
+        <span class="cine-contexto">FES Acatlán · Cálculo III</span>
+        <div class="cine-controles">
+          <span class="cine-progreso" role="progressbar" aria-label="Progreso de la animación principal"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <circle class="pista" cx="12" cy="12" r="9"></circle>
+              <circle class="avance" cx="12" cy="12" r="9" pathLength="100"></circle>
+            </svg>
+          </span>
+          <span class="clock"><time>05:58</time></span>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="world" aria-hidden="true">
         <svg class="cuatro-caminos" viewBox="-1000 0 1260 1086" width="1260" height="1086"></svg>
         <img class="map" src="mapa_vectorizado.svg" alt="" width="1448" height="1086" decoding="async" fetchpriority="high">
         <canvas class="fog"></canvas>
@@ -358,10 +427,9 @@
           <g class="ground"></g><g class="puddle"></g><g class="links"></g><g class="agents"></g><g class="beacons"></g>
         </svg>
       </div>
-      <canvas class="rain"></canvas>
-      <div class="grade"></div>
-      <div class="grain"></div>
-      <div class="bar top"><span>FES Acatlán · Cálculo III</span><span class="clock"><time>05:58</time></span></div>
+      <canvas class="rain" aria-hidden="true"></canvas>
+      <div class="grade" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
       <div class="bar bottom"><nav class="chapters" aria-label="Escenas"></nav><span class="keys">← → para avanzar · F pantalla completa</span></div>
     </div>
 

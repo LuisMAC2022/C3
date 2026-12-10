@@ -27,6 +27,14 @@
   const rain = film.querySelector(".rain");
   const rctx = rain.getContext("2d");
   const clock = film.querySelector(".clock time");
+  const menuCine = film.querySelector("#menu-cine");
+  const indicador = film.querySelector(".cine-progreso");
+  const avance = indicador?.querySelector(".avance");
+  // Segundos del tramo principal de cada escena, sin contar los bucles de ambiente.
+  const limitesEscena = {
+    titulo: 4.2, llegada: 6, fes_directo: 14, viaje: 17,
+    estacionamiento: 17, agua: 9, basura: 15, todos: 14, creditos: 2
+  };
   const chapters = film.querySelector(".chapters");
   const status = film.querySelector(".loading-status");
   const progress = film.querySelector(".loading-bar i");
@@ -126,6 +134,7 @@
   const cast = makeCast();
   buildBeats();
   buildBeacons();
+  prepararMenuCine();
   resetFog();
   frame(true);
 
@@ -307,6 +316,45 @@
     pedirRevision();
   }
 
+  function prepararMenuCine() {
+    if (!menuCine) return;
+    const resumen = menuCine.querySelector("summary");
+    menuCine.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !menuCine.open) return;
+      event.preventDefault();
+      menuCine.open = false;
+      resumen.focus();
+    });
+    document.addEventListener("pointerdown", event => {
+      if (menuCine.open && !menuCine.contains(event.target)) menuCine.open = false;
+    });
+    menuCine.addEventListener("click", event => {
+      const enlace = event.target.closest("a");
+      if (!enlace || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      menuCine.open = false;
+      const modo = enlace.dataset.modoCine;
+      const campus = document.getElementById("contenido");
+      const control = modo && document.getElementById("modo-" + modo);
+      if (!campus || !control || (modo !== "juego" && modo !== "laboratorio")) return;
+      event.preventDefault();
+      // Usa el selector existente sin volver a cargar ni reiniciar la jornada.
+      control.click();
+      if (location.hash !== "#contenido") location.hash = "contenido";
+      campus.scrollIntoView({ behavior: "instant" });
+      campus.focus({ preventScroll: true });
+    });
+  }
+
+  function mostrarProgreso() {
+    if (!indicador || !avance) return;
+    const limite = limitesEscena[scene];
+    const porcentaje = quiet || !limite ? 100 : Math.min(100, Math.floor(100 * st / limite));
+    if (indicador.getAttribute("aria-valuenow") === String(porcentaje) && !quiet) return;
+    indicador.setAttribute("aria-valuenow", String(porcentaje));
+    if (quiet) indicador.setAttribute("aria-valuetext", "Escena estática");
+    avance.style.strokeDashoffset = String(100 - porcentaje);
+  }
+
   // ---------- Cámara ----------
   // La cámara persigue su encuadre con un amortiguamiento exponencial: el punto
   // de interés y el logaritmo del zoom se acercan a su meta a cada cuadro.
@@ -323,6 +371,7 @@
   }
 
   function frame(instant, dt = 0) {
+    mostrarProgreso();
     const g = goal();
     const k = instant || quiet ? 1 : 1 - Math.exp(-dt * 1.5);
     for (const key of ["x", "y", "z", "ax", "ay"]) cam[key] += (g[key] - cam[key]) * k;
@@ -1216,7 +1265,7 @@
   // ---------- Modo presentación: flechas, espacio y F ----------
   addEventListener("keydown", event => {
     if (event.defaultPrevented || event.target.closest?.("#contenido")) return;
-    if (event.target.closest?.("input, textarea, select, button, a") && event.key !== "Escape") return;
+    if (event.target.closest?.("input, textarea, select, button, a, summary") && event.key !== "Escape") return;
     const rect = film.getBoundingClientRect();
     if (rect.bottom < innerHeight * .5 || rect.top > innerHeight * .5) return;
     const beats = [...film.querySelectorAll(".beat")];
