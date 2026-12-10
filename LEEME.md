@@ -48,9 +48,6 @@ final, tocar el mapa hace llegar a alguien más.
   cafetería es la marcada como `cafeteria g` en `data/basura/cafeterias.json` y
   los contenedores son los tres más cercanos de `contenedores.json`. Cuatro
   Caminos y la carretera no están a escala.
-- `capas.js`: en cada `problema.html`, cuatro capas que van de la idea (con un
-  juguete interactivo de números ilustrativos) a la fórmula, su justificación
-  y sus supuestos.
 
 ## Herramientas
 

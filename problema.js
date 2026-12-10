@@ -20,7 +20,7 @@ function records(value) {
 
 function section(title, ...children) {
   const el = node("section");
-  el.append(node("h2", title));
+  el.append(node("h3", title));
   if (children.length) el.append(...children);
   else el.append(node("p", "Pendiente de entrega en esta sección."));
   report.append(el);
@@ -62,7 +62,14 @@ function resultsCards(values) {
   cards.className = "cards";
   for (const item of values) {
     const card = node("article");
-    card.append(node("b", item.nombre || "Nombre pendiente"), node("strong", [item.valor ?? "Valor pendiente", item.unidad].filter(v => v !== undefined).join(" ")), node("p", item.descripcion));
+    const valor = node("p");
+    valor.className = "valor";
+    const numero = node("span", item.valor ?? "Valor pendiente");
+    numero.className = "num";
+    const unidad = node("span", item.unidad);
+    unidad.className = "unidad";
+    valor.append(numero, " ", unidad);
+    card.append(node("h4", item.nombre || "Nombre pendiente"), valor, node("p", item.descripcion));
     cards.append(card);
   }
   return cards;
@@ -88,18 +95,50 @@ function dataTable(rows, references) {
   const wrap = node("div");
   wrap.className = "scroll";
   const table = node("table");
-  const head = table.createTHead().insertRow();
-  for (const title of ["Nombre", "Valor", "Unidad", "Fuente", "Nota"]) head.append(node("th", title));
+  const columnas = [["nombre", "Nombre"], ["valor", "Valor"], ["unidad", "Unidad"], ["fuente", "Fuente"], ["nota", "Nota"]];
+  // Los roles conservan la tabla accesible cuando se cambia su presentación en móvil.
+  table.setAttribute("role", "table");
+  const thead = table.createTHead();
+  thead.setAttribute("role", "rowgroup");
+  const head = thead.insertRow();
+  head.setAttribute("role", "row");
+  for (const [, title] of columnas) {
+    const th = node("th", title);
+    th.scope = "col";
+    th.setAttribute("role", "columnheader");
+    head.append(th);
+  }
   const body = table.createTBody();
+  body.setAttribute("role", "rowgroup");
   for (const item of rows) {
     const row = body.insertRow();
-    for (const key of ["nombre", "valor", "unidad", "fuente", "nota"]) {
+    row.setAttribute("role", "row");
+    for (const [key, title] of columnas) {
       const cell = row.insertCell();
+      cell.setAttribute("role", "cell");
+      cell.dataset.label = title;
+      const value = item[key] ?? "Pendiente";
       if (key === "fuente" && references.has(item.fuente)) {
         const link = node("a", item.fuente);
         link.href = "#ref-" + encodeURIComponent(item.fuente);
         cell.append(link);
-      } else cell.textContent = item[key] ?? "Pendiente";
+      } else if (key === "fuente" && typeof value === "string" &&
+                 /^(?:[\p{L}\p{N}_.-]+\/)+[\p{L}\p{N}_.-]+$/u.test(value)) {
+        const ruta = node("span");
+        ruta.className = "ruta";
+        const partes = value.split("/");
+        partes.forEach((parte, i) => {
+          const sigue = i < partes.length - 1;
+          ruta.append(node("span", parte + (sigue ? "/" : "")));
+          if (sigue) ruta.append(node("wbr"));
+        });
+        cell.append(ruta);
+      } else {
+        const contenido = node("span", value);
+        // Un valor indivisible puede ocupar la fila completa en un teléfono.
+        if (key === "valor" && String(value).length > 28) contenido.className = "valor-extenso";
+        cell.append(contenido);
+      }
     }
   }
   wrap.append(table);
@@ -112,16 +151,23 @@ function reference([key, value]) {
   if (typeof value.enlace === "string" && /^https?:\/\//i.test(value.enlace)) {
     const link = node("a", "Consultar fuente"); link.href = value.enlace; p.append(" ", link);
   }
-  if (value.verificada !== true) p.append(" · Verificación pendiente");
+  if (value.verificada !== true) {
+    const nota = node("span", "· Verificación pendiente");
+    nota.className = "nota";
+    p.append(" ", nota);
+  }
   return p;
 }
 
 function ai(item) {
+  const articulo = node("article");
+  articulo.className = "ia";
   const record = node("dl");
-  for (const [key, label] of Object.entries({herramienta:"Herramienta", paso:"Paso", prompt:"Instrucción", verificacion:"Verificación"})) {
+  for (const [key, label] of Object.entries({ paso: "Paso", prompt: "Instrucción", verificacion: "Verificación" })) {
     record.append(node("dt", label), node("dd", item[key] || "Pendiente"));
   }
-  return record;
+  articulo.append(node("h4", item.herramienta || "Pendiente"), record);
+  return articulo;
 }
 
 function renderMath() {
@@ -154,7 +200,7 @@ function showBridge(value) {
   const parts = fields.map(([key, title]) => {
     const part = node("div");
     const text = value?.[key];
-    part.append(node("h3", title),
+    part.append(node("h4", title),
       typeof text === "string" && text.trim() ? markdown(text) : node("p", "Pendiente."));
     return part;
   });
@@ -199,7 +245,7 @@ async function show() {
   if (!Object.hasOwn(labels, id)) { mostrarRespaldo("Elige uno de los cuatro problemas."); return; }
   document.querySelector("#respaldo-ficha").href = enlaceRespaldo();
   const title = document.querySelector("#title");
-  document.querySelector(".back").href = `cinematografico.html?problema=${id}#contenido`;
+  document.querySelector("#volver").href = `cinematografico.html?problema=${id}#contenido`;
   title.textContent = labels[id];
   if (id === "basura") {
     document.title = labels[id] + " | Cálculo 3";
@@ -234,7 +280,8 @@ async function show() {
   section("Datos", ...(rows.length ? [dataTable(rows, refs)] : []));
   section("Conclusión", ...(data.conclusion ? [node("p", data.conclusion)] : []));
   section("Referencias en APA", ...[...refs].map(reference));
-  section("Uso de IA", ...list(data.uso_ia).map(ai));
+  const ia = list(data.uso_ia);
+  section("Uso de IA", ...(ia.length ? ia.map(ai) : [node("p", "No declarada por el equipo.")]));
   renderMath();
 }
 if (report) show().catch(() => mostrarRespaldo("La entrega interactiva no está disponible."));

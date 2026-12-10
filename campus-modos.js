@@ -5,10 +5,10 @@
   const modelos = window.CampusModelos, vista = window.CampusVista;
   const archivos = {
     poblacion: "data/simulacion/poblacion.json",
-    fes_directo: "problema.html?id=fes_directo#capas",
-    estacionamiento: "problema.html?id=estacionamiento#capas",
-    basura: "problema.html?id=basura#capas",
-    agua: "problema.html?id=agua#capas"
+    fes_directo: "problema.html?id=fes_directo#entrega",
+    estacionamiento: "problema.html?id=estacionamiento#entrega",
+    basura: "problema.html?id=basura#entrega",
+    agua: "problema.html?id=agua#entrega"
   };
   const nombres = ["Cine", "Juego", "Laboratorio"];
   const modos = nombres.map(s => s.toLowerCase());
