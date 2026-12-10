@@ -123,10 +123,13 @@
 
   function cambiarModoViaje(k, valor) {
     const m = modelos.estado().modos;
-    const otros = tipos.filter(id => id !== k), total = m[otros[0]] + m[otros[1]];
+    const [primero, segundo] = tipos.filter(id => id !== k);
+    const base = m[primero] > 0 && m[segundo] > 0
+      ? m : { directo: .62, peaton: .27, auto: .11 };
+    const restante = 1 - valor;
     m[k] = valor;
-    m[otros[0]] = (1 - valor) * (total > 0 ? m[otros[0]] / total : .5);
-    m[otros[1]] = 1 - valor - m[otros[0]];
+    m[primero] = restante * base[primero] / (base[primero] + base[segundo]);
+    m[segundo] = restante - m[primero];
     modelos.cambiar({ modos: m });
   }
 
