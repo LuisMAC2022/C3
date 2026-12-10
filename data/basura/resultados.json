@@ -2,12 +2,67 @@
   "problema": {
     "id": "basura",
     "titulo": "Ubicación óptima de contenedores de PET",
-    "pregunta": "¿Dónde conviene colocar un número fijo de contenedores de PET para reducir la distancia desde las cafeterías cercanas?"
+    "pregunta": "¿Dónde conviene colocar un número fijo de contenedores de PET para que queden cerca de las cafeterías?",
+    "autores": [
+      "Miranda Mateo Héctor Adolfo",
+      "López Blancas Tania",
+      "Marcelino Policarpo David",
+      "Martínez Arana Luis Daniel",
+      "Lara Ibarra Eduardo Federico",
+      "Carrillo Acevedo Michelle",
+      "Mendoza Guerrero Diego"
+    ]
   },
-  "modelo": "Las cafeterías se tomarán como puntos generadores. Se construirá una función de costo basada en las distancias y se usarán derivadas parciales, el gradiente y los criterios de mínimos para estudiar los puntos críticos y elegir ubicaciones.",
   "colab": "https://colab.research.google.com/drive/10ID8NVXVMi0WaKVJZdCEq4JOFzn7bO4g?usp=sharing",
-  "plan": {
-    "alcance": "Se estudiará una zona delimitada, con pocos puntos de referencia y un número fijo de contenedores. No se medirán las cantidades realmente recolectadas ni se harán estimaciones para todo el campus.",
-    "entrega": "Un mapa de las ubicaciones elegidas y de la región que atendería cada contenedor, más una comparación con las ubicaciones actuales para estimar el ahorro en metros bajo los supuestos del modelo."
-  }
+  "modelo": "Para cada grupo de cafeterías se minimiza $C(x,y)=\\sum_i w_i\\left[(x-x_i)^2+(y-y_i)^2\\right]$. El gradiente se anula en el centroide ponderado y la hessiana $2W\\,I$ es positiva definida, así que es el mínimo global. Con $k$ contenedores se alterna la asignación al más cercano con el descenso por gradiente y se prueban todos los arranques.",
+  "resultados": [
+    {
+      "nombre": "Contenedor P-1",
+      "valor": "(468, 425)",
+      "unidad": "u",
+      "descripcion": "Coordenadas del mapa vectorizado, k = 3."
+    },
+    {
+      "nombre": "Contenedor P-2",
+      "valor": "(693, 469)",
+      "unidad": "u",
+      "descripcion": "Coordenadas del mapa vectorizado, k = 3."
+    },
+    {
+      "nombre": "Contenedor P-3",
+      "valor": "(934, 552)",
+      "unidad": "u",
+      "descripcion": "Coordenadas del mapa vectorizado, k = 3."
+    },
+    {
+      "nombre": "Recorrido total",
+      "valor": "1,309",
+      "unidad": "u",
+      "descripcion": "Suma de distancias en línea recta; las tres mejores referencias actuales suman 1,346 (2.7 % más)."
+    }
+  ],
+  "datos": [
+    {
+      "nombre": "Cafeterías",
+      "valor": "12",
+      "unidad": "puntos",
+      "fuente": "data/basura/cafeterias.json",
+      "nota": "Coordenadas aproximadas; peso 1 para todas."
+    },
+    {
+      "nombre": "Referencias actuales",
+      "valor": "16",
+      "unidad": "contenedores",
+      "fuente": "data/basura/contenedores.json",
+      "nota": "Por verificar en campo."
+    },
+    {
+      "nombre": "Escala",
+      "valor": "Pendiente",
+      "unidad": "m/u",
+      "fuente": "—",
+      "nota": "Sin escala, los resultados quedan en unidades del mapa."
+    }
+  ],
+  "conclusion": "Con tres contenedores, el modelo los coloca cerca de los tres grupos de cafeterías y reduce el recorrido respecto a las tres mejores ubicaciones actuales. Los pesos iguales y la distancia en línea recta son los supuestos que más conviene revisar."
 }

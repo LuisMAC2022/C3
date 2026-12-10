@@ -36,55 +36,55 @@
       juguete: curvaLlegadas
     },
     estacionamiento: {
-      idea: "Un coche estacionado ocupa un rectángulo. Pero un estacionamiento no es solo cajones: también necesita pasillos para entrar y salir. La pregunta es cuánta superficie hace falta para que quepa la gente que llega en coche, sumando ambas cosas.",
-      prueba: "Sube la demanda y mira cómo crece el estacionamiento. Luego cambia la parte que se dedica a pasillos: la misma cantidad de coches necesita mucho más espacio.",
-      formula: String.raw`A(R)=\iint_R dA=\int_{x_0}^{x_1}\!\big(g(x)-f(x)\big)\,dx \qquad n_{\max}=\left\lfloor\frac{(1-\rho)\,A(R)}{w\,\ell}\right\rfloor \qquad A_{\text{nec}}(D)=\frac{D\,w\,\ell}{1-\rho}`,
+      idea: "Un coche estacionado ocupa un rectángulo, y dos coches frente a frente comparten el pasillo por el que entran. Esa pareja de cajones con su pasillo es la pieza básica: un módulo de 2.5 × 16 m. El estacionamiento A tiene tres pasillos interiores; contar cuántos módulos caben en ellos da la capacidad, y contar cuántos módulos pide la demanda da el área necesaria.",
+      prueba: "Sube la demanda. Los cajones se llenan pasillo por pasillo y uno queda siempre libre como reserva. Pasando de 59 coches, el estacionamiento ya no alcanza y aparece el déficit.",
+      formula: String.raw`A(B)=\iint_B 1\,dA \qquad n_i=\left\lfloor\frac{L_i-2r}{a}\right\rfloor,\quad C=2\sum_{i=1}^{3}n_i \qquad A(D)=\left\lceil\frac{D+1}{2}\right\rceil\int_0^{a}\!\!\int_0^{2b+p}1\,dy\,dx`,
       simbolos: [
-        [String.raw`R`, "La región del estacionamiento dibujada en el plano."],
-        [String.raw`f(x),\,g(x)`, "Los bordes inferior y superior de esa región."],
-        [String.raw`w,\ \ell`, "Ancho y largo de un cajón."],
-        [String.raw`\rho`, "La fracción del área que se va en pasillos y circulación."],
-        [String.raw`D`, "Cuántos coches llegan en un escenario de demanda."]
+        [String.raw`B`, "Cada uno de los cuatro bloques del estacionamiento, trazado sobre la imagen satelital."],
+        [String.raw`L_i`, "El largo del pasillo i (32.1, 31.8 y 31.6 m)."],
+        [String.raw`r`, "El margen libre en cada extremo del pasillo para dar la vuelta: 3 m."],
+        [String.raw`a,\ b,\ p`, "Ancho del cajón (2.5 m), fondo del cajón (5 m) y ancho del pasillo (6 m)."],
+        [String.raw`n_i,\ C`, "Parejas de cajones en el pasillo i y capacidad total."],
+        [String.raw`D`, "Cuántos coches llegan a la vez en el escenario elegido."]
       ],
       porque: [
-        String.raw`El área de una región es la integral doble de la función constante $1$: se cubre $R$ con rectángulos pequeños $\Delta A$ y se suman sus áreas. Si la región es acotada y su frontera tiene área cero, esas sumas convergen y el límite es $A(R)$.`,
-        String.raw`Si $R=\{(x,y):x_0\le x\le x_1,\ f(x)\le y\le g(x)\}$ con $f\le g$ continuas, el teorema de Fubini permite integrar primero en $y$: $\int_{f(x)}^{g(x)}dy=g(x)-f(x)$, que es la altura de la región en cada $x$.`,
-        String.raw`Los cajones son rectángulos disjuntos de área $w\ell$ dentro del área útil $(1-\rho)A(R)$, así que $n\,w\ell\le(1-\rho)A(R)$. Por eso $n_{\max}$ es una cota superior: la forma real del terreno puede hacer que quepan menos.`,
-        String.raw`Despejando la misma desigualdad para un escenario con $D$ coches se obtiene el área mínima necesaria $A_{\text{nec}}(D)$. Comparar $A_{\text{nec}}(D)$ con $A(R)$ dice si el estacionamiento alcanza.`
+        String.raw`El área de un bloque es la integral doble de la función constante $1$. Se encierra el bloque en un rectángulo y se extiende la función por cero fuera de él; como la frontera es una poligonal, tiene contenido cero y la función extendida es integrable.`,
+        String.raw`Cortando el bloque con rectas verticales entre vértices consecutivos se obtienen regiones de tipo I, $g_k(x)\le y\le h_k(x)$. Por Fubini, $\iint 1\,dA=\int (h_k-g_k)\,dx$, y entre vértices esa longitud es afín en $x$. Para una función afín, el punto medio da la integral exacta: $\int_a^b(mx+c)\,dx=(b-a)\,L\!\left(\tfrac{a+b}{2}\right)$. Por eso la suma de puntos medios del cuaderno da el área del polígono salvo redondeo: $561+638+602+531\approx2{,}332\ \text{m}^2$ entre ejes.`,
+        String.raw`Cada pasillo pierde $2r=6$ m en los extremos; en lo que queda caben $\lfloor 26.1/2.5\rfloor=10$ parejas en cada uno de los tres. La capacidad es $C=2\cdot30=60$ cajones.`,
+        String.raw`Un módulo es el rectángulo $[0,a]\times[0,2b+p]$; por Fubini su área es $a(2b+p)=2.5\cdot16=40\ \text{m}^2$. Con $D$ coches más un lugar de reserva se necesitan $\lceil (D+1)/2\rceil$ módulos enteros, y el escenario cabe si $D+1\le C$, es decir, hasta 59 coches.`
       ],
       supuestos: [
-        "Un solo estacionamiento y un conjunto acotado de escenarios de demanda.",
-        "Todos los cajones son iguales y la fracción de pasillos es constante.",
-        "La capacidad es una cota: no garantiza que siempre haya lugares libres.",
-        "En el juguete se usa un cajón de 2.5 × 5 m como ejemplo."
+        "Solo el sector de alumnos del estacionamiento A, sus tres pasillos interiores y los alumnos de MAC.",
+        "Franjas rectas de 16 m sin obstáculos ni traslapes; los lugares improvisados en los bordes no cuentan.",
+        "Escala leída de la captura satelital (20 m en 90 píxeles); las medidas deben comprobarse en campo.",
+        "La demanda es un escenario elegido: hasta 684 alumnos por turno con un vehículo como máximo, no una medición."
       ],
       juguete: cajones
     },
     basura: {
-      idea: "Ata un hilo desde cada cafetería hasta el contenedor, y que cada hilo jale con la fuerza de cuánta gente sale de esa cafetería. Si sueltas el contenedor, se mueve solo hasta que los jalones se equilibran. Ese punto de equilibrio es donde la distancia total que camina la gente es la menor posible.",
-      prueba: "Arrastra el contenedor a donde quieras y mira cómo cambia la distancia total. Luego pulsa «Soltar» y deja que los hilos lo lleven al equilibrio.",
-      formula: String.raw`C(x,y)=\sum_{i=1}^{m} w_i\sqrt{(x-x_i)^2+(y-y_i)^2} \qquad \nabla C(p)=\sum_{i=1}^{m} w_i\,\frac{p-p_i}{\lVert p-p_i\rVert}=\mathbf 0`,
+      idea: "Une cada cafetería con el contenedor mediante un resorte. Un resorte jala más cuanto más se estira, y una cafetería con más gente tiene un resorte más fuerte. Si sueltas el contenedor, se mueve hasta que los jalones se cancelan: ese punto de equilibrio es el centro de masa de las cafeterías, pesado por su gente.",
+      prueba: "Arrastra el contenedor y mira cómo sube el costo. Luego pulsa «Soltar»: en cada paso avanza contra el gradiente y recorre la mitad de lo que le falta, como en el cuaderno.",
+      formula: String.raw`C(x,y)=\sum_{i=1}^{m} w_i\big[(x-x_i)^2+(y-y_i)^2\big] \qquad \nabla C=2\sum_{i=1}^{m} w_i\,(p-p_i)=\mathbf 0 \;\Rightarrow\; p^*=\frac{\sum_i w_i\,p_i}{\sum_i w_i}`,
       simbolos: [
         [String.raw`p=(x,y)`, "Dónde ponemos el contenedor."],
         [String.raw`p_i=(x_i,y_i)`, "Dónde está la cafetería i."],
-        [String.raw`w_i`, "Qué tanto pesa esa cafetería: cuánta gente o cuántas botellas genera."],
-        [String.raw`C(x,y)`, "La distancia total caminada, ponderada por la gente de cada cafetería."],
-        [String.raw`\nabla C`, "Hacia dónde crece más rápido esa distancia; su contrario es hacia dónde conviene moverse."]
+        [String.raw`w_i`, "Cuánto pesa esa cafetería: cuánta gente o cuántas botellas genera (en el cuaderno, 1 para todas)."],
+        [String.raw`C(x,y)`, "El costo: suma de las distancias al cuadrado, ponderadas."],
+        [String.raw`p^*`, "El centroide ponderado: el único punto crítico, donde el plano tangente es horizontal."]
       ],
       porque: [
-        String.raw`Cada término $w_i\lVert p-p_i\rVert$ es una distancia por un peso. Su gradiente es $w_i$ por el vector unitario que apunta de la cafetería hacia el contenedor; sumarlos es sumar los jalones de los hilos. $\nabla C(p^*)=\mathbf 0$ significa que las fuerzas se cancelan: es el equilibrio del dispositivo de Varignon.`,
-        String.raw`La norma es convexa y una suma con pesos $w_i\ge 0$ de funciones convexas es convexa. Por eso todo punto crítico de $C$ es un mínimo global, y si las cafeterías no están todas sobre una recta el mínimo es único.`,
-        String.raw`$C$ no es derivable en las cafeterías mismas. Una cafetería $p_k$ es el óptimo si y solo si $\big\lVert\sum_{i\ne k} w_i\,\frac{p_k-p_i}{\lVert p_k-p_i\rVert}\big\rVert\le w_k$: su propio peso aguanta el jalón de las demás.`,
-        String.raw`No hay fórmula cerrada en general. Igualando el gradiente a cero y despejando $p$ se obtiene la iteración de Weiszfeld, $p_{k+1}=\dfrac{\sum_i w_i\,p_i/\lVert p_k-p_i\rVert}{\sum_i w_i/\lVert p_k-p_i\rVert}$, que es la que anima el botón «Soltar». Si se usan distancias al cuadrado, el gradiente $2\sum_i w_i(p-p_i)$ se anula en el centroide ponderado, que sí tiene fórmula cerrada.`,
-        String.raw`Con varios contenedores, cada cafetería se asigna al más cercano (eso parte el mapa en regiones de Voronoi) y se reubica cada contenedor en su región; repetir converge a un mínimo local, no necesariamente global.`
+        String.raw`La distancia $\lVert p-p_i\rVert$ tiene un pico en cada cafetería, donde no es derivable. Al elevarla al cuadrado desaparece la raíz y $C$ es un polinomio de clase $C^\infty$ en todo $\mathbb R^2$; su gráfica es un paraboloide y sus curvas de nivel son circunferencias concéntricas.`,
+        String.raw`Derivando término a término, $C_x=2\sum_i w_i(x-x_i)$ y $C_y=2\sum_i w_i(y-y_i)$. Igualar el gradiente a $\mathbf 0$ (condición necesaria de primer orden) y despejar da el centroide ponderado $p^*$; como $w_i>0$, la suma de pesos no se anula y el punto crítico es único.`,
+        String.raw`Las segundas derivadas son $C_{xx}=C_{yy}=2W$ y $C_{xy}=C_{yx}=0$, con $W=\sum_i w_i$ (las cruzadas coinciden por Schwarz). La hessiana $2W\,I$ es positiva definida en todo el plano, así que $p^*$ es un mínimo estricto y, por ser el único punto crítico de un paraboloide que abre hacia arriba, es el mínimo global.`,
+        String.raw`Con $k$ contenedores se alternan dos pasos: cada cafetería se asigna al contenedor más cercano y cada contenedor baja por $-\nabla C$ hasta el centroide de su grupo. El costo nunca sube, pero puede quedarse en un mínimo local; por eso el cuaderno prueba todos los arranques posibles y se queda con el menor. Con las 12 cafeterías y $k=3$ resulta $(468,425)$, $(693,469)$ y $(934,552)$ en unidades del mapa.`
       ],
       supuestos: [
         "La distancia es en línea recta; los andadores reales pueden alargar el recorrido.",
-        "Las cafeterías son los únicos puntos donde se genera basura, sin contar los edificios.",
-        "Los pesos de cada cafetería son supuestos hasta tener conteos.",
-        "Se estudia una zona delimitada y un número fijo de contenedores."
+        "Las cafeterías son los únicos puntos donde se genera basura, sin contar los edificios, y todas pesan lo mismo hasta tener conteos.",
+        "Al elevar al cuadrado se castiga más dejar una cafetería lejos: el modelo reparte la cercanía; no minimiza exactamente la suma de metros caminados.",
+        "Las coordenadas están en unidades del mapa vectorizado; falta fijar la escala en metros."
       ],
-      juguete: hilos
+      juguete: resortes
     },
     agua: {
       idea: "Parte el charco en columnas muy delgadas, como popotes parados sobre el piso. Cada popote mide lo hondo que está el agua en ese punto. Si sumas el volumen de todos los popotes, obtienes el agua que hay en el pasillo.",
@@ -101,13 +101,13 @@
         String.raw`Al dividir $R$ en cuadritos de área $\Delta A$, la columna de agua sobre cada uno tiene volumen aproximado $h(x_i,y_i)\,\Delta A$. Sumarlas da una suma de Riemann doble que converge a $\iint_R h\,dA$.`,
         String.raw`$h$ es el máximo de dos funciones continuas, así que es continua si $z$ lo es; en una región cerrada y acotada eso garantiza que la integral existe. El $\max\{0,\cdot\}$ hace que las partes secas cuenten cero en vez de restar.`,
         String.raw`El volumen también es la integral triple de $1$ sobre $E=\{(x,y,z):(x,y)\in R,\ z(x,y)\le z\le N\}$. Por Fubini, integrar primero en $z$ da $\int_{z(x,y)}^{N}dz=N-z(x,y)=h(x,y)$ donde hay agua: las dos formulaciones son la misma.`,
-        String.raw`Suponer $N$ constante es suponer agua en reposo: su superficie es horizontal. Con un corte transversal de área $S(N)$ que no cambia a lo largo del pasillo, el volumen se reduce a $V=S(N)\cdot L$, con $L$ el largo del tramo.`
+        String.raw`Suponer $N$ constante es suponer agua en reposo: su superficie es horizontal. En el escenario del cuaderno el piso es $z=0.004(x-3)^2+0.036(y-1)^2$ sobre $[0,6]\times[0,2]$ y el agua llega a $N=0.03$ m. La zona mojada es una elipse; con $x=3+3r\cos\theta$, $y=1+r\sin\theta$ (jacobiano $3r$) el volumen exacto es $\int_0^{2\pi}\!\int_0^{\sqrt{5/6}}(0.03-0.036r^2)\,3r\,dr\,d\theta=0.0375\pi\approx0.118\ \text{m}^3$, unos 118 litros. La suma de Riemann del cuaderno se compara contra ese valor.`
       ],
       supuestos: [
         "Un solo tramo, entre el edificio A4 y el estacionamiento A, y un escenario de acumulación.",
         "La superficie del agua es horizontal (agua en reposo).",
         "No se modela el drenaje, la infiltración ni la lluvia que cae.",
-        "El terreno se aproxima con dimensiones y profundidades medidas a mano; en el juguete el corte es un ejemplo."
+        "El piso es un escenario hipotético de 6 × 2 m con 3 cm de profundidad máxima, no una medición; en el juguete el corte es otro ejemplo."
       ],
       juguete: corte
     }
@@ -223,81 +223,79 @@
     ca.update(); cb.update(); cn.update();
   }
 
-  // ---------- Juguete 2: cajones y pasillos ----------
+  // ---------- Juguete 2: los tres pasillos del estacionamiento A ----------
+  // Mismo modelo que el cuaderno: 3 pasillos × 10 parejas = 60 cajones, módulo de 40 m², un lugar de reserva.
   function cajones(fig) {
     const cap = shell(fig);
     const W = 640, H = 300;
-    const s = svg(W, H, "Estacionamiento de ejemplo: cajones y pasillos según la demanda");
+    const s = svg(W, H, "Tres pasillos con diez parejas de cajones cada uno, llenándose según la demanda");
     fig.querySelector(".lienzo").append(s);
     const g = el("g", {}, s);
-    const w = 2.5, l = 5;
-    let D = 120, rho = .4;
+    const PASILLOS = 3, PAREJAS = 10, C = 2 * PASILLOS * PAREJAS, MODULO = 2.5 * (2 * 5 + 6);
+    const cw = 52, ch = 28, pw = 30, x0 = 30, y0 = 12, bloque = 2 * ch + pw + 12;
+    let D = 30;
     const draw = () => {
       g.replaceChildren();
-      const porFila = 30, filas = Math.ceil(D / porFila);
-      const cw = 600 / porFila, ch = cw * l / w;
-      const pasillo = ch * rho / (1 - rho);
-      const alto = filas * (ch + pasillo);
-      const k = Math.min(1, (H - 20) / alto);
-      const box = el("g", { transform: `translate(20 10) scale(${k})` }, g);
-      for (let i = 0; i < D; i++) {
-        const f = Math.floor(i / porFila), c = i % porFila;
-        el("rect", { x: c * cw + .8, y: f * (ch + pasillo) + .8, width: cw - 1.6, height: ch - 1.6, rx: 1.5, class: "cajon" }, box);
+      for (let k = 0; k < PASILLOS; k++) {
+        const top = y0 + k * bloque;
+        el("rect", { x: x0, y: top + ch, width: PAREJAS * cw, height: pw, class: "pasillo" }, g);
+        for (let j = 0; j < PAREJAS; j++) for (let lado = 0; lado < 2; lado++) {
+          const i = k * 2 * PAREJAS + j * 2 + lado;
+          const cls = i < D ? "cajon" : i === D ? "cajon reserva" : "cajon libre";
+          el("rect", { x: x0 + j * cw + 2, y: top + lado * (ch + pw) + 2, width: cw - 4, height: ch - 4, rx: 2, class: cls, opacity: i <= D ? 1 : .25 }, g);
+        }
       }
-      for (let f = 0; f < filas; f++) el("rect", { x: 0, y: f * (ch + pasillo) + ch, width: 600, height: pasillo, class: "pasillo" }, box);
-      const A = D * w * l / (1 - rho);
-      cap.innerHTML = `<b>${D}</b> coches con <b>${fmt(rho * 100)} %</b> del área en pasillos necesitan unos <b>${fmt(A)} m²</b>, cerca de <b>${fmt(A / 420, 1)}</b> canchas de básquetbol.`;
+      const modulos = Math.ceil((D + 1) / 2), area = modulos * MODULO;
+      const falta = D + 1 - C;
+      cap.innerHTML = falta <= 0
+        ? `<b>${D}</b> coches más uno de reserva ocupan <b>${modulos}</b> módulos: <b>${fmt(area)} m²</b>. Quedan <b>${C - D - 1}</b> cajones libres de ${C}.`
+        : `<b>${D}</b> coches piden <b>${modulos}</b> módulos, <b>${fmt(area)} m²</b>. Solo hay ${C} cajones: faltan <b>${falta}</b> lugares para que todos estacionen y quede la reserva.`;
     };
-    control(fig, "Coches que llegan", 10, 600, 10, D, v => { D = v; draw(); }).update();
-    control(fig, "Parte en pasillos", .2, .65, .05, rho, v => { rho = v; draw(); }, v => `${fmt(v * 100)} %`).update();
+    control(fig, "Coches que llegan", 0, 120, 1, D, v => { D = v; draw(); }).update();
   }
 
-  // ---------- Juguete 3: los hilos de Varignon ----------
-  function hilos(fig) {
+  // ---------- Juguete 3: los resortes del centroide ----------
+  // Mismo modelo que el cuaderno: suma de distancias al cuadrado; el mínimo es el centroide ponderado.
+  function resortes(fig) {
     const cap = shell(fig);
     const W = 640, H = 320;
-    const s = svg(W, H, "Contenedor arrastrable unido con hilos a cuatro cafeterías de ejemplo");
+    const s = svg(W, H, "Contenedor arrastrable unido con resortes a cuatro cafeterías de ejemplo");
     fig.querySelector(".lienzo").append(s);
     const caf = [
       { x: 110, y: 80, w: 3, n: "Cafetería A" }, { x: 520, y: 70, w: 2, n: "Cafetería B" },
       { x: 560, y: 260, w: 1.2, n: "Cafetería C" }, { x: 150, y: 270, w: 1.6, n: "Cafetería D" }
     ];
-    const lines = caf.map(c => el("line", { class: "hilo", "stroke-width": 1 + c.w }, s));
+    const Wt = caf.reduce((t, c) => t + c.w, 0);
+    const star = { x: caf.reduce((t, c) => t + c.w * c.x, 0) / Wt, y: caf.reduce((t, c) => t + c.w * c.y, 0) / Wt };
+    const lines = caf.map(c => el("line", { class: "hilo", "stroke-width": 1 + c.w, "stroke-dasharray": "3 3" }, s));
     caf.forEach(c => {
       el("circle", { cx: c.x, cy: c.y, r: 6 + c.w * 4, class: "cafe" }, s);
       el("text", { x: c.x, y: c.y - 14 - c.w * 4, class: "rotulo", "text-anchor": "middle" }, s).textContent = `${c.n} · peso ${fmt(c.w, 1)}`;
     });
-    const flecha = el("line", { class: "flecha", "marker-end": "url(#punta)" }, s);
+    el("circle", { cx: star.x, cy: star.y, r: 4, class: "eje", fill: "none" }, s);
     const defs = el("defs", {}, s);
     const m = el("marker", { id: "punta", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
     el("path", { d: "M0 0L10 5L0 10z", class: "punta" }, m);
+    const flecha = el("line", { class: "flecha", "marker-end": "url(#punta)" }, s);
     const bote = el("g", { class: "bote", tabindex: 0, role: "slider", "aria-label": "Contenedor: arrástralo o muévelo con las flechas" }, s);
     el("circle", { r: 14 }, bote);
     el("text", { "text-anchor": "middle", y: 5 }, bote).textContent = "P";
 
-    let p = { x: 330, y: 230 };
-    const C = q => caf.reduce((sum, c) => sum + c.w * Math.hypot(q.x - c.x, q.y - c.y), 0);
-    const grad = q => caf.reduce((g, c) => {
-      const d = Math.hypot(q.x - c.x, q.y - c.y) || 1e-9;
-      return { x: g.x + c.w * (q.x - c.x) / d, y: g.y + c.w * (q.y - c.y) / d };
-    }, { x: 0, y: 0 });
-    const best = (() => { let q = { x: 320, y: 160 }; for (let k = 0; k < 400; k++) q = weiszfeld(q); return C(q); })();
-
-    function weiszfeld(q) {
-      let nx = 0, ny = 0, den = 0;
-      for (const c of caf) { const d = Math.max(1e-6, Math.hypot(q.x - c.x, q.y - c.y)); nx += c.w * c.x / d; ny += c.w * c.y / d; den += c.w / d; }
-      return { x: nx / den, y: ny / den };
-    }
+    let p = { x: 330, y: 250 };
+    const C = q => caf.reduce((t, c) => t + c.w * ((q.x - c.x) ** 2 + (q.y - c.y) ** 2), 0);
+    const grad = q => caf.reduce((g, c) => ({ x: g.x + 2 * c.w * (q.x - c.x), y: g.y + 2 * c.w * (q.y - c.y) }), { x: 0, y: 0 });
+    const best = C(star);
     function draw() {
       caf.forEach((c, i) => { lines[i].setAttribute("x1", c.x); lines[i].setAttribute("y1", c.y); lines[i].setAttribute("x2", p.x); lines[i].setAttribute("y2", p.y); });
       bote.setAttribute("transform", `translate(${p.x} ${p.y})`);
-      const g = grad(p), gn = Math.hypot(g.x, g.y);
-      const k = Math.min(60, gn * 14) / (gn || 1);
+      const g = grad(p), gn = Math.hypot(g.x, g.y), k = Math.min(60, gn / Wt / 3) / (gn || 1);
       flecha.setAttribute("x1", p.x); flecha.setAttribute("y1", p.y);
       flecha.setAttribute("x2", p.x - g.x * k); flecha.setAttribute("y2", p.y - g.y * k);
-      flecha.style.opacity = gn > .05 ? 1 : 0;
+      flecha.style.opacity = gn / Wt > 1 ? 1 : 0;
       const extra = (C(p) / best - 1) * 100;
-      cap.innerHTML = `Distancia total ponderada: <b>${fmt(C(p))}</b>. ${extra < .05 ? "<b>Equilibrio:</b> los hilos se cancelan y el gradiente es cero." : `Es <b>${fmt(extra, 1)} %</b> más que el mínimo. La flecha es $-\\nabla C$: hacia donde conviene moverse.`}`;
+      cap.innerHTML = extra < .05
+        ? `<b>Equilibrio:</b> el contenedor está en el centroide ponderado; el gradiente es cero y la hessiana $2W\\,I$ confirma el mínimo.`
+        : `El costo es <b>${fmt(extra, 1)} %</b> mayor que el mínimo. La flecha es $-\\nabla C$: hacia donde conviene moverse.`;
       if (typeof renderMathInElement === "function") renderMathInElement(cap, { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false });
     }
     let dragging = false;
@@ -314,7 +312,8 @@
     soltar.textContent = "Soltar";
     soltar.addEventListener("click", () => {
       let k = 0;
-      const step = () => { p = weiszfeld(p); draw(); if (++k < 40 && (C(p) / best - 1) > 1e-5) setTimeout(step, 90); };
+      // Paso 1/(4W) contra el gradiente: cada iteración recorre la mitad de lo que falta (igual que el cuaderno).
+      const step = () => { const g = grad(p); p = { x: p.x - g.x / (4 * Wt), y: p.y - g.y / (4 * Wt) }; draw(); if (++k < 30 && (C(p) / best - 1) > 1e-5) setTimeout(step, 120); };
       step();
     });
     fig.querySelector(".controles").append(soltar);

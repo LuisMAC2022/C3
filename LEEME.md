@@ -13,8 +13,17 @@ El menú superior lleva a `cinematografico.html`; para capturar coordenadas usa
 Descomprime `entrega_<id>.zip` dentro de `data/<id>/` y recarga. Los puntos del
 problema de basura usan la categoría `Contenedores de PET`.
 
-Las fichas iniciales de agua, PET y estacionamiento describen el plan de
-trabajo. La entrega final sustituye el `resultados.json` de su carpeta.
+## Regla de integración
+
+El cuaderno de cada pareja es la fuente de verdad. El sitio no propone
+modelos propios: la fórmula, los supuestos y los juguetes de `capas.js`
+deben ser los del cuaderno, y los números finales viven en
+`data/<id>/resultados.json` (campos `problema`, `colab`, `modelo`,
+`resultados`, `datos`, `conclusion`). Si un cuaderno cambia de modelo,
+se actualizan juntos su `resultados.json` y su capa en `capas.js`.
+
+Estado: agua, PET y estacionamiento tienen entrega final. FES Directo
+conserva la ficha del plan hasta incorporar su cuaderno.
 
 ## Presentación
 

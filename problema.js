@@ -166,17 +166,26 @@ async function show() {
   const problem = data.problema || {};
   title.textContent = problem.titulo || labels[id];
   if (data.plan && typeof data.modelo === "string") { showPlan(problem, data); return; }
+  if (typeof data.colab === "string" && /^https:\/\/colab\.research\.google\.com\//.test(data.colab)) {
+    const link = node("a", "Abrir el cuaderno en Google Colab");
+    link.href = data.colab;
+    const paragraph = node("p");
+    paragraph.append(link, " · El cuaderno es la versión de referencia; esta página lo resume.");
+    section("Cuaderno", paragraph);
+  }
   section("Pregunta y autores", node("p", problem.pregunta || "Pregunta pendiente."), node("p", Array.isArray(problem.autores) && problem.autores.length ? "Autoría · " + problem.autores.join(", ") : "Autoría pendiente."));
   section("Modelo", ...(typeof data.modelo === "string" && data.modelo.trim() ? [markdown(data.modelo)] : []));
   const results = list(data.resultados);
   section("Resultados", ...(results.length ? [resultsCards(results)] : []));
-  section("Figuras", ...figures(records(data.figuras)));
+  const figs = records(data.figuras);
+  if (figs.length) section("Figuras", ...figures(figs));
   const refs = new Map(records(data.referencias));
   const rows = list(data.datos);
   section("Datos", ...(rows.length ? [dataTable(rows, refs)] : []));
   section("Conclusión", ...(data.conclusion ? [node("p", data.conclusion)] : []));
-  section("Referencias en APA", ...[...refs].map(reference));
-  section("Uso de IA", ...list(data.uso_ia).map(ai));
+  if (refs.size) section("Referencias", ...[...refs].map(reference));
+  const usos = list(data.uso_ia);
+  if (usos.length) section("Uso de IA", ...usos.map(ai));
   renderMath();
 }
 show().catch(() => { report.textContent = pending; });

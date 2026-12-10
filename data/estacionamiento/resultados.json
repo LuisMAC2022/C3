@@ -1,13 +1,69 @@
 {
   "problema": {
     "id": "estacionamiento",
-    "titulo": "Capacidad del estacionamiento",
-    "pregunta": "¿Cuántos vehículos puede admitir el estacionamiento y qué área se necesita para atender distintos escenarios de demanda?"
+    "titulo": "Capacidad del estacionamiento A",
+    "pregunta": "¿Cuántos autos de estudiantes de MAC caben en los tres pasillos interiores del sector de alumnos del estacionamiento A y qué área requiere cada escenario de demanda?",
+    "autores": [
+      "Miranda Mateo Héctor Adolfo",
+      "López Blancas Tania",
+      "Marcelino Policarpo David",
+      "Martínez Arana Luis Daniel",
+      "Lara Ibarra Eduardo Federico",
+      "Carrillo Acevedo Michelle",
+      "Mendoza Guerrero Diego",
+      "Soria Zepeda Valeria Ivonne"
+    ]
   },
-  "modelo": "Se representará el estacionamiento como una región del plano. El modelo considerará las dimensiones de los cajones y el espacio necesario para circular. Se usarán funciones de varias variables e integrales dobles para calcular áreas en los escenarios de demanda. El programa en Python implementará el cálculo de las integrales dobles.",
   "colab": "https://colab.research.google.com/drive/164K_LtDV3kNRkqjvpBoBXu8nYtYJbQp0?usp=sharing",
-  "plan": {
-    "alcance": "El estudio se limita a un estacionamiento y a un conjunto acotado de escenarios. No evalúa todo el campus ni permite garantizar que siempre haya lugares libres.",
-    "entrega": "Una estimación de la capacidad y del área necesaria para cada escenario de demanda, con los supuestos del modelo."
-  }
+  "modelo": "Los cuatro bloques se trazan sobre la captura satelital y se miden con la integral doble $\\iint_B 1\\,dA$, calculada por puntos medios en franjas verticales (exacta para polígonos). Cada pasillo de largo $L_i$ admite $n_i=\\lfloor (L_i-2r)/a\\rfloor$ parejas de cajones, y un escenario de $D$ autos con un lugar de reserva requiere $\\lceil (D+1)/2\\rceil$ módulos de $a(2b+p)=40$ m².",
+  "resultados": [
+    {
+      "nombre": "Capacidad propuesta",
+      "valor": "60",
+      "unidad": "cajones",
+      "descripcion": "Tres pasillos con diez parejas de cajones cada uno."
+    },
+    {
+      "nombre": "Área de los cuatro bloques",
+      "valor": "2,332",
+      "unidad": "m²",
+      "descripcion": "Medida hasta los ejes de las calles: 561, 638, 602 y 531 m²."
+    },
+    {
+      "nombre": "Área por pareja de cajones",
+      "valor": "40",
+      "unidad": "m²",
+      "descripcion": "Módulo de 2.5 m × (5 + 6 + 5) m."
+    },
+    {
+      "nombre": "Demanda máxima con reserva",
+      "valor": "59",
+      "unidad": "autos",
+      "descripcion": "La condición es D + 1 ≤ 60."
+    }
+  ],
+  "datos": [
+    {
+      "nombre": "Largo de los pasillos",
+      "valor": "32.1, 31.8, 31.6",
+      "unidad": "m",
+      "fuente": "Captura de Google Maps",
+      "nota": "Escala de 20 m en 90 píxeles."
+    },
+    {
+      "nombre": "Cajón",
+      "valor": "2.5 × 5",
+      "unidad": "m",
+      "fuente": "Supuesto de diseño",
+      "nota": "Pasillo de 6 m y margen de 3 m en cada extremo."
+    },
+    {
+      "nombre": "Matrícula de MAC 2025-II",
+      "valor": "1,367",
+      "unidad": "alumnos",
+      "fuente": "Informe FES Acatlán 2024–2025",
+      "nota": "Dos turnos sin traslape: hasta 684 por turno."
+    }
+  ],
+  "conclusion": "Bajo estos supuestos, el sector de alumnos admite 60 cajones, suficientes para 59 autos simultáneos manteniendo un lugar libre. Cualquier escenario mayor produce déficit; la capacidad debe comprobarse en campo."
 }
