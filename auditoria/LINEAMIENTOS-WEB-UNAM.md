@@ -1,3 +1,5 @@
+> Instantánea del 10 dic 2026 sobre la rama dot/portada-unam, hoy integrada en main. Algunos hallazgos ya se corrigieron; por ejemplo, las fichas sin JavaScript ya enlazan a resultados.html.
+
 # Informe de cumplimiento · CATIC 2016
 
 **Sitio:** [C3 en GitHub Pages](https://luismac2022.github.io/C3/) · **Fecha:** 10 de diciembre de 2026 · **Modo:** AUDIT · **Protocolo:** v1.0 · **Idioma:** es.
