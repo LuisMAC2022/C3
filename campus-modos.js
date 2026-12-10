@@ -24,12 +24,12 @@
 
   function modoInicial() {
     const enURL = new URLSearchParams(location.search).get("modo");
-    if (modos.includes(enURL)) return enURL;
+    if (modos.includes(enURL)) return { valor: enURL, explicito: true };
     try {
       const guardado = localStorage.getItem("c3:modo:v1");
-      if (modos.includes(guardado)) return guardado;
+      if (modos.includes(guardado)) return { valor: guardado, explicito: false };
     } catch { /* usar la referencia */ }
-    return "cine";
+    return { valor: "cine", explicito: false };
   }
 
   function notarModo() {
@@ -48,10 +48,12 @@
     modo = modos.includes(valor) ? valor : "cine";
     document.documentElement.dataset.modo = modo;
     $("modo-" + modo).checked = true;
-    const url = new URL(location.href);
-    url.searchParams.set("modo", modo);
-    history.replaceState(null, "", url);
-    if (persistir) guardarModo(modo);
+    if (persistir) {
+      const url = new URL(location.href);
+      url.searchParams.set("modo", modo);
+      history.replaceState(null, "", url);
+      guardarModo(modo);
+    }
     $("modo-laboratorio-panel").hidden = modo !== "laboratorio" || !montado;
     actualizarCapa();
     notarModo();
@@ -343,8 +345,8 @@
   });
   setInterval(actualizarConsecuencias, 450);
   const inicial = modoInicial();
-  elegirModo(inicial, false);
-  if (inicial !== "cine" && !location.hash) {
+  elegirModo(inicial.valor, false);
+  if (inicial.explicito && inicial.valor !== "cine" && !location.hash) {
     const url = new URL(location.href);
     url.hash = "contenido";
     history.replaceState(null, "", url);
