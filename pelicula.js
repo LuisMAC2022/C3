@@ -99,6 +99,10 @@
   let script = [];                 // eventos [segundo, acción] de la escena
   let cam = { x: 724, y: 540, z: 0, ax: .5, ay: .5 };
   let shownMinutes = 358;
+  let relojFrame = null, fundido = null;
+  let capitulos = [], destinoScroll = null, revisarFrame = null;
+  const MARGEN_ESCENA = 48;
+  const CONTINUAS = new Set(["llegada:fes_directo", "fes_directo:viaje"]);
   let running = false;
   let last = 0;
   let mapOK = true;
@@ -228,10 +232,38 @@
       return b;
     }));
 
-    const io = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) enter(e.target.dataset.escena);
-    }, { rootMargin: "-50% 0px -50% 0px" });
-    beats.forEach(beat => io.observe(beat));
+    capitulos = beats;
+    addEventListener("scroll", pedirRevision, { passive: true });
+    addEventListener("wheel", cancelarSalto, { passive: true });
+    addEventListener("touchstart", cancelarSalto, { passive: true });
+    pedirRevision();
+  }
+
+  function cancelarSalto() {
+    if (!destinoScroll) return;
+    destinoScroll = null;
+    pedirRevision();
+  }
+
+  function pedirRevision() {
+    if (revisarFrame === null) revisarFrame = requestAnimationFrame(revisarEscena);
+  }
+
+  function revisarEscena() {
+    revisarFrame = null;
+    if (destinoScroll) {
+      if (Math.abs(scrollY - destinoScroll.top) <= 2) destinoScroll = null;
+      else if (performance.now() < destinoScroll.limite) return;
+      else destinoScroll = null;
+    }
+    const medio = innerHeight / 2;
+    const actual = capitulos.find(b => b.dataset.escena === scene)?.getBoundingClientRect();
+    if (actual && actual.top - MARGEN_ESCENA < medio && actual.bottom + MARGEN_ESCENA > medio) return;
+    const siguiente = capitulos.find(b => {
+      const r = b.getBoundingClientRect();
+      return r.top <= medio && r.bottom > medio;
+    });
+    if (siguiente) enter(siguiente.dataset.escena);
   }
 
   function enrichCards(deliveries) {
@@ -266,12 +298,21 @@
     chapters.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", String(b.dataset.escena === name)));
     tickClock(shots[name].hour);
     direct(name, previous);
-    frame(quiet);
+    const continua = CONTINUAS.has(previous + ":" + name) || CONTINUAS.has(name + ":" + previous);
+    frame(quiet || !continua);
+    fundido?.cancel();
+    fundido = !quiet && !continua && typeof world.animate === "function"
+      ? world.animate([{ opacity: .42 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }) : null;
   }
 
   function goTo(beat) {
     const top = beat.getBoundingClientRect().top + scrollY;
-    scrollTo({ top, behavior: quiet ? "auto" : "smooth" });
+    destinoScroll = { top, limite: performance.now() + 1800 };
+    const distancia = Math.abs(capitulos.indexOf(beat) - capitulos.findIndex(b => b.dataset.escena === scene));
+    enter(beat.dataset.escena);
+    // El destino lógico se fija una vez: pasar por otras secciones no las arranca.
+    scrollTo({ top, behavior: quiet || distancia > 1 ? "instant" : "smooth" });
+    pedirRevision();
   }
 
   // ---------- Cámara ----------
@@ -313,9 +354,17 @@
     actors.style.setProperty("--blabel", `${(12.5 / (s * bk)).toFixed(2)}px`);
   }
 
-  addEventListener("resize", () => requestAnimationFrame(() => { frame(true); sizeRain(); }));
+  let resizeFrame = null;
+  addEventListener("resize", () => {
+    if (resizeFrame !== null) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = null;
+      frame(quiet); sizeRain(); pedirRevision();
+    });
+  });
 
   function tickClock(target) {
+    if (relojFrame !== null) cancelAnimationFrame(relojFrame);
     const [h, m] = target.split(":").map(Number);
     const to = h * 60 + m, from = shownMinutes;
     const t0 = performance.now(), dur = quiet ? 0 : 1600;
@@ -323,9 +372,10 @@
       const k = dur ? Math.min(1, (now - t0) / dur) : 1;
       const v = Math.round(from + (to - from) * ease(k));
       clock.textContent = `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
-      if (k < 1) requestAnimationFrame(step); else shownMinutes = to;
+      shownMinutes = v;
+      relojFrame = k < 1 ? requestAnimationFrame(step) : null;
     };
-    requestAnimationFrame(step);
+    relojFrame = requestAnimationFrame(step);
   }
 
   // ---------- Reparto: los tres protagonistas ----------
@@ -1183,6 +1233,7 @@
     const prev = ["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key);
     if (next || prev) {
       event.preventDefault();
+      if (event.repeat) return;
       const j = Math.max(0, Math.min(beats.length - 1, i + (next ? 1 : -1)));
       if (next && i === beats.length - 1) document.querySelector("#contenido")?.scrollIntoView({ behavior: quiet ? "auto" : "smooth" });
       else goTo(beats[j]);
