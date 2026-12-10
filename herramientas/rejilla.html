@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generar la rejilla del campus | Cálculo III</title>
+  <script src="../campus-puntos.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Generar la rejilla del campus</h1>
+    <p>Abre esta herramienta desde el servidor local. Descarga el costo antes
+      de conectarlo con la parada y guarda el archivo en <code>data/simulacion/rejilla.json</code>.</p>
+    <img id="plano" src="../mapa_vectorizado.svg" alt="Plano de FES Acatlán" width="362" height="272">
+    <p><button id="generar" type="button">Descargar rejilla.json</button></p>
+    <p id="estado" role="status"></p>
+  </main>
+  <script>
+    document.getElementById("generar").addEventListener("click", async () => {
+      const boton = document.getElementById("generar"), estado = document.getElementById("estado");
+      boton.disabled = true;
+      try {
+        const img = document.getElementById("plano");
+        await img.decode();
+        const modelo = window.CampusRejilla;
+        const datos = modelo.guardar(modelo.construir(img));
+        const url = URL.createObjectURL(new Blob([JSON.stringify(datos) + "\n"], { type: "application/json" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "rejilla.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        estado.textContent = `${datos.gw * datos.gh} celdas exportadas.`;
+      } catch {
+        estado.textContent = "No se pudo generar la rejilla. Comprueba que el plano cargó desde el servidor local.";
+      } finally {
+        boton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

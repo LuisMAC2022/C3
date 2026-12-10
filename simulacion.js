@@ -17,7 +17,6 @@ const CFG = {
   cafeterias: [],
   contenedoresActuales: [],
   edificios: [[275,410],[300,300],[420,280],[490,225],[565,290],[620,225],[640,125],[700,275],[478,385],[565,345],[645,400],[745,365],[795,430],[860,390],[720,495],[860,500],[790,550],[965,545],[1060,520],[1150,560],[1060,610],[880,620],[990,690],[1085,730],[780,770],[530,810],[470,505]],
-  campus: [[0,385],[232,330],[520,130],[765,30],[1447,545],[1447,605],[700,1008],[470,830],[0,525]],
   inicio: 6, fin: 22,
   clases: [7, 9, 11, 13, 15, 17, 19], pesos: [1, .85, .6, .75, .7, .5, .3], sigma: .33, anticipo: .25,
   estancia: [2, 5], pCafeteria: .55, pBotella: .5,
@@ -25,7 +24,7 @@ const CFG = {
   minutosPorSegundo: 12
 };
 const CAPACIDAD_PET = 100, VISITAS_POR_KG = 3;  // Supuestos ilustrativos.
-const W = 1448, H = 1086, CS = 4, GW = Math.ceil(W / CS), GH = Math.ceil(H / CS);
+const { ancho: W, alto: H, cs: CS, gw: GW, gh: GH } = window.CampusRejilla;
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has("debug"), SHOW_GRID = DEBUG && params.has("rejilla");
@@ -109,24 +108,6 @@ const pick = (arr, w) => { let r = rand() * w.reduce((a, b) => a + b, 0); for (l
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // ===== Rejilla caminable a partir de los colores del mapa =====
 let cost;
-function inside(x, y, poly) { let a = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; }
-function buildGrid(img) {
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H);
-  const d = x.getImageData(0, 0, W, H).data;
-  const cls = (px, py) => { const i = (py * W + px) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
-    if (r >= 244 && g >= 244 && b >= 244) return 1;
-    if (b >= 235 && r < 205 && g > 195) return 3;
-    return 0; };
-  cost = new Uint8Array(GW * GH);
-  for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
-    const cx = gx * CS + 2, cy = gy * CS + 2;
-    if (cx >= W || cy >= H || !inside(cx, cy, CFG.campus)) continue;
-    const s = [cls(gx * CS + 1, gy * CS + 1), cls(Math.min(W - 1, gx * CS + 3), gy * CS + 1), cls(gx * CS + 1, Math.min(H - 1, gy * CS + 3)), cls(Math.min(W - 1, gx * CS + 3), Math.min(H - 1, gy * CS + 3))];
-    const blocked = s.filter(v => !v).length;
-    cost[gy * GW + gx] = blocked >= 2 ? 0 : s.every(v => v === 1) ? 1 : 3;
-  }
-}
 const cellOf = p => Math.max(0, Math.min(GH - 1, Math.floor(p[1] / CS))) * GW + Math.max(0, Math.min(GW - 1, Math.floor(p[0] / CS)));
 const posOf = c => [(c % GW) * CS + CS / 2, Math.floor(c / GW) * CS + CS / 2];
 function snap(p) {
@@ -866,11 +847,12 @@ async function leerJSON(ruta) {
 async function boot() {
   const img = $("base");
   try {
-    const [entradas, cafes, contenedores, poblacion, escala, ubicaciones, acopios] = await Promise.all([
+    const [entradas, cafes, contenedores, poblacion, escala, ubicaciones, acopios, rejilla] = await Promise.all([
       window.CampusPuntos.entradas(), window.CampusPuntos.cafeterias(),
       leerJSON("data/basura/contenedores.json"), leerJSON("data/simulacion/poblacion.json"),
       leerJSON("data/simulacion/escala.json").catch(() => null), leerJSON("data/simulacion/ubicaciones.json").catch(() => null),
-      leerJSON("juegos/acopios.json").catch(() => [])
+      leerJSON("juegos/acopios.json").catch(() => []),
+      leerJSON("data/simulacion/rejilla.json").catch(() => null)
     ]);
     CFG.entradas = entradas;
     anclarPoblacion(poblacion);
@@ -899,7 +881,11 @@ async function boot() {
       .slice(0, 6).map(p => ({ ...p, capacidad: p.capacidad_kg }));
     CFG.contenedoresActuales = referencePet.map(p => [p.x, p.y]);
     if (!CFG.contenedoresActuales.length) throw new Error("Sin contenedores.");
-    buildGrid(img);
+    cost = window.CampusRejilla.leer(rejilla);
+    if (!cost) {
+      await esperarMapa(img);
+      cost = window.CampusRejilla.construir(img);
+    }
     conectarRejilla(snap(CFG.parada));
   } catch (e) {
     $("loading").textContent = "No se pudo cargar el plano o sus ubicaciones. Recarga la página.";
@@ -931,11 +917,14 @@ async function boot() {
   }));
   requestAnimationFrame(frame);
 }
-const img = $("base");
-function errorMapa() { $("loading").textContent = "No se pudo cargar el plano. Recarga la página."; }
-if (img.complete) { if (img.naturalWidth) boot(); else errorMapa(); }
-else {
-  img.addEventListener("load", boot, { once: true });
-  img.addEventListener("error", errorMapa, { once: true });
+function esperarMapa(img) {
+  if (img.naturalWidth) return Promise.resolve();
+  if (typeof img.decode === "function") return img.decode();
+  if (img.complete) return Promise.reject(new Error("No se pudo cargar el plano."));
+  return new Promise((resolve, reject) => {
+    img.addEventListener("load", resolve, { once: true });
+    img.addEventListener("error", reject, { once: true });
+  });
 }
+boot();
 })();
