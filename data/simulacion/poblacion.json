@@ -1,0 +1,44 @@
+{
+  "N_escolarizado": {
+    "valor": 18096,
+    "tipo": "dato",
+    "fuente": "FES Acatlán, Informe de actividades 2024–2025, matrícula de licenciatura 2025-II, p. 10"
+  },
+  "N_total_licenciatura": {
+    "valor": 20417,
+    "tipo": "dato",
+    "fuente": "FES Acatlán, Informe de actividades 2024–2025, matrícula de licenciatura 2025-II, p. 10"
+  },
+  "N_mac": {
+    "valor": 1367,
+    "tipo": "dato",
+    "fuente": "FES Acatlán, Informe de actividades 2024–2025, matrícula de licenciatura 2025-II, p. 10"
+  },
+  "personal_academico": {
+    "valor": 1998,
+    "tipo": "dato",
+    "fuente": "FES Acatlán, Informe de actividades 2024–2025, planta docente 2025-I, p. 22"
+  },
+  "asistencia": {
+    "valor": 0.72,
+    "tipo": "supuesto",
+    "fuente": "fracción presente en día de clases; mismo valor por defecto que el laboratorio PET legacy"
+  },
+  "turnos": {
+    "valor": {
+      "matutino": 0.5,
+      "vespertino": 0.5
+    },
+    "tipo": "supuesto",
+    "fuente": "el mismo reparto que usan los cuadernos de estacionamiento y FES Directo"
+  },
+  "modos": {
+    "valor": {
+      "directo": 0.62,
+      "peaton": 0.27,
+      "auto": 0.11
+    },
+    "tipo": "supuesto",
+    "fuente": "proporciones de las tasas actuales de la simulación (70/30/13)"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "fuente": "Coordenadas sobre el plano aportadas para la simulación; no son mediciones de campo.",
+  "fes_directo": [
+    222,
+    328
+  ],
+  "agua": [
+    622,
+    310
+  ],
+  "estacionamiento": {
+    "vertices": [
+      [
+        632,
+        173
+      ],
+      [
+        694,
+        128
+      ],
+      [
+        758,
+        186
+      ],
+      [
+        698,
+        228
+      ]
+    ]
+  }
+}
