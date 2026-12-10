@@ -133,3 +133,27 @@ el servidor estático. Conservan el generador original, sus parámetros por
 estación y el puntaje original en modo individual. Las ubicaciones y tasas
 orgánicas son demostrativas; no representan rutas, capacidades instaladas
 ni sitios autorizados.
+
+## Cine, Juego y Laboratorio
+
+Desde `cinematografico.html#contenido`, elige una vista con los botones de
+modo. El modo viaja en `?modo=cine`, `?modo=juego` o `?modo=laboratorio`;
+la última elección hecha con el selector también se recuerda en el navegador.
+Cambiar de modo conserva el reloj, las personas y vehículos en movimiento,
+los saldos de los contenedores y los parámetros de la jornada.
+
+- **Cine:** la película mantiene su guion fijo. El mapa de observación abre
+  con el escenario de referencia; al regresar de otro modo muestra el mismo
+  día en solo lectura, sin borrar sus ajustes.
+- **Juego:** elige un intervalo por ventana de FES Directo, desplaza los
+  contenedores propuestos con el puntero o las flechas, o prueba otro reparto
+  de turnos. La cola de FES es la estimación del cuaderno, distinta de las
+  salidas observadas en la simulación. El balance usa la estimación al cierre
+  de cada ventana y los demás conteos de la jornada, sin metas de retención.
+- **Laboratorio:** los controles identifican los supuestos y enlazan las
+  fichas. Cambiar asistencia, turnos o modos modifica las llegadas pendientes,
+  no las ya observadas. «Volver al escenario de referencia» restaura los
+  parámetros sin reiniciar; «Reiniciar» empieza una jornada nueva.
+
+Sin movimiento automático en el mapa si el navegador pide movimiento
+reducido; se puede iniciar la reproducción de forma explícita.
