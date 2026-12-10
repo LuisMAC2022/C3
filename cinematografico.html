@@ -407,18 +407,37 @@
         <div class="campus-clock" id="clock">06:00<small id="phase">Antes de las primeras clases</small></div>
       <dl class="stats">
         <div class="stat" style="--c:var(--ink)"><i></i><dt>Personas en el campus</dt><dd id="s-campus">0</dd></div>
+        <div class="stat" style="--c:var(--ink)"><i></i><dt>Estudiantes esperados en el día</dt><dd id="s-esperadas">0</dd><span id="s-fuente" class="sub"></span></div>
+        <div class="stat" style="--c:var(--ink)"><i></i><dt>Llegadas estudiantiles acumuladas</dt><dd id="s-llegadas">0</dd></div>
+        <div class="stat" id="s-personal" hidden style="--c:var(--forest)"><i></i><dt>Llegadas de personal académico (supuesto)</dt><dd id="s-personal-total">0</dd></div>
         <div class="stat" data-capa="fes_directo" hidden style="--c:var(--directo)"><i></i><dt>Bajan del FES Directo</dt><dd id="s-directo">0</dd><span class="sub" id="s-bus">Sin autobuses todavía</span></div>
         <div class="stat" data-capa="fes_directo" hidden style="--c:var(--peaton)"><i></i><dt>Entran a pie</dt><dd id="s-peaton">0</dd></div>
-        <div class="stat" data-capa="estacionamiento" hidden style="--c:var(--auto)"><i></i><dt>Estacionamiento</dt><dd id="s-park">0 %</dd><div class="meter"><b id="s-meter"></b></div><span class="sub" id="s-rech">Ningún auto sin lugar</span></div>
+        <div class="stat" data-capa="estacionamiento" hidden style="--c:var(--auto)"><i></i><dt>Autos estacionados · sector MAC</dt><dd id="s-park">0 / 60</dd><div class="meter"><b id="s-meter"></b></div><span class="sub" id="s-pico"></span><span class="sub">Distribución provisional</span><span class="sub" id="s-rech">Ningún auto sin lugar</span></div>
         <div class="stat" data-capa="basura" hidden style="--c:var(--ochre)"><i></i><dt>Botellas PET depositadas</dt><dd id="s-pet">0</dd><span class="sub" id="s-dist"></span></div>
-        <div class="stat" data-capa="agua" hidden style="--c:var(--agua)"><i></i><dt>Agua estancada (A4)</dt><dd id="s-agua">0.0 m³</dd></div>
+        <div class="stat" data-capa="agua" hidden style="--c:var(--agua)"><i></i><dt>Agua estancada (A4)</dt><dd id="s-agua">0.0000 m³</dd><span class="sub" id="s-maximo"></span><span class="sub" id="s-desborde"></span></div>
+        <div class="stat" data-capa="agua" hidden style="--c:var(--agua)"><i></i><dt>Personas que cruzaron el charco</dt><dd id="s-cruces">0</dd><span class="sub">Radio de 25 unidades (supuesto)</span></div>
       </dl>
+      <div class="campus-salidas" data-capa="fes_directo" hidden>
+        <table>
+          <caption>Salidas hacia la parada · personas MAC por hora</caption>
+          <thead><tr><th scope="col">Horario</th><th scope="col">Simulación</th><th scope="col">Colab</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">13–14 h</th><td id="salidas-0">0.00</td><td>230.78</td></tr>
+            <tr><th scope="row">18–19 h</th><td id="salidas-1">0.00</td><td>346.17</td></tr>
+            <tr><th scope="row">21–22 h</th><td id="salidas-2">0.00</td><td>169.37</td></tr>
+          </tbody>
+        </table>
+        <p>Equivalente calculado por proporción de matrícula MAC (supuesto); no se ajusta al cuaderno.</p>
+      </div>
       <div class="campus-actions">
         <button id="play" type="button">Pausar</button>
         <select id="speed" aria-label="Velocidad"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
         <button id="reset" type="button">Reiniciar</button>
       </div>
       <div class="campus-actions" data-capa="basura" hidden>
+        <label for="pet-k">Contenedores propuestos</label>
+        <select id="pet-k"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+        <label class="check"><input type="checkbox" id="pet-flow"> Usar visitas simuladas como pesos (supuesto)</label>
         <p class="campus-pet-key"><span>Cafetería</span><span>Contenedor</span></p>
         <div class="seg" role="group" aria-label="Escenario de contenedores de PET">
           <button type="button" id="c-act" aria-pressed="true">De referencia</button>
@@ -426,7 +445,7 @@
         </div>
       </div>
       <div class="campus-actions" data-capa="agua" hidden>
-        <label class="check"><input type="checkbox" id="rain" checked> Lluvia por la tarde</label>
+        <label class="check"><input type="checkbox" id="rain" checked> Lluvia por la tarde (supuesto)</label>
       </div>
         <p class="campus-caption" id="caption"></p>
         <div class="campus-info" id="info"></div>
@@ -460,7 +479,8 @@
     </details>
     <details class="campus-notes">
       <summary>Supuestos y herramientas</summary>
-      <p>Escenario ilustrativo, no mediciones. Un punto representa unas diez personas y un cuadro unos diez autos. Las rutas y tasas son aproximadas; las entradas no se dibujan.</p>
+      <p>Supuestos: asistencia y reparto por modo, perfil horario, rutas, estancias, lluvia y drenaje. Un punto agrupa a diez personas, excepto los conductores de MAC, que se cuentan uno a uno; cada cuadro del estacionamiento MAC es un auto. No se simula al SUAyED.</p>
+      <label class="check"><input type="checkbox" id="academic"> Incluir personal académico (supuesto: mismo perfil y asistencia; reinicia el día)</label>
       <a href="herramientas/generador.html">Crear mapa de puntos</a>
       <a href="index.html#contenido">Volver a los cuadernos</a>
     </details>
@@ -479,6 +499,7 @@
   <script src="campus-puntos.js"></script>
   <script src="pelicula.js"></script>
   <script defer src="campus-vista.js"></script>
+  <script defer src="simulacion-pet.js"></script>
   <script defer src="simulacion.js"></script>
 </body>
 </html>
