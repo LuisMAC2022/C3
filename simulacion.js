@@ -37,7 +37,21 @@ function perfil(t) {
   CFG.clases.forEach((c, j) => { const z = (t - (c - CFG.anticipo)) / CFG.sigma; s += CFG.pesos[j] * Math.exp(-z * z / 2); });
   return s;
 }
-const lambda = (kind, t) => CFG.tasas[kind] * perfil(t);
+const CORTE_TURNOS = 13;
+let parametros, areasTurnos, capacidadAutos = 60;
+const turno = t => t < CORTE_TURNOS ? "matutino" : "vespertino";
+const densidadTurno = (t, nombre = turno(t)) => perfil(t) * parametros.turnos[nombre] / areasTurnos[nombre];
+const lambda = (kind, t) => CFG.tasas[kind] * densidadTurno(t);
+
+// propósito: Integra cada lado de las 13:00 con su propia densidad.
+function masaTurno(a, b) {
+  const n = Math.max(8, 2 * Math.ceil((b - a) * 16));
+  const m = a < CORTE_TURNOS
+    ? integral(t => densidadTurno(t, "matutino"), a, Math.min(b, CORTE_TURNOS), n) : 0;
+  const v = b > CORTE_TURNOS
+    ? integral(t => densidadTurno(t, "vespertino"), Math.max(a, CORTE_TURNOS), b, n) : 0;
+  return m + v;
+}
 const ventanas = [[13, 14, 230.78], [18, 19, 346.17], [21, 22, 169.37]];
 function integral(f, a, b, n = 8) {            // Simpson
   const h = (b - a) / n; let s = f(a) + f(b);
@@ -46,13 +60,31 @@ function integral(f, a, b, n = 8) {            // Simpson
 }
 const rainRate = t => { const z = (t - CFG.lluvia.centro) / CFG.lluvia.sigma; return CFG.lluvia.pico * Math.exp(-z * z / 2); };
 function anclarPoblacion(p) {
-  const fracciones = p.modos.valor, n = p.N_escolarizado.valor;
-  const area = integral(perfil, CFG.inicio, CFG.fin, 1024);
   CFG.poblacion = p;
-  CFG.esperadas = n * p.asistencia.valor;
-  CFG.mac = p.N_mac.valor / n;
-  CFG.tasas = Object.fromEntries(Object.entries(fracciones).map(([k, f]) =>
-    [k, CFG.esperadas * f / CFG.personasPorPunto / area]));
+  CFG.mac = p.N_mac.valor / p.N_escolarizado.valor;
+  areasTurnos = {
+    matutino: integral(perfil, CFG.inicio, CORTE_TURNOS, 1024),
+    vespertino: integral(perfil, CORTE_TURNOS, CFG.fin, 1024)
+  };
+}
+
+// propósito: Convierte las fracciones comunes a llegadas esperadas por cada modo.
+function ajustarLlegadas() {
+  CFG.esperadas = CFG.poblacion.N_escolarizado.valor * parametros.asistencia;
+  CFG.tasas = Object.fromEntries(Object.entries(parametros.modos).map(([k, f]) =>
+    [k, CFG.esperadas * f / CFG.personasPorPunto]));
+}
+
+// propósito: Mantiene un horario determinista sin consumir los números de las animaciones.
+function reprogramarPendientes() {
+  const anterior = seed;
+  try {
+    seed = 2026;
+    const futuro = programarLlegadas().filter(evento => evento.t > S.t);
+    S.eventos.splice(S.siguiente, S.eventos.length - S.siguiente, ...futuro);
+  } finally {
+    seed = anterior;
+  }
 }
 
 function calibrar(escala) {
@@ -219,6 +251,7 @@ function depositar(tipo, id) {
   const previo = cuenta.get(id) ?? { total: 0, saldo: 0 };
   previo.total++;
   previo.saldo++;
+  if (tipo === "pet" && previo.saldo > CAPACIDAD_PET) S.botellasDesbordadas++;
   cuenta.set(id, previo);
   document.dispatchEvent(new CustomEvent(tipo === "pet" ? "c3:botella" : "c3:organico", {
     detail: { contenedor: id, minuto: minuto() }
@@ -226,17 +259,100 @@ function depositar(tipo, id) {
 }
 
 let S, nodes, slots, petOptimo, active = "act", speed = 1, organicosActivos = false;
-let horaPesos = -1;
+const optimosPet = new Map();
 const ocupados = () => slots.filter(({car}) => car?.state === "parked" || (car?.state === "out" && car.i === 0 && car.s === 0)).length;
-const kPet = () => Number($("pet-k").value);
+const reservados = () => slots.filter(({car}) => car).length;
+
+// propósito: Calcula métricas con la distancia recta del cuaderno, sin cambiar rutas.
+function evaluarPet(sitios, pesos) {
+  let costo = 0, recorrido = 0;
+  CFG.cafeterias.forEach((c, i) => {
+    const distancia = Math.min(...sitios.map(p => dist(c.p, p)));
+    costo += pesos[i] * distancia ** 2;
+    recorrido += distancia;
+  });
+  return { sitios: sitios.map(p => p.slice()), costo, recorrido };
+}
+
+// propósito: Conserva el óptimo de referencia y el ponderado aunque se arrastre un punto.
+function optimizarPet(k, pesos) {
+  const clave = JSON.stringify([k, pesos]);
+  if (!optimosPet.has(clave)) {
+    const gen = CFG.cafeterias.map((c, i) => ({ ...c, w: pesos[i] }));
+    if (optimosPet.size >= 32) optimosPet.delete(optimosPet.keys().next().value);
+    optimosPet.set(clave, window.CampusPet.optimizar(gen, k));
+  }
+  return optimosPet.get(clave);
+}
+
+// propósito: Aplica la propuesta automática o manual sin cambiar el reloj ni los saldos.
 function proponerPet() {
-  const gen = CFG.cafeterias.map((c, i) => ({ ...c, w: $("pet-flow").checked ? S.visitas[i] : 1 }));
-  petOptimo = window.CampusPet.optimizar(gen, kPet());
-  horaPesos = Math.floor(S.t);
-  nodes.contPropP = petOptimo.sitios;
-  nodes.contProp = petOptimo.sitios.map(snap);
-  proposedPet = petOptimo.sitios.map(([x, y], i) => ({ id: "P-" + (i + 1), nombre: "Propuesta " + (i + 1), x, y, capacidad: CAPACIDAD_PET }));
+  const { k, pesos, manual } = parametros.pet;
+  const iguales = CFG.cafeterias.map(() => 1);
+  const optimoBase = optimizarPet(k, iguales);
+  const optimoPonderado = optimizarPet(k, pesos);
+  const eleccion = manual ? evaluarPet(manual, pesos) : optimoPonderado;
+  petOptimo = {
+    k, ...eleccion, manual, optimoBase, optimoPonderado,
+    referencia: evaluarPet(CFG.contenedoresActuales, pesos),
+    recorridoEquipo: optimoBase.recorrido,
+    recorridoManual: manual ? eleccion.recorrido : null
+  };
+  petOptimo.recorridoReferencia = petOptimo.referencia.recorrido;
+  nodes.contPropP = eleccion.sitios;
+  nodes.contProp = eleccion.sitios.map(snap);
+  proposedPet = eleccion.sitios.map(([x, y], i) => ({ id: "P-" + (i + 1), nombre: "Propuesta " + (i + 1), x, y, capacidad: CAPACIDAD_PET }));
   displaySites();
+}
+
+// propósito: Actualiza un contenedor propuesto manteniendo estables el identificador y los demás puntos.
+function posicionPet(id, x, y) {
+  const i = proposedPet.findIndex(sitio => sitio.id === id);
+  if (i < 0 || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+  const manual = proposedPet.map((sitio, j) => j === i
+    ? [Math.max(0, Math.min(W, x)), Math.max(0, Math.min(H, y))] : [sitio.x, sitio.y]);
+  window.CampusModelos.cambiar({ pet: { manual } });
+  return true;
+}
+
+// propósito: Aplica la capacidad del modelo a admisiones nuevas sin expulsar autos presentes.
+function ajustarCajones() {
+  const resultado = window.CampusModelos.parking(S?.picoDemanda ?? 0);
+  capacidadAutos = Number.isFinite(resultado.capacidad) ? Math.max(0, Math.floor(resultado.capacidad)) : 60;
+  if (!slots) return;
+  const E = CFG.estacionamiento;
+  // Amplía el esquema solo si el cupo aumenta, sin mover cajones ya ocupados.
+  for (let i = slots.length; i < capacidadAutos; i++) {
+    const extra = i - E.filas.length * E.porFila, fila = E.filas[extra % E.filas.length];
+    const j = Math.floor(extra / E.filas.length);
+    const dos = Math.floor(j / E.porFila) + 1;
+    const offset = (j % E.porFila + 1 / (dos + 1)) * E.paso;
+    const p = [0, 1].map(eje => E.origen[eje] + E.u[eje] * offset + E.v[eje] * fila);
+    slots.push({ p, cell: snap(p), car: null });
+  }
+}
+
+// propósito: Actualiza únicamente los subsistemas afectados por los parámetros compartidos.
+function aplicarParametros(evento) {
+  const previo = parametros;
+  parametros = evento?.detail?.actual || window.CampusModelos.estado();
+  const cambio = clave => !previo || JSON.stringify(previo[clave]) !== JSON.stringify(parametros[clave]);
+  if (cambio("asistencia") || cambio("turnos") || cambio("modos")) {
+    ajustarLlegadas();
+    if (S && !S.done) reprogramarPendientes();
+  }
+  if (cambio("estacionamiento")) ajustarCajones();
+  if (cambio("pet") && S) proponerPet();
+  if (cambio("agua")) {
+    const cap = window.CampusModelos.aguaCap();
+    if (Number.isFinite(cap) && cap >= 0) CFG.lluvia.capacidad = cap;
+    if (S && S.V > CFG.lluvia.capacidad) {
+      S.V = CFG.lluvia.capacidad;
+      S.desborda = S.desbordo = true;
+      say(fmt(S.t) + " · El charco desborda: alcanzó su capacidad.");
+    } else if (S && S.V < CFG.lluvia.capacidad) S.desborda = false;
+  }
+  if (S) { hud(); draw(); drawChart(); }
 }
 function slotPositions() {
   const E = CFG.estacionamiento, out = [];
@@ -252,18 +368,18 @@ function programarLlegadas() {
   };
   for (let a = CFG.inicio; a < CFG.fin - 1e-8;) {
     const b = Math.min(CFG.fin, a + CFG.bus.frecuencia);
-    const directo = poisson(integral(t => lambda("directo", t), a, b));
+    const masa = masaTurno(a, b);
+    const directo = poisson(CFG.tasas.directo * masa);
     if (directo) eventos.push({ tipo: "directo", t: b, cantidad: directo });
-    const auto = integral(t => lambda("auto", t), a, b);
-    agregar("peaton", integral(t => lambda("peaton", t), a, b), a, b);
+    const auto = CFG.tasas.auto * masa;
+    agregar("peaton", CFG.tasas.peaton * masa, a, b);
     agregar("otroAuto", auto * (1 - CFG.mac), a, b);
     agregar("mac", auto * CFG.mac * P, a, b);
     a = b;
   }
   if ($("academic").checked) {
-    const p = CFG.poblacion, tasa = p.personal_academico.valor * p.asistencia.valor / P
-      / integral(perfil, CFG.inicio, CFG.fin, 1024);
-    for (let a = CFG.inicio; a < CFG.fin; a++) agregar("personal", integral(t => tasa * perfil(t), a, a + 1, 24), a, a + 1);
+    const tasa = CFG.poblacion.personal_academico.valor * parametros.asistencia / P;
+    for (let a = CFG.inicio; a < CFG.fin; a++) agregar("personal", tasa * masaTurno(a, a + 1), a, a + 1);
   }
   return eventos.sort((a, b) => a.t - b.t);
 }
@@ -271,8 +387,8 @@ function reset() {
   seed = 2026;
   S = { t: CFG.inicio, people: [], cars: [], bottles: [], buses: [], busCount: 0, lastBus: 0,
         eventos: programarLlegadas(), siguiente: 0, directo: 0, peaton: 0, otroAuto: 0, autosMac: 0, personal: 0,
-        rech: 0, picoAutos: 0, pet: 0, V: 0, Vmax: 0, desborda: false, desbordo: false, cruces: 0,
-        salidas: [0, 0, 0], visitas: CFG.cafeterias.map(() => 0), occ: [], caption: "", said: new Set(), done: false };
+        rech: 0, picoAutos: 0, picoDemanda: 0, demandaRechazada: [], pet: 0, botellasDesbordadas: 0, V: 0, Vmax: 0, desborda: false, desbordo: false, cruces: 0,
+        salidas: [0, 0, 0], filasAlCierre: [null, null, null], visitas: CFG.cafeterias.map(() => 0), occ: [], caption: "", said: new Set(), done: false };
   S.depositos = new Map([["pet", new Map()], ["composta", new Map()]]);
   S.residuos = [];
   S.visitasOrganicas = 0;
@@ -353,16 +469,21 @@ function procesarLlegada(e) {
     spawnPerson(e.tipo, null);
   } else {
     S.autosMac++;
-    const gate = chooseGate(nodes.coches), slot = slots.find(s => !s.car);
+    const gate = chooseGate(nodes.coches);
+    const slot = reservados() < capacidadAutos ? slots.find(s => !s.car) : null;
     const p = [gate.p, ...route(gate.cell, slot ? slot.cell : nodes.lotIn, true)];
     if (slot) {
       const car = { path: [...p, slot.p], i: 0, s: 0, pos: p[0].slice(), state: "in", slot, gate };
       slot.car = car; S.cars.push(car);
     } else {
       S.rech++;
+      // Estancia media estimada en las solicitudes que nunca ocuparon un cajón.
+      S.demandaRechazada.push(Math.min(CFG.fin, e.t + (CFG.estancia[0] + CFG.estancia[1]) / 2));
       S.cars.push({ path: [...p, ...p.slice().reverse()], i: 0, s: 0, pos: p[0].slice(), state: "rej", gate });
       once("full", fmt(e.t) + " · Estacionamiento MAC lleno: los autos se regresan.");
     }
+    S.demandaRechazada = S.demandaRechazada.filter(salida => salida > e.t);
+    S.picoDemanda = Math.max(S.picoDemanda, reservados() + S.demandaRechazada.length);
   }
 }
 
@@ -380,7 +501,7 @@ function pasoAgua(t, dt) {
   const libre = S.V + (equilibrio - S.V) * -Math.expm1(-lluvia.drenaje * dt);
   S.V = libre < 1e-6 ? 0 : Math.min(lluvia.capacidad, libre);
   S.Vmax = Math.max(S.V, S.Vmax);
-  S.desborda = libre >= lluvia.capacidad;
+  S.desborda = libre > 0 && libre >= lluvia.capacidad;
   if (entrada > .01) once("rain", fmt(t) + " · Empieza a llover: el agua se acumula junto al A4.");
   if (S.desborda && !S.desbordo) {
     S.desbordo = true;
@@ -467,15 +588,20 @@ function step(dtReal) {
   }
   S.residuos = S.residuos.filter(b => !b.done);
 
-  if ($("pet-flow").checked && Math.floor(Math.min(S.t, CFG.fin)) > horaPesos) proponerPet();
   const estacionados = ocupados();
   S.picoAutos = Math.max(S.picoAutos, estacionados);
-  const occ = estacionados / slots.length;
+  const occ = capacidadAutos ? Math.min(1, estacionados / capacidadAutos) : 0;
   if (!S.occ.length || S.t - S.occ[S.occ.length - 1][0] > .05) S.occ.push([S.t, occ]);
   if (occ > .85) once("occ", fmt(t) + " · El estacionamiento pasa del 85 %.");
   if (t >= 6.75 && t < 7) once("first", fmt(t) + " · Primera ola: faltan 15 minutos para las clases de las 7.");
+  ventanas.forEach(([, cierre], i) => {
+    if (S.t >= cierre && S.filasAlCierre[i] === null) S.filasAlCierre[i] = window.CampusModelos.fes()[i].fila;
+  });
   if (t >= CFG.fin) once("end", "22:00 · Termina el día. Todos salen por donde llegaron.");
-  if (t >= CFG.fin && !S.people.length && !S.cars.length && !S.bottles.length && !S.buses.length && !S.residuos.length) S.done = true;
+  if (t >= CFG.fin && !S.people.length && !S.cars.length && !S.bottles.length && !S.buses.length && !S.residuos.length) {
+    S.done = true;
+    document.dispatchEvent(new CustomEvent("c3:fin", { detail: resumen() }));
+  }
 }
 const fmt = t => { const h = Math.floor(t), m = Math.floor((t - h) * 60); return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"); };
 
@@ -514,7 +640,8 @@ function draw() {
   }
   if (layer === "estacionamiento") {
     ctx.lineWidth = 1.2 * u;
-    for (const slot of slots) {
+    for (const [i, slot] of slots.entries()) {
+      if (i >= capacidadAutos && !slot.car) continue;
       ctx.save(); ctx.translate(...slot.p); ctx.rotate(Math.atan2(CFG.estacionamiento.u[1], CFG.estacionamiento.u[0]));
       if (detail) { ctx.strokeStyle = "rgba(56,68,80,.6)"; ctx.strokeRect(-3.3, -2, 6.6, 4); }
       if (slot.car?.state === "parked") { ctx.fillStyle = C.auto; ctx.fillRect(-3, -1.7, 6, 3.4); }
@@ -596,7 +723,7 @@ function drawChart() {
   const X = t => L + (t - CFG.inicio) / (CFG.fin - CFG.inicio) * (w - L - R);
   const series = [["directo", C.directo, 1], ["peaton", C.peaton, 1], ["auto", C.auto, 1]];
   let max = 0; for (let t = CFG.inicio; t <= CFG.fin; t += .05) series.forEach(([k, , f]) => max = Math.max(max, lambda(k, t) * CFG.personasPorPunto * f));
-  max = Math.ceil(max / 200) * 200;
+  max = Math.max(200, Math.ceil(max / 200) * 200);
   const Y = v => T + (1 - v / max) * (h - T - B);
   cctx.font = "12px system-ui,sans-serif"; cctx.fillStyle = C.muted; cctx.strokeStyle = C.line; cctx.lineWidth = 1;
   for (let v = 0; v <= max; v += max / 2) { cctx.beginPath(); cctx.moveTo(L, Y(v)); cctx.lineTo(w - R, Y(v)); cctx.stroke(); cctx.fillText(String(v), 2, Y(v) + 4); }
@@ -615,11 +742,18 @@ function salidasMac() {
     mac: S.salidas[i] * CFG.personasPorPunto * CFG.mac, equipo
   }));
 }
+// propósito: Reúne las métricas compartidas sin cambiar el estado de la jornada.
 function resumen() {
+  if (!S || !petOptimo) return null;
   const p = CFG.poblacion;
+  const estacionamiento = window.CampusModelos.parking(S.picoDemanda);
   return { personasEsperadas: CFG.esperadas, personasTotales: llegadaEstudiantil(),
-    picoAutos: S.picoAutos, capacidadAutos: slots.length, autosMac: S.autosMac, autosMacEsperados: p.N_mac.valor * p.asistencia.valor * p.modos.valor.auto,
-    sinLugar: S.rech, pet: { k: kPet(), ...petOptimo }, volumenMaximo: +S.Vmax.toFixed(4), volumenMaximoExacto: S.Vmax,
+    asistencia: parametros.asistencia, turnos: { ...parametros.turnos }, modos: { ...parametros.modos },
+    picoAutos: S.picoAutos, capacidadAutos, autosMac: S.autosMac,
+    autosMacEsperados: p.N_mac.valor * parametros.asistencia * parametros.modos.auto,
+    estacionamiento, sinLugar: S.rech, pet: petOptimo, botellasDesbordadas: S.botellasDesbordadas,
+    filasFes: window.CampusModelos.fes(), filasAlCierre: [...S.filasAlCierre], fin: S.done, terminado: S.done, listo: true,
+    volumenMaximo: +S.Vmax.toFixed(4), volumenMaximoExacto: S.Vmax,
     capacidadAgua: CFG.lluvia.capacidad, desbordo: S.desbordo, personasCruzaronCharco: S.cruces,
     salidas: salidasMac(), mPorUnidad: CFG.mPorUnidad, escalaCalibrada: CFG.escalaCalibrada };
 }
@@ -632,15 +766,17 @@ function hud() {
   $("s-llegadas").textContent = fmtN(llegadaEstudiantil());
   $("s-esperadas").textContent = fmtN(Math.round(CFG.esperadas));
   $("s-fuente").textContent = "Matrícula: " + CFG.poblacion.N_escolarizado.fuente
-    + ". Asistencia del " + fmtN(100 * CFG.poblacion.asistencia.valor) + " % (supuesto).";
+    + ". Asistencia del " + fmtN(100 * parametros.asistencia) + " % (supuesto).";
   $("s-personal").hidden = !$("academic").checked;
   $("s-personal-total").textContent = fmtN(S.personal * P);
   $("s-directo").textContent = fmtN(S.directo * P);
   $("s-bus").textContent = S.busCount ? S.busCount + " autobuses · el último bajó " + S.lastBus * P : "Sin autobuses todavía";
   $("s-peaton").textContent = fmtN(S.peaton * P);
-  const occ = ocupados() / slots.length;
-  $("s-park").textContent = ocupados() + " / " + slots.length; $("s-meter").style.width = occ * 100 + "%";
-  $("s-pico").textContent = "Pico de demanda D: " + S.picoAutos + " de " + slots.length + " cajones";
+  const occ = capacidadAutos ? Math.min(1, ocupados() / capacidadAutos) : 0;
+  $("s-park").textContent = ocupados() + " / " + capacidadAutos; $("s-meter").style.width = occ * 100 + "%";
+  const reserva = capacidadAutos - S.picoDemanda;
+  $("s-pico").textContent = "Pico de demanda D: " + S.picoDemanda + " · "
+    + (reserva >= 1 ? "Reserva: " + reserva : "Sin reserva: faltan " + (1 - reserva) + " cajones");
   $("s-rech").textContent = S.rech ? fmtN(S.rech) + " autos sin lugar" : "Ningún auto sin lugar";
   $("s-pet").textContent = fmtN(S.pet);
   const organicosHud = $("s-organicos");
@@ -680,8 +816,8 @@ function setRunning(v) { running = v; $("play").textContent = running ? "Pausar"
 $("play").onclick = () => { if (!S) return; if (S.done) { reset(); setRunning(true); } else setRunning(!running); };
 $("reset").onclick = () => { if (!S) return; reset(); setRunning(true); };
 $("speed").onchange = e => speed = +e.target.value;
-$("academic").onchange = () => { if (S) reset(); };
-["pet-k", "pet-flow"].forEach(id => $(id).onchange = () => { if (S) proponerPet(); });
+$("academic").onchange = () => { if (S && !S.done) reprogramarPendientes(); };
+document.addEventListener("c3:parametros", event => { if (CFG.poblacion && areasTurnos) aplicarParametros(event); });
 [["c-act", "act"], ["c-prop", "prop"]].forEach(([id, k]) => $(id).onclick = () => {
   const cambio = active !== k;
   active = k;
@@ -717,7 +853,7 @@ function enfoque(layer) {
   if (layer === "basura" || layer === "organicos") return [717, 486, 1.65];
   return null;
 }
-window.CampusSimulacion = { enfoque, sites, saldo, total, recolectar, minuto, organicos };
+window.CampusSimulacion = { enfoque, sites, saldo, total, recolectar, minuto, organicos, resumen, posicionPet };
 
 async function leerJSON(ruta) {
   const r = await fetch(ruta);
@@ -735,6 +871,8 @@ async function boot() {
     ]);
     CFG.entradas = entradas;
     anclarPoblacion(poblacion);
+    window.CampusModelos.iniciar(poblacion);
+    aplicarParametros();
     calibrar(poblacion.escala?.valor ?? poblacion.escala) || calibrar(escala);
     if (ubicaciones?.agua) CFG.agua = ubicaciones.agua;
     if (ubicaciones?.fes_directo) {
@@ -766,6 +904,7 @@ async function boot() {
   }
   const cell = p => snap(p);
   slots = slotPositions().map(p => ({ p, cell: cell(p), car: null }));
+  ajustarCajones();
   const puerta = ({ nombre, x, y }) => ({ nombre, p: [x, y], cell: cell([x, y]) });
   nodes = {
     peato: CFG.entradas.peatonales.map(puerta), coches: CFG.entradas.vehiculares.map(puerta),
@@ -781,9 +920,12 @@ async function boot() {
   if (DEBUG) window.__sim = { S: () => S, nodes, slots, cost, step, resumen, spawnBottle, spawnOrganic, draw, hud,
     dibujar() { hud(); draw(); drawChart(); },
     reiniciar() { reset(); setRunning(false); },
-    tasas: { ...CFG.tasas },
-    integrales: Object.fromEntries(Object.keys(CFG.tasas).map(k => [k, integral(t => lambda(k, t), CFG.inicio, CFG.fin, 1024)]))
+    get tasas() { return { ...CFG.tasas }; },
+    get integrales() { return Object.fromEntries(Object.keys(CFG.tasas).map(k => [k, CFG.tasas[k] * masaTurno(CFG.inicio, CFG.fin)])); }
   };
+  document.dispatchEvent(new CustomEvent("c3:simulacion-lista", {
+    detail: { parametros: window.CampusModelos.estado(), resumen: resumen() }
+  }));
   requestAnimationFrame(frame);
 }
 const img = $("base");

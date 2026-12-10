@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-modo="cine">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -289,7 +289,7 @@
   </noscript>
 </head>
 <body>
-  <a class="skip-link" href="#contenido">Saltar al mapa</a>
+  <a class="skip-link" href="#contenido">Saltar al mapa y elegir modo</a>
 
   <noscript>
     <main class="film-fallback">
@@ -321,6 +321,7 @@
           <a class="more" href="index.html">← Volver a los cuadernos</a>
           <h1 class="reveal-2">Un día en <em>Acatlán</em></h1>
           <p class="sub reveal-3">Cuatro preguntas sobre el campus, contadas desde el amanecer.</p>
+          <a class="more" href="#contenido">Elegir modo →</a>
           <p class="loading reveal-4" aria-live="polite"><span class="loading-bar"><i></i></span><span class="loading-status">Preparando el campus…</span></p>
         </div>
       </section>
@@ -386,8 +387,23 @@
         <h2 id="map-title">El campus en vivo</h2>
         <p id="map-help">Elige un problema para ver su capa. Acércate para ver el movimiento.</p>
       </div>
+      <fieldset class="campus-modos" aria-describedby="modo-descripcion">
+        <legend>Modo de la jornada</legend>
+        <label><input type="radio" id="modo-cine" name="modo" value="cine" checked><span>Cine</span></label>
+        <label><input type="radio" id="modo-juego" name="modo" value="juego"><span>Juego</span></label>
+        <label><input type="radio" id="modo-laboratorio" name="modo" value="laboratorio"><span>Laboratorio</span></label>
+      </fieldset>
+      <p id="modo-descripcion" class="modo-nota" aria-live="polite"></p>
+      <a class="modo-cine-enlace" href="#pelicula">Volver a la película ↑</a>
       <nav class="campus-filters" id="filters" aria-label="Seleccionar problema"></nav>
     </header>
+    <section class="modo-panel modo-lab" id="modo-laboratorio-panel" aria-labelledby="lab-titulo" hidden>
+      <header>
+        <div><h3 id="lab-titulo">Parámetros del día</h3><p id="lab-fuente" class="modo-nota"></p></div>
+        <button type="button" id="lab-referencia">Volver al escenario de referencia</button>
+      </header>
+      <div id="lab-controles"></div>
+    </section>
     <div class="campus-layout">
       <div class="campus-plan">
         <div class="campus-map" id="map" role="group" aria-label="Mapa interactivo de FES Acatlán" aria-describedby="map-help" tabindex="0">
@@ -431,23 +447,21 @@
         </table>
         <p>Equivalente calculado por proporción de matrícula MAC (supuesto); no se ajusta al cuaderno.</p>
       </div>
+      <section id="modo-decisiones" class="modo-decisiones" aria-label="Decisiones de juego" hidden></section>
       <div class="campus-actions">
         <button id="play" type="button">Pausar</button>
-        <select id="speed" aria-label="Velocidad"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        <select id="speed" class="modo-editable" aria-label="Velocidad"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
         <button id="reset" type="button">Reiniciar</button>
       </div>
       <div class="campus-actions" data-capa="basura" hidden>
-        <label for="pet-k">Contenedores propuestos</label>
-        <select id="pet-k"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
-        <label class="check"><input type="checkbox" id="pet-flow"> Usar visitas simuladas como pesos (supuesto)</label>
         <p class="campus-pet-key"><span>Cafetería</span><span>Contenedor</span></p>
-        <div class="seg" role="group" aria-label="Escenario de contenedores de PET">
+        <div class="seg modo-editable" role="group" aria-label="Escenario de contenedores de PET">
           <button type="button" id="c-act" aria-pressed="true">De referencia</button>
           <button type="button" id="c-prop" aria-pressed="false">Propuestos</button>
         </div>
       </div>
       <div class="campus-actions" data-capa="agua" hidden>
-        <label class="check"><input type="checkbox" id="rain" checked> Lluvia por la tarde (supuesto)</label>
+        <label class="check modo-lab-only"><input type="checkbox" id="rain" checked> Lluvia por la tarde (supuesto)</label>
       </div>
         <p class="campus-caption" id="caption"></p>
         <div class="campus-info" id="info"></div>
@@ -473,6 +487,15 @@
         </noscript>
       </aside>
     </div>
+    <section class="modo-panel" id="modo-resumen" aria-labelledby="modo-resumen-titulo" hidden>
+      <h3 id="modo-resumen-titulo">Balance de la jornada</h3>
+      <dl class="modo-balance">
+        <div><dt>Personas en fila · total estimado en las tres ventanas</dt><dd id="balance-fila"></dd></div>
+        <div><dt>Autos sin lugar</dt><dd id="balance-autos"></dd></div>
+        <div><dt>Botellas depositadas por encima de la capacidad</dt><dd id="balance-botellas"></dd></div>
+        <div><dt>Material útil procesado · supuesto didáctico</dt><dd id="balance-material"></dd></div>
+      </dl>
+    </section>
     <dialog class="campus-juego-panel" id="juego-panel" aria-labelledby="juego-titulo">
       <header>
         <div>
@@ -496,7 +519,7 @@
     <details class="campus-notes">
       <summary>Supuestos y herramientas</summary>
       <p>Supuestos: asistencia y reparto por modo, perfil horario, rutas, estancias, lluvia y drenaje. Un punto agrupa a diez personas, excepto los conductores de MAC, que se cuentan uno a uno; cada cuadro del estacionamiento MAC es un auto. No se simula al SUAyED.</p>
-      <label class="check"><input type="checkbox" id="academic"> Incluir personal académico (supuesto: mismo perfil y asistencia; reinicia el día)</label>
+      <label class="check modo-lab-only"><input type="checkbox" id="academic"> Incluir personal académico (supuesto: mismo perfil y asistencia)</label>
       <a href="herramientas/generador.html">Crear mapa de puntos</a>
       <a href="juegos/pet.html">Jugar PET por separado</a>
       <a href="juegos/composta.html">Jugar composta por separado</a>
@@ -518,6 +541,8 @@
   <script src="pelicula.js"></script>
   <script defer src="campus-vista.js"></script>
   <script defer src="simulacion-pet.js"></script>
+  <script defer src="campus-modelos.js"></script>
+  <script defer src="campus-modos.js"></script>
   <script defer src="simulacion.js"></script>
   <script defer src="campus-juegos.js"></script>
 </body>

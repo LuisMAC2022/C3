@@ -195,3 +195,102 @@
   .campus-juego-panel { inset: auto .35rem .35rem; width: auto; height: min(74dvh, 43rem); }
   .campus-map .campus-residuo { min-width: 44px; min-height: 44px; }
 }
+
+/* Tres modos para la misma jornada. */
+.campus-modos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.campus-modos legend { color: var(--muted); padding: 0; margin-bottom: .35rem; font-size: .8rem; }
+.campus-modos label { position: relative; cursor: pointer; }
+.campus-modos input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.campus-modos span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .45rem .95rem;
+  font-weight: 750;
+  border: 1px solid var(--line);
+  border-radius: .58rem;
+  background: var(--panel-2);
+}
+.campus-modos input:checked + span { background: var(--forest); color: var(--paper); border-color: var(--forest); }
+.campus-modos input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+.campus .modo-nota { font-size: .83rem; color: var(--muted); margin: 0; }
+.campus .modo-nota:empty { display: none; }
+html[data-modo="cine"] .campus .modo-editable,
+html:not([data-modo="laboratorio"]) .campus .modo-lab-only { display: none !important; }
+html[data-modo="cine"] .campus-residuo[aria-disabled="true"] { cursor: default; }
+.campus-map .campus-residuo[data-movible="true"] { cursor: grab; touch-action: none; }
+.campus-map .campus-residuo.arrastrando { cursor: grabbing; z-index: 4; outline: 2px solid var(--forest); outline-offset: 2px; }
+.modo-panel {
+  margin-block: .7rem;
+  padding: clamp(.7rem, 1.75vw, 1.25rem);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: .8rem;
+}
+.modo-panel > header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .55rem 1rem; }
+.modo-panel h3, .modo-decisiones h3 { margin: 0 0 .35rem; }
+.modo-lab #lab-controles { margin-top: .7rem; }
+.modo-grupo { border-top: 1px solid var(--line); padding-block: .25rem; }
+.modo-grupo > summary { font-weight: 680; min-height: 32px; }
+.modo-controles {
+  display: grid;
+  gap: .55rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  padding-block: .45rem;
+  min-width: 0;
+}
+.modo-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .14rem .4rem;
+  align-content: start;
+  align-items: center;
+  min-width: 0;
+}
+.modo-control label, .modo-control .modo-tipo, .modo-control [type=number], .modo-control select { grid-column: 1 / -1; }
+.modo-control label, .modo-control output { font-size: .8rem; font-weight: 700; }
+.modo-control output { font-variant-numeric: tabular-nums; }
+.modo-control .modo-tipo { font-size: .72rem; color: var(--muted); }
+.modo-control input, .modo-control select { max-width: 100%; min-width: 0; }
+.modo-control input[type=range] { width: 100%; margin: 0; min-height: 40px; accent-color: var(--forest); }
+.modo-control input[type=number] {
+  width: 100%;
+  min-height: 44px;
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  padding: .3rem .45rem;
+}
+.modo-control a, #lab-fuente a { color: var(--forest); }
+.modo-controles > .modo-nota, .modo-controles > .modo-grupo, .modo-controles > .modo-tabla-box { grid-column: 1 / -1; }
+.modo-decisiones { border-top: 1px solid var(--line); padding-top: .65rem; }
+.modo-decisiones h3 { font-size: .93rem; }
+.modo-decisiones p { margin: .5rem 0 0; color: var(--muted); font-size: .78rem; }
+.modo-decisiones .modo-controles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.modo-decisiones .modo-control select { padding-inline: .32rem; }
+.modo-decisiones [data-decision="basura"] > button { margin-top: .45rem; }
+.modo-tabla { width: 100%; border-collapse: collapse; font-size: .76rem; font-variant-numeric: tabular-nums; }
+.modo-tabla caption { text-align: left; margin: .35rem 0; font-weight: 700; }
+.modo-tabla th, .modo-tabla td { padding: .28rem .19rem; border-bottom: 1px solid var(--line); text-align: right; }
+.modo-tabla th:first-child { text-align: left; }
+.modo-tabla [data-estado] { font-weight: 750; font-size: .65rem; }
+.modo-tabla [data-estado="SATURADO"] { text-decoration: underline; text-decoration-style: double; text-underline-offset: .2em; }
+.modo-balance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .6rem; margin: .5rem 0 0; }
+.modo-balance div { padding: .6rem; border: 1px solid var(--line); border-radius: .5rem; }
+.modo-balance dt { color: var(--muted); font-size: .78rem; }
+.modo-balance dd { font-size: 1.2rem; font-weight: 750; margin: .15rem 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  .campus-modos span, .campus-modo-panel, .campus-residuo { transition: none !important; }
+}
+.modo-cine-enlace { color: var(--forest); font-size: .82rem; justify-self: start; }
+html:not([data-modo="cine"]) .modo-cine-enlace { display: none; }
+.modo-tabla-box { overflow-x: auto; max-width: 100%; }
