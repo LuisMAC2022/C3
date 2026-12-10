@@ -32,7 +32,7 @@
   const avance = indicador?.querySelector(".avance");
   // Segundos del tramo principal de cada escena, sin contar los bucles de ambiente.
   const limitesEscena = {
-    titulo: 4.2, llegada: 6, fes_directo: 14, viaje: 17,
+    titulo: 2.6, llegada: 6, fes_directo: 14, viaje: 17,
     estacionamiento: 17, agua: 9, basura: 15, todos: 14, creditos: 2
   };
   const chapters = film.querySelector(".chapters");

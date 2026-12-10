@@ -50,6 +50,10 @@ cargado, elegir Juegos o Laboratorio desde el menú conserva la jornada.
 **Reiniciar película** vuelve a los títulos desde el menú o desde el
 encabezado del mapa, sin reiniciar la simulación.
 
+La apertura presenta, en orden, el crédito, el título, el subtítulo y
+la indicación de entrada. Sus enlaces están en el menú, fuera del título.
+En los capítulos, el encabezado aparece antes que el texto y las acciones.
+
 El anillo junto al reloj se llena durante la animación principal del
 capítulo. Usa el tiempo de la escena y los límites de `limitesEscena`
 en `pelicula.js`. Se reinicia al cambiar de capítulo. Cuando llega al
