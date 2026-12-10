@@ -4,12 +4,15 @@
 // ===== Supuestos editables =====
 const CFG = {
   personasPorPunto: 10,
-  mPorUnidad: 0.7,               // escala aproximada del mapa, por calibrar
+  mPorUnidad: 0.7, escalaCalibrada: false,
+  poblacion: null, esperadas: 0, tasas: null,
   parada: [250, 362],
   bus: { desde: [-60, 412], hasta: [236, 346], frecuencia: 10 / 60 },
   entradas: null,
 
-  estacionamiento: { peatonal: [1050, 392], acceso: [1180, 430], origen: [1098, 318], u: [0.83, 0.557], v: [-0.876, 0.482], filas: [0, 26, 52], porFila: 11, paso: 20 },
+  // PROVISIONAL: seis filas esquemáticas, no son cajones levantados en campo.
+  estacionamiento: { peatonal: [675, 210], acceso: [716, 211], origen: [649, 173],
+    u: [0.73, 0.68], v: [0.68, -0.73], filas: [0, 10, 15, 25, 30, 40], porFila: 10, paso: 7.5 },
   agua: [481, 348],
   cafeterias: [],
   contenedoresActuales: [],
@@ -17,9 +20,8 @@ const CFG = {
   campus: [[0,385],[232,330],[520,130],[765,30],[1447,545],[1447,605],[700,1008],[470,830],[0,525]],
   inicio: 6, fin: 22,
   clases: [7, 9, 11, 13, 15, 17, 19], pesos: [1, .85, .6, .75, .7, .5, .3], sigma: .33, anticipo: .25,
-  tasas: { directo: 70, peaton: 30, auto: 13 },   // puntos (o cuadros) por hora en el pico
   estancia: [2, 5], pCafeteria: .55, pBotella: .5,
-  lluvia: { centro: 15.5, sigma: .45, pico: 22, area: 400, drenaje: .8 },
+  lluvia: { centro: 15.5, sigma: .45, pico: 22, area: 400, drenaje: .8, capacidad: .0375 * Math.PI },
   minutosPorSegundo: 12
 };
 const W = 1448, H = 1086, CS = 4, GW = Math.ceil(W / CS), GH = Math.ceil(H / CS);
@@ -29,17 +31,38 @@ const DEBUG = params.has("debug"), SHOW_GRID = DEBUG && params.has("rejilla");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ===== Modelos =====
-function lambda(kind, t) {
+function perfil(t) {
   let s = 0;
   CFG.clases.forEach((c, j) => { const z = (t - (c - CFG.anticipo)) / CFG.sigma; s += CFG.pesos[j] * Math.exp(-z * z / 2); });
-  return CFG.tasas[kind] * s;
+  return s;
 }
+const lambda = (kind, t) => CFG.tasas[kind] * perfil(t);
+const ventanas = [[13, 14, 230.78], [18, 19, 346.17], [21, 22, 169.37]];
 function integral(f, a, b, n = 8) {            // Simpson
   const h = (b - a) / n; let s = f(a) + f(b);
   for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h);
   return s * h / 3;
 }
 const rainRate = t => { const z = (t - CFG.lluvia.centro) / CFG.lluvia.sigma; return CFG.lluvia.pico * Math.exp(-z * z / 2); };
+function anclarPoblacion(p) {
+  const fracciones = p.modos.valor, n = p.N_escolarizado.valor;
+  const area = integral(perfil, CFG.inicio, CFG.fin, 1024);
+  CFG.poblacion = p;
+  CFG.esperadas = n * p.asistencia.valor;
+  CFG.mac = p.N_mac.valor / n;
+  CFG.tasas = Object.fromEntries(Object.entries(fracciones).map(([k, f]) =>
+    [k, CFG.esperadas * f / CFG.personasPorPunto / area]));
+}
+
+function calibrar(escala) {
+  const punto = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+  if (!escala || !punto(escala.a) || !punto(escala.b) || !(escala.distancia_m > 0) || !Number.isFinite(escala.distancia_m)) return false;
+  const d = dist(escala.a, escala.b);
+  if (!d) return false;
+  CFG.mPorUnidad = escala.distancia_m / d;
+  return CFG.escalaCalibrada = true;
+}
+
 let seed = 2026;
 function rand() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 function poisson(m) {
@@ -51,17 +74,6 @@ function poisson(m) {
 }
 const pick = (arr, w) => { let r = rand() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < arr.length; i++) { r -= w[i]; if (r <= 0) return arr[i]; } return arr[arr.length - 1]; };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-function centroids(gen, init) {                  // Lloyd: asignar y mover al centroide ponderado
-  let c = init.map(p => p.slice());
-  for (let it = 0; it < 30; it++) {
-    const acc = c.map(() => [0, 0, 0]);
-    gen.forEach(g => { let k = 0; c.forEach((p, i) => { if (dist(g.p, p) < dist(g.p, c[k])) k = i; }); acc[k][0] += g.w * g.p[0]; acc[k][1] += g.w * g.p[1]; acc[k][2] += g.w; });
-    c = c.map((p, i) => acc[i][2] ? [acc[i][0] / acc[i][2], acc[i][1] / acc[i][2]] : p);
-  }
-  return c;
-}
-const meanDist = (gen, cs) => gen.reduce((s, g) => s + g.w * Math.min(...cs.map(c => dist(g.p, c))), 0) / gen.reduce((s, g) => s + g.w, 0) * CFG.mPorUnidad;
-
 // ===== Rejilla caminable a partir de los colores del mapa =====
 let cost;
 function inside(x, y, poly) { let a = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; }
@@ -157,17 +169,55 @@ function route(fromCell, toCell, hubIsFrom) {   // usa el árbol del nodo concen
 }
 
 // ===== Estado =====
-let S, nodes, slots, propuestos, active = "act", speed = 1;
+let S, nodes, slots, petOptimo, active = "act", speed = 1;
+let horaPesos = -1;
+const ocupados = () => slots.filter(({car}) => car?.state === "parked" || (car?.state === "out" && car.i === 0 && car.s === 0)).length;
+const kPet = () => Number($("pet-k").value);
+function proponerPet() {
+  const gen = CFG.cafeterias.map((c, i) => ({ ...c, w: $("pet-flow").checked ? S.visitas[i] : 1 }));
+  petOptimo = window.CampusPet.optimizar(gen, kPet());
+  horaPesos = Math.floor(S.t);
+  nodes.contPropP = petOptimo.sitios;
+  nodes.contProp = petOptimo.sitios.map(snap);
+  displayPetSites();
+}
 function slotPositions() {
   const E = CFG.estacionamiento, out = [];
   E.filas.forEach(off => { for (let i = 0; i < E.porFila; i++) out.push([E.origen[0] + E.u[0] * E.paso * i + E.v[0] * off, E.origen[1] + E.u[1] * E.paso * i + E.v[1] * off]); });
   return out;
 }
+// Muestrea los mismos intervalos independientemente de la velocidad de reproducción.
+function programarLlegadas() {
+  const eventos = [], P = CFG.personasPorPunto;
+  const agregar = (tipo, m, a, b) => {
+    const cantidad = poisson(m);
+    for (let i = 0; i < cantidad; i++) eventos.push({ tipo, t: a + rand() * (b - a) });
+  };
+  for (let a = CFG.inicio; a < CFG.fin - 1e-8;) {
+    const b = Math.min(CFG.fin, a + CFG.bus.frecuencia);
+    const directo = poisson(integral(t => lambda("directo", t), a, b));
+    if (directo) eventos.push({ tipo: "directo", t: b, cantidad: directo });
+    const auto = integral(t => lambda("auto", t), a, b);
+    agregar("peaton", integral(t => lambda("peaton", t), a, b), a, b);
+    agregar("otroAuto", auto * (1 - CFG.mac), a, b);
+    agregar("mac", auto * CFG.mac * P, a, b);
+    a = b;
+  }
+  if ($("academic").checked) {
+    const p = CFG.poblacion, tasa = p.personal_academico.valor * p.asistencia.valor / P
+      / integral(perfil, CFG.inicio, CFG.fin, 1024);
+    for (let a = CFG.inicio; a < CFG.fin; a++) agregar("personal", integral(t => tasa * perfil(t), a, a + 1, 24), a, a + 1);
+  }
+  return eventos.sort((a, b) => a.t - b.t);
+}
 function reset() {
   seed = 2026;
-  S = { t: CFG.inicio, people: [], cars: [], bottles: [], buses: [], busClock: 0, busCount: 0, lastBus: 0,
-        directo: 0, peaton: 0, rech: 0, pet: 0, petDist: 0, V: 0, occ: [], caption: "", said: new Set(), done: false };
+  S = { t: CFG.inicio, people: [], cars: [], bottles: [], buses: [], busCount: 0, lastBus: 0,
+        eventos: programarLlegadas(), siguiente: 0, directo: 0, peaton: 0, otroAuto: 0, autosMac: 0, personal: 0,
+        rech: 0, picoAutos: 0, pet: 0, V: 0, Vmax: 0, desborda: false, desbordo: false, cruces: 0,
+        salidas: [0, 0, 0], visitas: CFG.cafeterias.map(() => 0), occ: [], caption: "", said: new Set(), done: false };
   slots.forEach(s => s.car = null);
+  proponerPet();
   say("06:00 · El campus amanece vacío.");
 }
 let holdUntil = 0;
@@ -176,9 +226,10 @@ function once(key, text) { if (!S.said.has(key)) { S.said.add(key); say(text); }
 const containers = () => active === "act" ? nodes.contAct : nodes.contProp;
 
 function spawnPerson(kind, at, extra = {}) {
-  const gate = kind === "peaton" ? chooseGate(nodes.peato) : null;
+  const gate = kind === "peaton" || kind === "personal" ? chooseGate(nodes.peato)
+    : kind === "otroAuto" ? chooseGate(nodes.coches) : null;
   const origin = kind === "directo" ? nodes.parada : gate ? gate.cell : nodes.lotPed;
-  const start = gate ? gate.p : at;
+  const start = kind === "directo" ? CFG.parada : gate ? gate.p : at;
 
   const building = nodes.edificios[Math.floor(rand() * nodes.edificios.length)];
   const legs = [];
@@ -189,20 +240,16 @@ function spawnPerson(kind, at, extra = {}) {
   } else legs.push(route(origin, building, true));
   const path = [...(start ? [start] : []), ...legs.flat()];
   const stay = CFG.estancia[0] + rand() * (CFG.estancia[1] - CFG.estancia[0]);
-  S.people.push({ kind, path, i: 0, s: 0, pos: path[0].slice(), state: "in", cafe, cafeIdx: cafe ? (start ? 1 : 0) + legs[0].length - 1 : -1, building, origin, gate, leave: Math.min(CFG.fin, S.t + stay), jitter: [(rand() - .5) * 6, (rand() - .5) * 6], ...extra });
+  S.people.push({ kind, personas: kind === "auto" ? 1 : CFG.personasPorPunto, path, i: 0, s: 0, pos: path[0].slice(), state: "in", cafe, cafeIdx: cafe ? (start ? 1 : 0) + legs[0].length - 1 : -1, building, origin, gate, leave: Math.min(CFG.fin, S.t + stay), jitter: [(rand() - .5) * 6, (rand() - .5) * 6], ...extra });
 }
 const chooseGate = list => list[Math.floor(rand() * list.length)];
 
 function spawnBottle(cafe) {
-  let best = null, bl = Infinity;
   const locations = active === "act" ? nodes.contActP : nodes.contPropP;
-  containers().forEach((c, i) => {
-    const path = [cafe.p, ...route(cafe.cell, c, false), locations[i]], length = pathLen(path);
-    if (length < bl) { bl = length; best = path; }
-  });
-  S.bottles.push({ path: best, i: 0, s: 0, pos: best[0].slice(), len: bl });
+  const i = locations.reduce((best, p, j) => dist(cafe.p, p) < dist(cafe.p, locations[best]) ? j : best, 0);
+  const path = [cafe.p, ...route(cafe.cell, containers()[i], false), locations[i]];
+  S.bottles.push({ path, i: 0, s: 0, pos: path[0].slice(), personas: cafe.personas });
 }
-const pathLen = p => p.reduce((s, q, i) => i ? s + dist(q, p[i - 1]) : 0, 0);
 function advance(a, speed, dt) {
   let left = speed * dt;
   while (left > 0 && a.i < a.path.length - 1) {
@@ -214,37 +261,56 @@ function advance(a, speed, dt) {
   return a.i >= a.path.length - 1;
 }
 
-function step(dtReal) {
-  const dtSim = dtReal * speed * CFG.minutosPorSegundo / 60, t = S.t, mv = Math.sqrt(speed);
-  if (t < CFG.fin) {
-    // Los peatones y los autos usan sus respectivas entradas del plano.
-    for (let k = poisson(lambda("peaton", t) * dtSim); k--;) { S.peaton++; spawnPerson("peaton", null); }
-    for (let k = poisson(lambda("auto", t) * dtSim); k--;) {
-      const gate = chooseGate(nodes.coches);
-      const slot = slots.find(s => !s.car);
-      const p = [gate.p, ...route(gate.cell, slot ? slot.cell : nodes.lotIn, true)];
-      if (slot) {
-        const car = { path: [...p, slot.p], i: 0, s: 0, pos: p[0].slice(), state: "in", slot, gate };
-        slot.car = car; S.cars.push(car);
-      } else {
-        S.rech++;
-        S.cars.push({ path: [...p, ...p.slice().reverse()], i: 0, s: 0, pos: p[0].slice(), state: "rej", gate });
-        once("full", fmt(t) + " · Estacionamiento lleno: los autos se regresan.");
-      }
-    }
-    // FES Directo: cada autobús baja lo acumulado desde el anterior
-    S.busClock += dtSim;
-    if (S.busClock >= CFG.bus.frecuencia) {
-      S.busClock -= CFG.bus.frecuencia;
-      const m = integral(u => lambda("directo", u), t - CFG.bus.frecuencia, t), n = poisson(m);
-      if (n > 0) { S.buses.push({ x: 0, n, phase: "in", wait: 0 }); S.busCount++; S.lastBus = n; }
+function procesarLlegada(e) {
+  if (e.tipo === "directo") {
+    S.buses.push({ x: 0, n: e.cantidad, phase: "in", wait: 0 });
+    S.busCount++; S.lastBus = e.cantidad;
+  } else if (e.tipo !== "mac") {
+    S[e.tipo]++;
+    spawnPerson(e.tipo, null);
+  } else {
+    S.autosMac++;
+    const gate = chooseGate(nodes.coches), slot = slots.find(s => !s.car);
+    const p = [gate.p, ...route(gate.cell, slot ? slot.cell : nodes.lotIn, true)];
+    if (slot) {
+      const car = { path: [...p, slot.p], i: 0, s: 0, pos: p[0].slice(), state: "in", slot, gate };
+      slot.car = car; S.cars.push(car);
+    } else {
+      S.rech++;
+      S.cars.push({ path: [...p, ...p.slice().reverse()], i: 0, s: 0, pos: p[0].slice(), state: "rej", gate });
+      once("full", fmt(e.t) + " · Estacionamiento MAC lleno: los autos se regresan.");
     }
   }
-  // Lluvia: dV/dt = A·r(t)/1000 − b·V
-  const r = $("rain").checked ? rainRate(t) : 0;
-  S.V = Math.max(0, S.V + (CFG.lluvia.area * r / 1000 - CFG.lluvia.drenaje * S.V) * dtSim);
-  if (r > 4) once("rain", fmt(t) + " · Empieza a llover: el agua se acumula junto al A4.");
+}
+
+function cercaDelCharco(a, b) {
+  const [x, y] = nodes.aguaP, dx = b[0] - a[0], dy = b[1] - a[1];
+  const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) < 25;
+}
+
+function pasoAgua(t, dt) {
+  const lluvia = CFG.lluvia, r = $("rain").checked ? rainRate(t + dt / 2) : 0;
+  const entrada = r >= .01 ? lluvia.area * r / 1000 : 0;
+  // Solución con entrada constante durante este paso de dV/dt = A·r/1000 − b·V.
+  const equilibrio = entrada / lluvia.drenaje;
+  const libre = S.V + (equilibrio - S.V) * -Math.expm1(-lluvia.drenaje * dt);
+  S.V = libre < 1e-6 ? 0 : Math.min(lluvia.capacidad, libre);
+  S.Vmax = Math.max(S.V, S.Vmax);
+  S.desborda = libre >= lluvia.capacidad;
+  if (entrada > .01) once("rain", fmt(t) + " · Empieza a llover: el agua se acumula junto al A4.");
+  if (S.desborda && !S.desbordo) {
+    S.desbordo = true;
+    say(fmt(t) + " · El charco desborda: alcanzó su capacidad.");
+  }
+}
+
+function step(dtReal) {
+  if (S.done) return;
+  const dtSim = dtReal * speed * CFG.minutosPorSegundo / 60, t = S.t, mv = Math.sqrt(speed);
   S.t += dtSim;
+  while (S.siguiente < S.eventos.length && S.eventos[S.siguiente].t <= S.t) procesarLlegada(S.eventos[S.siguiente++]);
+  pasoAgua(t, dtSim);
 
   // Autobuses
   for (const b of S.buses) {
@@ -270,28 +336,53 @@ function step(dtReal) {
       if (S.t >= p.leave) {
         p.state = "out"; p.i = 0; p.s = 0;
         const back = route(p.origin, p.building, true).slice().reverse();
-        p.path = p.kind === "auto" ? [...back, p.car.slot.p] : p.gate ? [...back, p.gate.p] : back;
+        p.path = p.kind === "auto" ? [...back, p.car.slot.p] : p.gate ? [...back, p.gate.p] : [...back, CFG.parada];
       }
       continue;
     }
-    const prev = p.i, done = advance(p, 190 * mv, dtReal);
-    if (p.state === "in" && p.cafe && prev < p.cafeIdx && p.i >= p.cafeIdx) { if (rand() < CFG.pBotella) spawnBottle(p.cafe); p.cafe = null; }
+    const prev = p.i, pos = p.pos, done = advance(p, 190 * mv, dtReal);
+    if (S.V > 0 && !p.cruzo) {
+      let a = pos;
+      for (let i = prev; i <= p.i; i++) {
+        const b = i === p.i ? p.pos : p.path[i + 1];
+        if (cercaDelCharco(a, b)) { S.cruces += p.personas; p.cruzo = true; break; }
+        a = b;
+      }
+    }
+    if (p.state === "in" && p.cafe && prev < p.cafeIdx && p.i >= p.cafeIdx) {
+      S.visitas[p.cafe.indice] += p.personas;
+      if (rand() < CFG.pBotella) spawnBottle({ ...p.cafe, personas: p.personas });
+      p.cafe = null;
+    }
     if (done) {
       if (p.state === "in") p.state = "inside";
-      else { p.state = "gone"; if (p.kind === "auto") { const c = p.car, back = route(c.gate.cell, c.slot.cell, true).slice().reverse(); c.path = [c.slot.p, ...back, c.gate.p]; c.i = 0; c.s = 0; c.state = "out"; } }
+      else {
+        p.state = "gone";
+        if (p.kind === "directo") {
+          const i = ventanas.findIndex(([a, b]) => S.t >= a && S.t < b);
+          if (i >= 0) S.salidas[i]++;
+        }
+        if (p.kind === "auto") {
+          const c = p.car, back = route(c.gate.cell, c.slot.cell, true).slice().reverse();
+          c.path = [c.slot.p, ...back, c.gate.p]; c.i = 0; c.s = 0; c.state = "out";
+        }
+      }
     }
   }
   S.people = S.people.filter(p => p.state !== "gone");
   // Botellas
-  for (const b of S.bottles) if (advance(b, 170 * mv, dtReal)) { b.done = true; S.pet++; S.petDist += b.len * CFG.mPorUnidad; }
+  for (const b of S.bottles) if (advance(b, 170 * mv, dtReal)) { b.done = true; S.pet += b.personas; }
   S.bottles = S.bottles.filter(b => !b.done);
 
-  const occ = slots.filter(s => s.car).length / slots.length;
+  if ($("pet-flow").checked && Math.floor(Math.min(S.t, CFG.fin)) > horaPesos) proponerPet();
+  const estacionados = ocupados();
+  S.picoAutos = Math.max(S.picoAutos, estacionados);
+  const occ = estacionados / slots.length;
   if (!S.occ.length || S.t - S.occ[S.occ.length - 1][0] > .05) S.occ.push([S.t, occ]);
   if (occ > .85) once("occ", fmt(t) + " · El estacionamiento pasa del 85 %.");
   if (t >= 6.75 && t < 7) once("first", fmt(t) + " · Primera ola: faltan 15 minutos para las clases de las 7.");
   if (t >= CFG.fin) once("end", "22:00 · Termina el día. Todos salen por donde llegaron.");
-  if (t >= CFG.fin && !S.people.length && !S.cars.length && !S.bottles.length) S.done = true;
+  if (t >= CFG.fin && !S.people.length && !S.cars.length && !S.bottles.length && !S.buses.length) S.done = true;
 }
 const fmt = t => { const h = Math.floor(t), m = Math.floor((t - h) * 60); return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"); };
 
@@ -321,8 +412,8 @@ function draw() {
   const u = 1 / sx, detail = zoom >= 1.8, layer = vista.layer();
   if (SHOW_GRID) { for (let c = 0; c < cost.length; c++) if (cost[c] !== 1) { const [gx, gy] = posOf(c); ctx.fillStyle = cost[c] ? "rgba(0,120,255,.18)" : "rgba(255,0,0,.25)"; ctx.fillRect(gx - 2, gy - 2, 4, 4); } }
 
-  if (layer === "agua") {
-    const r = Math.max(Math.sqrt(S.V) * 14, 5 * u);
+  if (layer === "agua" && S.V > 0) {
+    const r = 25 * Math.sqrt(S.V / CFG.lluvia.capacidad);
     ctx.save(); ctx.translate(...nodes.aguaP); ctx.scale(1, .55);
     dot([0, 0], r, S.V > .05 ? "rgba(17,99,140,.55)" : "rgba(17,99,140,.22)");
     ctx.strokeStyle = "#11638c"; ctx.lineWidth = 1.5 * u; ctx.stroke();
@@ -332,8 +423,8 @@ function draw() {
     ctx.lineWidth = 1.2 * u;
     for (const slot of slots) {
       ctx.save(); ctx.translate(...slot.p); ctx.rotate(Math.atan2(CFG.estacionamiento.u[1], CFG.estacionamiento.u[0]));
-      if (detail) { ctx.strokeStyle = "rgba(56,68,80,.6)"; ctx.strokeRect(-8, -5, 16, 10); }
-      if (slot.car?.state === "parked") { ctx.fillStyle = C.auto; ctx.fillRect(-7, -4, 14, 8); }
+      if (detail) { ctx.strokeStyle = "rgba(56,68,80,.6)"; ctx.strokeRect(-3.3, -2, 6.6, 4); }
+      if (slot.car?.state === "parked") { ctx.fillStyle = C.auto; ctx.fillRect(-3, -1.7, 6, 3.4); }
       ctx.restore();
     }
     for (const c of S.cars) if (c.state !== "parked") {
@@ -344,7 +435,7 @@ function draw() {
   }
   if (layer === "fes_directo") {
     for (const b of S.buses) {
-      const puerta = nodes.peato[0].p;
+      const puerta = [CFG.parada[0] - 28, CFG.parada[1] + 10];
       const [a, z, k] = b.x < .85
         ? [CFG.bus.desde, puerta, b.x / .85]
         : [puerta, CFG.bus.hasta, (b.x - .85) / .15];
@@ -358,7 +449,7 @@ function draw() {
   if (detail && (layer === "general" || layer === "fes_directo")) {
     for (const p of S.people) {
       if (p.state === "inside" || p.delay > 0 || (layer === "fes_directo" && p.kind === "auto")) continue;
-      dot([p.pos[0] + p.jitter[0], p.pos[1] + p.jitter[1]], Math.max(2.3 * u, 3.2), C[p.kind]);
+      dot([p.pos[0] + p.jitter[0], p.pos[1] + p.jitter[1]], Math.max(2.3 * u, 3.2), C[p.kind === "personal" ? "forest" : p.kind === "otroAuto" ? "auto" : p.kind]);
     }
   }
   if (layer === "basura") drawPet(u, detail);
@@ -399,7 +490,7 @@ function drawChart() {
   const w = chart.width / dpr, h = chart.height / dpr, L = 34, R = 42, T = 8, B = 20;
   cctx.setTransform(dpr, 0, 0, dpr, 0, 0); cctx.clearRect(0, 0, w, h);
   const X = t => L + (t - CFG.inicio) / (CFG.fin - CFG.inicio) * (w - L - R);
-  const series = [["directo", C.directo, 1], ["peaton", C.peaton, 1], ["auto", C.auto, 1.3]];
+  const series = [["directo", C.directo, 1], ["peaton", C.peaton, 1], ["auto", C.auto, 1]];
   let max = 0; for (let t = CFG.inicio; t <= CFG.fin; t += .05) series.forEach(([k, , f]) => max = Math.max(max, lambda(k, t) * CFG.personasPorPunto * f));
   max = Math.ceil(max / 200) * 200;
   const Y = v => T + (1 - v / max) * (h - T - B);
@@ -413,22 +504,54 @@ function drawChart() {
   const xt = X(Math.min(S.t, CFG.fin)); cctx.strokeStyle = C.ink; cctx.lineWidth = 1; cctx.beginPath(); cctx.moveTo(xt, T); cctx.lineTo(xt, h - B); cctx.stroke();
 }
 const fmtN = n => n.toLocaleString("es-MX");
+const llegadaEstudiantil = () => (S.directo + S.peaton + S.otroAuto) * CFG.personasPorPunto + S.autosMac;
+function salidasMac() {
+  return ventanas.map(([a, b, equipo], i) => ({
+    horario: a + "–" + b + " h", puntos: S.salidas[i],
+    mac: S.salidas[i] * CFG.personasPorPunto * CFG.mac, equipo
+  }));
+}
+function resumen() {
+  const p = CFG.poblacion;
+  return { personasEsperadas: CFG.esperadas, personasTotales: llegadaEstudiantil(),
+    picoAutos: S.picoAutos, capacidadAutos: slots.length, autosMac: S.autosMac, autosMacEsperados: p.N_mac.valor * p.asistencia.valor * p.modos.valor.auto,
+    sinLugar: S.rech, pet: { k: kPet(), ...petOptimo }, volumenMaximo: +S.Vmax.toFixed(4), volumenMaximoExacto: S.Vmax,
+    capacidadAgua: CFG.lluvia.capacidad, desbordo: S.desbordo, personasCruzaronCharco: S.cruces,
+    salidas: salidasMac(), mPorUnidad: CFG.mPorUnidad, escalaCalibrada: CFG.escalaCalibrada };
+}
 function hud() {
   const t = Math.min(S.t, CFG.fin), P = CFG.personasPorPunto;
   $("clock").firstChild.nodeValue = fmt(t);
   const next = CFG.clases.find(c => c > t);
   $("phase").textContent = t >= CFG.fin ? "Fin de la jornada" : next ? "Próximas clases a las " + next + ":00" : "Últimas clases";
-  $("s-campus").textContent = fmtN(S.people.length * P);
+  $("s-campus").textContent = fmtN(S.people.reduce((total, p) => total + (p.state !== "gone" && !(p.delay > 0) ? p.personas : 0), 0));
+  $("s-llegadas").textContent = fmtN(llegadaEstudiantil());
+  $("s-esperadas").textContent = fmtN(Math.round(CFG.esperadas));
+  $("s-fuente").textContent = "Matrícula: " + CFG.poblacion.N_escolarizado.fuente
+    + ". Asistencia del " + fmtN(100 * CFG.poblacion.asistencia.valor) + " % (supuesto).";
+  $("s-personal").hidden = !$("academic").checked;
+  $("s-personal-total").textContent = fmtN(S.personal * P);
   $("s-directo").textContent = fmtN(S.directo * P);
   $("s-bus").textContent = S.busCount ? S.busCount + " autobuses · el último bajó " + S.lastBus * P : "Sin autobuses todavía";
   $("s-peaton").textContent = fmtN(S.peaton * P);
-  const occ = slots.filter(s => s.car).length / slots.length;
-  $("s-park").textContent = Math.round(occ * 100) + " %"; $("s-meter").style.width = occ * 100 + "%";
-  $("s-rech").textContent = S.rech ? fmtN(S.rech * P) + " autos sin lugar" : "Ningún auto sin lugar";
-  $("s-pet").textContent = fmtN(S.pet * P);
-  $("s-dist").textContent = `Distancia media cafetería→contenedor: ${Math.round(nodes.dAct)} m de referencia · ${Math.round(nodes.dProp)} m propuestos`;
-  $("s-agua").textContent = S.V.toFixed(1) + " m³";
-  $("caption").hidden = vista.layer() !== "general";
+  const occ = ocupados() / slots.length;
+  $("s-park").textContent = ocupados() + " / " + slots.length; $("s-meter").style.width = occ * 100 + "%";
+  $("s-pico").textContent = "Pico de demanda D: " + S.picoAutos + " de " + slots.length + " cajones";
+  $("s-rech").textContent = S.rech ? fmtN(S.rech) + " autos sin lugar" : "Ningún auto sin lugar";
+  $("s-pet").textContent = fmtN(S.pet);
+  const alcance = CFG.escalaCalibrada ? "" : " (escala por calibrar)";
+  const sitios = active === "act" ? nodes.contActP : nodes.contPropP;
+  const recorrido = CFG.cafeterias.reduce((s, c) => s + Math.min(...sitios.map(p => dist(c.p, p))), 0);
+  $("s-dist").textContent = fmtN(Math.round(recorrido)) + " u en línea recta (" + sitios.length + " sitios) · "
+    + fmtN(Math.round(recorrido * CFG.mPorUnidad)) + " m" + alcance;
+  $("s-agua").textContent = S.V.toFixed(4) + " m³";
+  $("s-maximo").textContent = "Máximo: " + S.Vmax.toFixed(4) + " m³ · Capacidad: " + CFG.lluvia.capacidad.toFixed(4) + " m³";
+  $("s-cruces").textContent = fmtN(S.cruces);
+  $("s-desborde").textContent = S.desbordo ? "El charco desbordó durante la jornada." : "";
+  salidasMac().forEach((fila, i) => { $("salidas-" + i).textContent = fila.mac.toFixed(2); });
+  const mostrarAgua = vista.layer() === "agua";
+  $("caption").hidden = vista.layer() !== "general" && !mostrarAgua;
+  $("caption").textContent = mostrarAgua && S.desborda ? "El charco desborda: alcanzó su capacidad." : S.caption;
 }
 
 // ===== Ciclo =====
@@ -448,6 +571,8 @@ function setRunning(v) { running = v; $("play").textContent = running ? "Pausar"
 $("play").onclick = () => { if (!S) return; if (S.done) { reset(); setRunning(true); } else setRunning(!running); };
 $("reset").onclick = () => { if (!S) return; reset(); setRunning(true); };
 $("speed").onchange = e => speed = +e.target.value;
+$("academic").onchange = () => { if (S) reset(); };
+["pet-k", "pet-flow"].forEach(id => $(id).onchange = () => { if (S) proponerPet(); });
 [["c-act", "act"], ["c-prop", "prop"]].forEach(([id, k]) => $(id).onclick = () => { active = k; $("c-act").setAttribute("aria-pressed", k === "act"); $("c-prop").setAttribute("aria-pressed", k === "prop"); if (S) displayPetSites(); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", colors);
 new MutationObserver(colors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -477,14 +602,35 @@ function enfoque(layer) {
 }
 window.CampusSimulacion = { enfoque };
 
+async function leerJSON(ruta) {
+  const r = await fetch(ruta);
+  if (!r.ok) throw new Error("No se pudo leer " + ruta);
+  return r.json();
+}
 async function boot() {
   const img = $("base");
   try {
-    const [entradas, cafes, contenedores] = await Promise.all([
+    const [entradas, cafes, contenedores, poblacion, escala, ubicaciones] = await Promise.all([
       window.CampusPuntos.entradas(), window.CampusPuntos.cafeterias(),
-      fetch("data/basura/contenedores.json").then(r => { if (!r.ok) throw new Error("Sin contenedores."); return r.json(); })
+      leerJSON("data/basura/contenedores.json"), leerJSON("data/simulacion/poblacion.json"),
+      leerJSON("data/simulacion/escala.json").catch(() => null), leerJSON("data/simulacion/ubicaciones.json").catch(() => null)
     ]);
     CFG.entradas = entradas;
+    anclarPoblacion(poblacion);
+    calibrar(poblacion.escala?.valor ?? poblacion.escala) || calibrar(escala);
+    if (ubicaciones?.agua) CFG.agua = ubicaciones.agua;
+    if (ubicaciones?.fes_directo) {
+      CFG.parada = ubicaciones.fes_directo;
+      CFG.bus.hasta = CFG.parada;
+    }
+    // Centra el esquema provisional de cajones sobre el perímetro aportado.
+    const vertices = ubicaciones?.estacionamiento?.vertices;
+    if (vertices?.length === 4) {
+      const E = CFG.estacionamiento, medio = [0, 1].map(i => vertices.reduce((s, p) => s + p[i], 0) / 4);
+      const anterior = [0, 1].map(i => E.origen[i] + E.u[i] * E.paso * 4.5 + E.v[i] * 20);
+      const mover = pos => pos.map((v, i) => v + medio[i] - anterior[i]);
+      E.origen = mover(E.origen); E.acceso = mover(E.acceso); E.peatonal = mover(E.peatonal);
+    }
     CFG.cafeterias = cafes.map(c => ({ n: c.nombre, p: [c.x, c.y], w: 1 }));
     referencePet = contenedores.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
     CFG.contenedoresActuales = referencePet.map(p => [p.x, p.y]);
@@ -497,21 +643,23 @@ async function boot() {
   }
   const cell = p => snap(p);
   slots = slotPositions().map(p => ({ p, cell: cell(p), car: null }));
-  propuestos = centroids(CFG.cafeterias, CFG.contenedoresActuales);
   const puerta = ({ nombre, x, y }) => ({ nombre, p: [x, y], cell: cell([x, y]) });
   nodes = {
     peato: CFG.entradas.peatonales.map(puerta), coches: CFG.entradas.vehiculares.map(puerta),
     parada: cell(CFG.parada), lotPed: cell(CFG.estacionamiento.peatonal), lotIn: cell(CFG.estacionamiento.acceso),
     edificios: CFG.edificios.map(cell), aguaP: CFG.agua,
-    cafes: CFG.cafeterias.map(c => ({ ...c, cell: cell(c.p) })),
-    contAct: CFG.contenedoresActuales.map(cell), contProp: propuestos.map(cell),
-    dAct: meanDist(CFG.cafeterias, CFG.contenedoresActuales), dProp: meanDist(CFG.cafeterias, propuestos)
+    cafes: CFG.cafeterias.map((c, indice) => ({ ...c, indice, cell: cell(c.p) })),
+    contAct: CFG.contenedoresActuales.map(cell), contActP: CFG.contenedoresActuales
   };
-  nodes.contActP = CFG.contenedoresActuales; nodes.contPropP = propuestos;
   [nodes.parada, nodes.lotPed, ...nodes.peato.map(p => p.cell), ...nodes.coches.map(p => p.cell)].forEach(treeFrom);
   $("loading").remove();
-  colors(); resize(); reset(); setRunning(running); displayPetSites(); hud();
-  if (DEBUG) window.__sim = { S: () => S, nodes, slots, cost, step };
+  colors(); resize(); reset(); setRunning(running); hud();
+  if (DEBUG) window.__sim = { S: () => S, nodes, slots, cost, step, resumen,
+    dibujar() { hud(); draw(); drawChart(); },
+    reiniciar() { reset(); setRunning(false); },
+    tasas: { ...CFG.tasas },
+    integrales: Object.fromEntries(Object.keys(CFG.tasas).map(k => [k, integral(t => lambda(k, t), CFG.inicio, CFG.fin, 1024)]))
+  };
   requestAnimationFrame(frame);
 }
 const img = $("base");

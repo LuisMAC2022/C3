@@ -13,8 +13,8 @@ El menú superior lleva a `cinematografico.html`; para capturar coordenadas usa
 Descomprime `entrega_<id>.zip` dentro de `data/<id>/` y recarga. Los puntos del
 problema de basura usan la categoría `Contenedores de PET`.
 
-Las fichas iniciales de agua, PET y estacionamiento describen el plan de
-trabajo. La entrega final sustituye el `resultados.json` de su carpeta.
+Las cuatro fichas muestran los resultados de Colab y explican el cambio
+del plan a la entrega.
 
 ## Presentación
 
@@ -51,9 +51,40 @@ siguen accesibles desde cada capa. Las URL antiguas `simulacion.html` y
 
 La película y la simulación comparten las cuatro entradas de
 `data/simulacion/entradas.json` (dos de peatones y dos de autos, invisibles)
-y las cafeterías de `data/basura/cafeterias.json`. PET muestra el escenario
-de referencia de `data/basura/contenedores.json` o el propuesto. Las tasas, rutas y
-ubicaciones propuestas son ilustrativas, no mediciones.
+y las cafeterías de `data/basura/cafeterias.json`. Las rutas son supuestos.
+
+- **Población:** `data/simulacion/poblacion.json` separa datos del
+  [Informe de actividades de FES Acatlán](https://web.planeacion.unam.mx/informes/PDF/FESA-2024-2025.pdf)
+  y supuestos. El área bajo cada tasa de llegada reproduce la población esperada de su modo;
+  las llegadas se muestrean con Poisson. El reparto de turnos 50/50 se documenta
+  para comparar con los cuadernos; la simulación mantiene el perfil horario original.
+  El personal académico es opcional y no se suma al total estudiantil.
+- **Estacionamiento:** un auto MAC por cuadro. Tres pasillos, dos filas de diez
+  por pasillo. El pico de autos estacionados es D; los vehículos sin cajón se
+  informan aparte. El dibujo de los cajones dentro del perímetro es provisional.
+- **PET:** los 16 contenedores de referencia se conservan. Para 1 a 6 sitios
+  propuestos se recorren todos los arranques y se minimiza la distancia
+  cuadrática ponderada. Por defecto los pesos son iguales, como en el cuaderno;
+  opcionalmente se actualizan cada hora usando las visitas acumuladas (supuesto).
+  El recorrido que se reporta es la suma de distancias en línea recta, distinta
+  del costo cuadrático y de las rutas que recorren las botellas.
+- **Agua:** el volumen se limita a `0.0375·π` m³ (0.1178 m³ redondeado).
+  El cruce se cuenta una vez por persona representada si su trayectoria
+  se acerca a menos de 25 unidades mientras hay agua. Si no se activan las
+  lluvias, no se acumula agua ni se cuentan cruces.
+- **FES Directo:** las salidas se cuentan al llegar de vuelta a la parada.
+  El equivalente MAC aplica la proporción de matrícula, no una calibración
+  al cuaderno. Las rutas, estancias y despachos son supuestos.
+- **Escala:** escribe `a: [x,y]`, `b: [x,y]` y `distancia_m` en
+  `data/simulacion/escala.json` (o como `escala` en población). Sin una
+  distancia real se usa el supuesto 0.7 m/u y se advierte «escala por calibrar».
+- **Marcadores:** la parada, el charco y el perímetro del estacionamiento usan
+  las posiciones aportadas sobre el plano en `data/simulacion/ubicaciones.json`.
+  No son mediciones de campo. El marcador de PET en C-4 es una referencia
+  provisional, no una ubicación propuesta.
+
+Para revisar el cierre, abre `cinematografico.html?debug#contenido` y consulta
+`window.__sim.resumen()` en la consola a las 22:00.
 
 ## Migrar a otro repositorio
 

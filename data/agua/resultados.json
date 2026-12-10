@@ -2,12 +2,93 @@
   "problema": {
     "id": "agua",
     "titulo": "Volumen de agua estancada entre el A4 y el estacionamiento A",
-    "pregunta": "¿Qué volumen de agua se acumula al llover en el tramo del pasillo que conecta el edificio A4 con el estacionamiento A?"
+    "pregunta": "¿Qué volumen de agua se acumula al llover en el tramo del pasillo que conecta el edificio A4 con el estacionamiento A?",
+    "autores": [
+      "Miranda Mateo Héctor Adolfo",
+      "López Blancas Tania",
+      "Marcelino Policarpo David",
+      "Martínez Arana Luis Daniel",
+      "Lara Ibarra Eduardo Federico",
+      "Carrillo Acevedo Michelle",
+      "Mendoza Guerrero Diego",
+      "Soria Zepeda Valeria Ivonne"
+    ]
   },
-  "modelo": "Se delimitará el tramo con desigualdades en el plano $xy$ y se modelará la elevación del terreno con dimensiones y profundidades aproximadas. El programa en Python calculará el volumen mediante una integral doble de la profundidad o una integral triple entre el suelo y el nivel del agua.",
   "colab": "https://colab.research.google.com/drive/1mt2hKyUFEsFwQDx4tKxyuN6KeQ2Utd60?usp=sharing",
-  "plan": {
-    "alcance": "Se considera un solo tramo y un escenario de acumulación. El análisis no incluye la red de drenaje ni predice lluvias.",
-    "entrega": "Una calculadora en Python para estimar el volumen acumulado y una explicación de las dimensiones, profundidades y supuestos empleados."
-  }
+  "modelo": "En el rectángulo $R=[0,L]\\times[0,B]$ el terreno tiene elevación $f(x,y)$ y el nivel del agua es horizontal, a altura $h$. La profundidad es $p(x,y)=\\max(0,h-f(x,y))$ y el volumen se aproxima mediante sumas de Riemann de punto medio para $V=\\iint_R p(x,y)\\,dA$, con un máximo de 250,000 celdas. El cuaderno interpreta las expresiones en un evaluador seguro, sin ejecutarlas como código.",
+  "puente": {
+    "planeado": "**Modelo previsto:** Se delimitará el tramo con desigualdades en el plano $xy$ y se modelará la elevación del terreno con dimensiones y profundidades aproximadas. El programa en Python calculará el volumen mediante una integral doble de la profundidad o una integral triple entre el suelo y el nivel del agua.\n\n**Alcance:** Se considera un solo tramo y un escenario de acumulación. El análisis no incluye la red de drenaje ni predice lluvias.\n\n**Entrega prevista:** Una calculadora en Python para estimar el volumen acumulado y una explicación de las dimensiones, profundidades y supuestos empleados.",
+    "entregado": "**Proyecto_AguaO** conserva la integral doble de la profundidad prevista en el plan. La calculadora la valida con una prueba lineal y la aplica a una depresión hipotética. Incluye además un caso auxiliar de integración sobre el plano $xy$.",
+    "por_que": "El cuaderno excluye lluvia y drenaje a propósito y calcula el agua que cabe para un nivel dado. La simulación conserva esos procesos como supuestos, con $dV/dt=Ar/1000-bV$. Antes no limitaba el volumen; ahora el charco desborda al alcanzar la capacidad calculada por el equipo.",
+    "conexion": "La simulación usa $V_{\\mathrm{cap}}=0.0375\\pi$ m³ como capacidad de la depresión y cuenta las personas que pasan cerca del charco mientras hay agua."
+  },
+  "resultados": [
+    {
+      "nombre": "Prueba lineal",
+      "valor": "0.32",
+      "unidad": "m³",
+      "descripcion": "320 L. Terreno f=0.02x y nivel h=0.08 m en un tramo de 6 × 2 m."
+    },
+    {
+      "nombre": "Escenario principal",
+      "valor": "≈ 0.1178",
+      "unidad": "m³",
+      "descripcion": "Volumen exacto 0.0375π m³, aproximadamente 118 L. La zona mojada es elíptica y la profundidad máxima es de 3 cm."
+    },
+    {
+      "nombre": "Caso auxiliar sobre el plano xy",
+      "valor": "4/3",
+      "unidad": "",
+      "descripcion": "Valor exacto de integrar x²+y² en [−1, 1] × [0, 1]; la suma con 100 × 100 celdas da 1.33325."
+    }
+  ],
+  "figuras": {},
+  "datos": [
+    {
+      "nombre": "Dimensiones del tramo",
+      "valor": "6 × 2",
+      "unidad": "m",
+      "fuente": "Escenario hipotético",
+      "nota": "Rectángulo usado para la prueba lineal y la depresión."
+    },
+    {
+      "nombre": "Terreno de la depresión",
+      "valor": "f = 0.004(x−3)² + 0.036(y−1)²",
+      "unidad": "",
+      "fuente": "Escenario hipotético",
+      "nota": "La elevación se expresa en metros."
+    },
+    {
+      "nombre": "Nivel de agua en la depresión",
+      "valor": "0.03",
+      "unidad": "m",
+      "fuente": "Escenario hipotético",
+      "nota": "Nivel horizontal; profundidad máxima de 3 cm."
+    }
+  ],
+  "conclusion": "La depresión hipotética del escenario principal retiene aproximadamente 118 litros. Los escenarios no son mediciones del terreno ni incluyen lluvia o drenaje.",
+  "referencias": {
+    "[1]": {
+      "apa": "Carrillo Acevedo, Molina Muñoz, & Miranda Mateo. (s. f.). Cálculo III [Apuntes de curso]. FES Acatlán.",
+      "verificada": false
+    },
+    "[2]": {
+      "apa": "Marcelino Policarpo, D. (s. f.). Cuaderno de Cálculo III [Cuaderno de la asignatura, grupo 1352, Prof. R. Guzmán Fuentes].",
+      "verificada": false
+    }
+  },
+  "uso_ia": [
+    {
+      "herramienta": "ChatGPT",
+      "paso": "No registrado",
+      "prompt": "No registrado",
+      "verificacion": "Consulta registrada el 9 de diciembre de 2026."
+    },
+    {
+      "herramienta": "Claude",
+      "paso": "No registrado",
+      "prompt": "No registrado",
+      "verificacion": "Consulta registrada el 9 de diciembre de 2026."
+    }
+  ]
 }

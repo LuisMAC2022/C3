@@ -1,6 +1,6 @@
 const id = new URLSearchParams(location.search).get("id");
 const report = document.querySelector("#report");
-const pending = "Aquí irán los resultados y el link a Colab.";
+const pending = "Aquí irán los resultados y el enlace a Colab.";
 const labels = { agua: "Agua estancada", basura: "Contenedores de PET", estacionamiento: "Estacionamiento", fes_directo: "Parada FES Directo" };
 
 function node(tag, value) {
@@ -118,7 +118,7 @@ function reference([key, value]) {
 
 function ai(item) {
   const record = node("dl");
-  for (const [key, label] of Object.entries({herramienta:"Herramienta", paso:"Paso", prompt:"Prompt", verificacion:"Verificación"})) {
+  for (const [key, label] of Object.entries({herramienta:"Herramienta", paso:"Paso", prompt:"Instrucción", verificacion:"Verificación"})) {
     record.append(node("dt", label), node("dd", item[key] || "Pendiente"));
   }
   return record;
@@ -130,20 +130,38 @@ function renderMath() {
   ], throwOnError: false });
 }
 
+function colabParagraph(url) {
+  if (typeof url !== "string" || !/^https:\/\/colab\.research\.google\.com\//.test(url)) return null;
+  const link = node("a", "Abrir cuaderno en Google Colab");
+  link.href = url;
+  const paragraph = node("p");
+  paragraph.append(link);
+  return paragraph;
+}
+
+function showBridge(value) {
+  const fields = [
+    ["planeado", "Qué se planeó"],
+    ["entregado", "Qué se entregó"],
+    ["por_que", "Por qué cambió"],
+    ["conexion", "Conexión con la simulación del campus"]
+  ];
+  const parts = fields.map(([key, title]) => {
+    const part = node("div");
+    const text = value?.[key];
+    part.append(node("h3", title),
+      typeof text === "string" && text.trim() ? markdown(text) : node("p", "Pendiente."));
+    return part;
+  });
+  section("Del plan a la entrega", ...parts);
+}
+
 function showPlan(problem, data) {
   section("Pregunta del problema", node("p", problem.pregunta));
   section("Modelo de Cálculo III", markdown(data.modelo));
   section("Alcance y límites", node("p", data.plan.alcance));
   section("Entrega prevista", node("p", data.plan.entrega));
-  if (typeof data.colab === "string" && /^https:\/\/colab\.research\.google\.com\//.test(data.colab)) {
-    const link = node("a", "Abrir cuaderno en Google Colab");
-    link.href = data.colab;
-    const paragraph = node("p");
-    paragraph.append(link);
-    section("Resultados y Colab", paragraph);
-  } else {
-    section("Resultados y Colab", node("p", pending));
-  }
+  section("Resultados y Colab", colabParagraph(data.colab) || node("p", pending));
   renderMath();
 }
 
@@ -166,8 +184,13 @@ async function show() {
   const problem = data.problema || {};
   title.textContent = problem.titulo || labels[id];
   if (data.plan && typeof data.modelo === "string") { showPlan(problem, data); return; }
-  section("Pregunta y autores", node("p", problem.pregunta || "Pregunta pendiente."), node("p", Array.isArray(problem.autores) && problem.autores.length ? "Autoría · " + problem.autores.join(", ") : "Autoría pendiente."));
+  const colab = colabParagraph(data.colab);
+  section("Pregunta y autores", node("p", problem.pregunta || "Pregunta pendiente."),
+    node("p", Array.isArray(problem.autores) && problem.autores.length
+      ? "Autoría · " + problem.autores.join(", ") : "Autoría pendiente."),
+    ...(colab ? [colab] : []));
   section("Modelo", ...(typeof data.modelo === "string" && data.modelo.trim() ? [markdown(data.modelo)] : []));
+  showBridge(data.puente);
   const results = list(data.resultados);
   section("Resultados", ...(results.length ? [resultsCards(results)] : []));
   section("Figuras", ...figures(records(data.figuras)));
