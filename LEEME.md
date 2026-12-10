@@ -176,3 +176,12 @@ los saldos de los contenedores y los parámetros de la jornada.
 
 Sin movimiento automático en el mapa si el navegador pide movimiento
 reducido; se puede iniciar la reproducción de forma explícita.
+
+## Portada académica
+
+La portada conserva el acceso directo a los cuatro cuadernos y deja la
+película y el generador en el menú. El curso y el nombre del profesor vienen
+del [temario de Cálculo III en tex](https://github.com/LuisMAC2022/tex/blob/c6daf28e097d1fa673a6db83f270f1f329200eb8/temario.md);
+la lista del alumnado se toma de los créditos de C3. La portada en inglés
+enlaza a los mismos cuadernos, que están en español. Las fuentes de ambos
+emblemas quedan en [Identidad visual](assets/identidad/FUENTES.md).
