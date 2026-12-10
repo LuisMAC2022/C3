@@ -206,6 +206,11 @@
       intervalo(f, "lab-fes-t-" + i, i, true);
     });
     tablaFes(f, "lab");
+    const notaFes = el("p", "Q = ρ·105.63 + A·37.15. Los coeficientes se calibraron con los resultados del cuaderno "
+      + "(sumas de Riemann). El área exacta de la parada es 80 + 80/π ≈ " + fmt(modelos.areaParada(), 2)
+      + " m²; con integrales exactas, la hora pico daría 346.04 en vez de 346.17.");
+    notaFes.className = "modo-nota";
+    f.append(notaFes);
     const e = grupo(lab, "Estacionamiento de MAC", false, "estacionamiento");
     for (const [k, nombre, min, max] of [["a", "Ancho del cajón a (m)", 1.5, 4], ["b", "Fondo del cajón b (m)", 3, 8],
       ["p", "Ancho de pasillo p (m)", 3, 10], ["r", "Margen por extremo r (m)", 0, 12]]) {
