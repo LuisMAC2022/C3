@@ -69,7 +69,7 @@
         numero(par[1], 0, 1086, "Coordenada y");
       }
     }
-    numero(valor.agua.h, 0, 1, "Nivel del agua");
+    numero(valor.agua.h, 0, .036, "Nivel del agua");
   }
 
   function fusionar(base, parche) {

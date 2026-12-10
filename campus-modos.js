@@ -224,7 +224,7 @@
         } });
     }
     const a = grupo(lab, "Agua estancada", false, "agua");
-    campo(a, { id: "lab-agua-h", nombre: "Nivel de agua h (m)", clave: "agua", min: 0, max: .1, paso: .001,
+    campo(a, { id: "lab-agua-h", nombre: "Nivel de agua h (m)", clave: "agua", min: 0, max: .036, paso: .001,
       leer: x => x.agua.h, cambiar: v => modelos.cambiar({ agua: { h: v } }) });
     valores.labAgua = el("p"); valores.labAgua.className = "modo-nota"; a.append(valores.labAgua);
     const n = modelos.poblacion()?.N_escolarizado;
@@ -278,7 +278,8 @@
         if (k === "estado") output.dataset.estado = f.estado;
       }
     });
-    valores.labAgua.textContent = "Capacidad de la depresión: " + fmt(modelos.aguaCap(), 4) + " m³.";
+    valores.labAgua.textContent = "Volumen a este nivel: " + fmt(modelos.aguaCap(), 4) + " m³ · "
+      + "Máximo antes de desbordar (h = 0.036 m): " + fmt(modelos.aguaCap(.036), 4) + " m³";
     notarModo();
     actualizarConsecuencias();
   }
