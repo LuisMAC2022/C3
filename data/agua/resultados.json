@@ -19,8 +19,8 @@
   "puente": {
     "planeado": "**Modelo previsto:** Se delimitará el tramo con desigualdades en el plano $xy$ y se modelará la elevación del terreno con dimensiones y profundidades aproximadas. El programa en Python calculará el volumen mediante una integral doble de la profundidad o una integral triple entre el suelo y el nivel del agua.\n\n**Alcance:** Se considera un solo tramo y un escenario de acumulación. El análisis no incluye la red de drenaje ni predice lluvias.\n\n**Entrega prevista:** Una calculadora en Python para estimar el volumen acumulado y una explicación de las dimensiones, profundidades y supuestos empleados.",
     "entregado": "**Proyecto_AguaO** conserva la integral doble de la profundidad prevista en el plan. La calculadora la valida con una prueba lineal y la aplica a una depresión hipotética. Incluye además un caso auxiliar de integración sobre el plano $xy$.",
-    "por_que": "El cuaderno excluye lluvia y drenaje a propósito y calcula el agua que cabe para un nivel dado. La simulación web sí añade esos procesos, con $dV/dt=Ar/1000-bV$, y alcanza aproximadamente 5.5 m³: cerca de 47 veces el volumen del escenario principal del cuaderno. Son modelos con supuestos y alcances distintos.",
-    "conexion": "El volumen calculado por el equipo puede usarse como capacidad de la depresión. La conexión propuesta es llenar esa capacidad con la lluvia simulada hasta su tope y contar cuántas personas cruzan mientras hay agua."
+    "por_que": "El cuaderno excluye lluvia y drenaje a propósito y calcula el agua que cabe para un nivel dado. La simulación conserva esos procesos como supuestos, con $dV/dt=Ar/1000-bV$. Antes no limitaba el volumen; ahora el charco desborda al alcanzar la capacidad calculada por el equipo.",
+    "conexion": "La simulación usa $V_{\\mathrm{cap}}=0.0375\\pi$ m³ como capacidad de la depresión y cuenta las personas que pasan cerca del charco mientras hay agua."
   },
   "resultados": [
     {

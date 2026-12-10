@@ -19,8 +19,8 @@
   "puente": {
     "planeado": "**Modelo previsto:** Se representará el estacionamiento como una región del plano. El modelo considerará las dimensiones de los cajones y el espacio necesario para circular. Se usarán funciones de varias variables e integrales dobles para calcular áreas en los escenarios de demanda. El programa en Python implementará el cálculo de las integrales dobles.\n\n**Alcance:** El estudio se limita a un estacionamiento y a un conjunto acotado de escenarios. No evalúa todo el campus ni permite garantizar que siempre haya lugares libres.\n\n**Entrega prevista:** Una estimación de la capacidad y del área necesaria para cada escenario de demanda, con los supuestos del modelo.",
     "entregado": "El cuaderno **Estacionamiento_A_4_bloques** acota el problema a los tres pasillos interiores del sector de alumnos del estacionamiento A, con demanda de estudiantes de MAC. Mide los cuatro bloques y cuenta módulos de dos cajones con un pasillo compartido.",
-    "por_que": "En lugar de representar la circulación por una fracción del área $\\rho$, el equipo mide un módulo geométrico que incluye los cajones y el pasillo. La simulación web dibuja 33 cuadros de unos 10 autos (aproximadamente 330) para representar todo el estacionamiento. La ficha estudia la sección de MAC, no ese conjunto completo; las cifras responden a alcances distintos.",
-    "conexion": "Para conectar ambos modelos, la demanda $D$ puede obtenerse de la población simulada: el máximo de autos de MAC estacionados al mismo tiempo durante la jornada reemplazaría el valor escrito a mano."
+    "por_que": "En lugar de representar la circulación por una fracción del área $\\rho$, el equipo mide un módulo geométrico que incluye los cajones y el pasillo. La simulación anterior representaba todo el estacionamiento; ahora muestra solo el sector de MAC, con la misma capacidad del cuaderno y una distribución provisional de los cajones.",
+    "conexion": "La simulación obtiene la demanda $D$ de la población común: mide el máximo de autos de MAC estacionados al mismo tiempo y lo muestra junto a los 60 cajones del cuaderno."
   },
   "resultados": [
     {
