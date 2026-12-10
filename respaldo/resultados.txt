@@ -6,7 +6,7 @@ CURVA DE LLEGADAS A LA PARADA DEL FES DIRECTO
 ¿Cómo se distribuyen a lo largo del día las llegadas de estudiantes a la parada del FES Directo y en qué horarios se concentra la demanda?
 Autoría: Miranda Mateo Héctor Adolfo, López Blancas Tania, Marcelino Policarpo David, Martínez Arana Luis Daniel, Lara Ibarra Eduardo Federico, Carrillo Acevedo Michelle, Mendoza Guerrero Diego, Soria Zepeda Valeria Ivonne
 Colab: https://colab.research.google.com/drive/1j4wgLz0ENr77vX99kKzrvicDqufAag6S
-Referencia: Capacidad = estudiantes por micro × ⌊60 / intervalo⌋; fila = máximo(0, demanda − capacidad). Ventanas de salida del campus; no son aforos.
+Referencia: Hora pico 18–19 h: 346.17 estudiantes/h; capacidad 210; fila 136.17. Capacidad = estudiantes por micro × ⌊60 / intervalo⌋; fila = máximo(0, demanda − capacidad). Ventanas de salida del campus; no son aforos.
 13–14 h: 230.78 estudiantes/h; capacidad 245; fila 0.00.
 18–19 h: 346.17 estudiantes/h; capacidad 210; fila 136.17.
 21–22 h: 169.37 estudiantes/h; capacidad 140; fila 29.37.

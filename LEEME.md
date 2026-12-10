@@ -190,3 +190,10 @@ La [auditoría de lineamientos web UNAM](auditoria/LINEAMIENTOS-WEB-UNAM.md)
 separa las comprobaciones de la portada de los incumplimientos y pendientes
 del sitio completo. Los datos de las pruebas están en
 [auditoria/resultados.json](auditoria/resultados.json).
+
+## Entrega resistente a fallos
+
+Abre [resultados.html](resultados.html) para leer las cuatro entregas sin
+conexión, JavaScript ni simulación. También existe una [versión en
+texto](respaldo/resultados.txt). Consulta la [estrategia y las pruebas de
+borrado](RESILIENCIA.md) para regenerar y guardar la entrega fuera del sitio.

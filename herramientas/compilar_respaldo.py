@@ -5,6 +5,7 @@ import argparse
 from decimal import Decimal
 from hashlib import sha256
 from html import escape
+from itertools import combinations
 import json
 import math
 from pathlib import Path
@@ -154,14 +155,13 @@ def invariantes(fichas):
            "PET: faltan coordenadas o no coinciden los recuentos.")
     recorrido = lambda destinos: sum(min(math.dist(c, p) for p in destinos) for c in puntos)
     referencia_tres = int(re.search(r"suman ([\d,]+) u", propuesta["descripcion"])[1].replace(",", ""))
-    from itertools import combinations
     exigir(round(recorrido(centros)) == numero(propuesta)
            and round(min(map(recorrido, combinations(referencias, 3)))) == referencia_tres
            and round(recorrido(referencias)) == numero(buscar(ps, "Los 16 contenedores actuales")),
            "PET: los recorridos de referencia no se reproducen.")
     return {
         "fes_directo": (
-            "Capacidad = estudiantes por micro × ⌊60 / intervalo⌋; fila = máximo(0, demanda − capacidad). Ventanas de salida del campus; no son aforos.",
+            f"Hora pico 18–19 h: {filas_fes[1][1]} Capacidad = estudiantes por micro × ⌊60 / intervalo⌋; fila = máximo(0, demanda − capacidad). Ventanas de salida del campus; no son aforos.",
             filas_fes,
         ),
         "estacionamiento": (
@@ -307,8 +307,6 @@ def actualizar_portada(referencias):
     if not portada.is_file():
         return {}
     original = portada.read_text(encoding="utf-8")
-    if INI not in original and FIN not in original:
-        return {}
     exigir(original.count(INI) == original.count(FIN) == 1 and original.index(INI) < original.index(FIN),
            "Marcadores incompletos en index.html; conserva ambos o retira el bloque.")
     items = "\n".join(
