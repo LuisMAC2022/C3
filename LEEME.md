@@ -74,3 +74,31 @@ que instalar. Conserva `data/`, `herramientas/`, el SVG del campus y
 El sitio usa rutas relativas y funciona tanto en la raíz de un dominio como
 bajo el nombre del repositorio. Se conservan los enlaces a las antiguas rutas
 del generador, la simulación y el mapa PET; los proyectos archivados no se copian.
+
+## Minijuegos de PET y composta
+
+En **El campus en vivo**, elige **Contenedores de PET** y toca un contenedor,
+o ábrelo desde el directorio. Su contador muestra material depositado y aún
+no recolectado. Si hay más de 100 botellas, el contenedor se marca con una
+alerta. La simulación conserva por separado el acumulado y el saldo que queda
+al recolectar. Selecciona **Orgánicos** para activar el segundo flujo, desde
+las mismas cafeterías hacia seis acopios demostrativos. Al salir de esa capa
+se dejan de enviar nuevos aportes de orgánicos.
+
+El panel lateral recibe las llegadas y la hora del campus; no ejecuta su
+propio generador Poisson. Al abrir o reabrir el panel sincroniza el saldo
+pendiente. Un nuevo día reinicia los saldos del mapa. El inventario recogido
+y el puntaje de cada juego se guardan en el navegador, separados del modo
+individual y del proyecto original. Los mensajes requieren el mismo origen
+y la ventana correcta.
+
+En PET embebido se puntúan gramos de material útil: cada botella aporta
+24 g × (precio del juego / 0.28) × 0.85. Tanto la masa como la eficiencia
+son supuestos didácticos; el factor de calidad deriva de las penalizaciones
+del juego. En composta se informa composta potencial, no producción real.
+
+También se pueden abrir `juegos/pet.html` y `juegos/composta.html` desde
+el servidor estático. Conservan el generador original, sus parámetros por
+estación y el puntaje original en modo individual. Las ubicaciones y tasas
+orgánicas son demostrativas; no representan rutas, capacidades instaladas
+ni sitios autorizados.
