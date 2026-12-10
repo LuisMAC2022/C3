@@ -333,6 +333,7 @@
   function iniciar() {
     if (montado || !modelos.poblacion()) return;
     montado = true;
+    $("balance-fila").previousElementSibling.textContent = "Personas en fila · estimación del cuaderno con tus intervalos";
     montaLab();
     montaJuego();
     $("lab-referencia").onclick = () => {
