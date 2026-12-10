@@ -112,3 +112,9 @@ h1 { margin: 0; font: 700 clamp(2.1rem, 4.1vw, 3.55rem)/1.02 Georgia, serif; let
   .escudo-acatlan img { width: clamp(8rem, 16vw, 9.5rem); }
   .site-footer { margin-top: .55rem; }
 }
+
+.lectura-estatica { margin-top: 1rem; padding-top: .65rem; border-top: 1px solid var(--linea); }
+.lectura-estatica h2 { margin: 0; font: 700 1.35rem/1.25 Georgia, serif; }
+.lectura-estatica p { margin: .35rem 0 0; }
+.lectura-estatica summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; }
+.lectura-estatica ul { margin: 0 0 .6rem; }
