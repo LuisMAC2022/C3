@@ -124,9 +124,11 @@
       position: absolute; left: 0; top: 0;
       width: 1448px; height: 1086px;
       transform-origin: 0 0;
-      transition: transform 2.8s cubic-bezier(.65, .02, .2, 1);
     }
-    .world.instant { transition: none; }
+    .world .cuatro-caminos {
+      position: absolute; left: -1000px; top: 0; width: 1260px; height: 1086px; overflow: visible;
+      transition: filter 2.8s ease;
+    }
     .world .map {
       display: block; width: 1448px; height: 1086px; transition: filter 2.8s ease;
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
@@ -136,6 +138,7 @@
     }
     .no-map .world .map { visibility: hidden; }
     .world .fog, .world .actors { position: absolute; inset: 0; width: 1448px; height: 1086px; }
+    .world .actors { overflow: visible; }
     .world .fog { pointer-events: none; transition: opacity 4s ease; }
     .no-map .world .fog { display: none; }
 
@@ -239,16 +242,62 @@
     .beacon .core { fill: var(--c); stroke: #05070d; stroke-width: 1.5; }
     .beacon .halo { fill: var(--c); transform-box: fill-box; transform-origin: center; animation: halo 2.6s ease-out infinite; }
     @keyframes halo { from { transform: scale(.4); opacity: .6; } to { transform: scale(2.4); opacity: 0; } }
+    .beacon .bk { transform: scale(var(--bk, 1)); }
+    .actors.cerca .beacon .core, .actors.cerca .beacon .halo { opacity: .3; }
+    .actors:not(.cerca) .agents .tag { display: none; }
     .beacon text {
-      fill: #fff6dc; font: italic var(--label, 14px) var(--serif); text-anchor: middle;
+      fill: #fff6dc; font: italic var(--blabel, 14px) var(--serif); text-anchor: middle;
       paint-order: stroke; stroke: rgba(5, 7, 13, .75); stroke-width: .8px;
       opacity: 0; transition: opacity 1.2s ease;
     }
     .beacon.active text, .film[data-escena="todos"] .beacon text { opacity: 1; }
-    .agents .hero { filter: drop-shadow(0 0 3px #fff6dc) drop-shadow(0 0 9px #ffd98a); }
-    .agents .guest { filter: drop-shadow(0 0 4px #fff6dc); }
+    .agents .hero .cuerpo { filter: drop-shadow(0 0 .6px #fff6dc) drop-shadow(0 0 2.2px rgba(255, 217, 138, .7)); }
+    .agents .tag {
+      fill: #fff6dc; font: var(--label, 3px) var(--mono); letter-spacing: .08em; text-anchor: middle;
+      paint-order: stroke; stroke: rgba(5, 7, 13, .8); stroke-width: .5px; opacity: .85;
+    }
+    .agents .sombra { fill: rgba(5, 7, 13, .35); }
+    .agents .en-auto .cuerpo, .agents .en-auto .sombra { display: none; }
+    .film[data-escena="basura"] .agents .tag { display: none; }
+    .ground .letrero {
+      fill: #fff6dc; font: var(--label, 3px) var(--mono); letter-spacing: .1em; text-anchor: middle;
+      paint-order: stroke; stroke: rgba(5, 7, 13, .85); stroke-width: .6px;
+    }
+    .ground .letrero.lleno { fill: #ff8a5e; }
+    .agents .guest { filter: drop-shadow(0 0 1.5px #fff6dc); }
     .agents .searching { fill: #ff8a5e; }
+    .agents .hero-car { filter: drop-shadow(0 0 1.5px #ffd98a); }
+    .agents .car .vidrio { fill: rgba(20, 28, 44, .6); }
     .agents .litter { fill: #6fdc9a; }
+    .ground .piso { fill: rgba(255, 243, 223, .78); stroke: rgba(241, 194, 122, .7); stroke-width: .6; }
+    .ground .mesa { fill: #f1c27a; stroke: #8a6436; stroke-width: .3; }
+    .ground .pata { stroke: #8a6436; stroke-width: .6; }
+    .ground .bote .cuerpo { fill: #2f6f4a; }
+    .ground .bote .tapa { fill: #4f9a6c; }
+    .ground .bote .nivel { fill: #9ff0c0; }
+    .ground .bote .sombra { fill: rgba(5, 7, 13, .35); }
+    .ground .bote.lleno .tapa { fill: #ff8a5e; }
+    .lugar {
+      fill: #fff6dc; font: italic var(--label, 14px) var(--serif); text-anchor: middle;
+      paint-order: stroke; stroke: rgba(5, 7, 13, .75); stroke-width: .8px;
+    }
+    .cuatro-caminos .lugar { font-size: 7px; }
+    .cuatro-caminos .suelo { fill: #fbfbfd; }
+    .cuatro-caminos .verde { fill: #a3d4fb; }
+    .cuatro-caminos .camino { fill: none; stroke: #c9bfd9; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+    .cuatro-caminos .camino-linea { fill: none; stroke: #fff; stroke-width: 1; stroke-dasharray: 6 6; }
+    .cuatro-caminos .anden { fill: #e9e4ef; }
+    .cuatro-caminos .espera { fill: #f3eef5; stroke: #d7cfe0; stroke-width: 1; }
+    .cuatro-caminos .valla { stroke: #a89cb8; stroke-width: .8; }
+    .cuatro-caminos .poste { stroke: #6f6a80; stroke-width: 1.2; }
+    .cuatro-caminos .marquesina { fill: #df5c9c; opacity: .92; }
+    .cuatro-caminos .marquesina-base .techo, .cuatro-caminos .marquesina-base .izq, .cuatro-caminos .marquesina-base .der { fill: #e4dbe9; }
+    .cuatro-caminos .edificio .techo, .cuatro-caminos .metro .techo { fill: #df5c9c; }
+    .cuatro-caminos .edificio .izq, .cuatro-caminos .metro .izq { fill: #f5eef3; }
+    .cuatro-caminos .edificio .der, .cuatro-caminos .metro .der { fill: #d9cde0; }
+    .cuatro-caminos .boca { fill: #2b2440; }
+    .cuatro-caminos .farol { fill: #ffe7a0; opacity: 0; transition: opacity 2s ease; }
+    .cuatro-caminos.lit .farol { opacity: .9; filter: drop-shadow(0 0 6px #ffd98a); }
     .actors .water { fill: rgba(94, 194, 255, .32); stroke: rgba(170, 225, 255, .55); stroke-width: 1; }
     .actors .ring { fill: none; stroke: rgba(225, 242, 255, .85); stroke-width: 1; }
     .links path { fill: none; stroke: rgba(255, 246, 220, .6); stroke-width: 1.6; stroke-dasharray: .008 .008; stroke-dashoffset: 1; opacity: 0; transition: opacity 2s ease; }
@@ -273,7 +322,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .world, .world .map, .world .fog, .bar, .beat .card { transition: none !important; }
+      .world, .world .map, .world .cuatro-caminos, .world .fog, .bar, .beat .card { transition: none !important; }
       .beat .card { filter: none; transform: none; }
       .grain, .beacon .halo, .links.on path { animation: none; }
       .opening [class*="reveal-"] { animation: none; opacity: 1; }
@@ -301,10 +350,11 @@
   <section class="film" id="pelicula" data-escena="titulo" aria-label="Un día en Acatlán: presentación del proyecto">
     <div class="stage" aria-hidden="true">
       <div class="world">
+        <svg class="cuatro-caminos" viewBox="-1000 0 1260 1086" width="1260" height="1086"></svg>
         <img class="map" src="mapa_vectorizado.svg" alt="" width="1448" height="1086" decoding="async" fetchpriority="high">
         <canvas class="fog"></canvas>
         <svg class="actors" viewBox="0 0 1448 1086" width="1448" height="1086">
-          <g class="puddle"></g><g class="links"></g><g class="agents"></g><g class="beacons"></g>
+          <g class="ground"></g><g class="puddle"></g><g class="links"></g><g class="agents"></g><g class="beacons"></g>
         </svg>
       </div>
       <canvas class="rain"></canvas>
@@ -326,20 +376,29 @@
         </div>
       </section>
 
-      <section class="beat" data-escena="llegada" data-nombre="La llegada">
+      <section class="beat" data-escena="llegada" data-nombre="Cuatro Caminos">
         <div class="card">
           <p class="kicker">06:31 · Prólogo</p>
-          <h2>Alguien llega</h2>
-          <p class="linea">Todavía no amanece. El campus está a oscuras y alguien camina hacia la parada.</p>
-          <p class="linea">Donde pisa, el mapa se enciende.</p>
+          <h2>Cuatro Caminos</h2>
+          <p class="linea">Todavía no amanece. Ella sale del metro y se forma para el FES Directo.</p>
         </div>
       </section>
 
-      <section class="beat finale" id="jornada" data-escena="todos" data-nombre="Llegan los demás">
+      <section class="beat" data-escena="viaje" data-despues="fes_directo" data-nombre="El trayecto">
         <div class="card">
-          <p class="kicker">18:10 · Después de la lluvia</p>
-          <h2>Llegan los demás</h2>
-          <p class="linea">Quien llega ocupa un lugar. Quien ocupa un lugar come, bebe y tira algo. Y el campus, bajo la lluvia, lo recibe todo.</p>
+          <p class="kicker">07:05 · El trayecto</p>
+          <h2>Rumbo a Acatlán</h2>
+          <p class="linea">El micro sale lleno. Atrás, la fila vuelve a crecer.</p>
+          <p class="linea">Donde pasa, el mapa se enciende.</p>
+        </div>
+      </section>
+
+      <section class="beat finale" id="jornada" data-escena="todos" data-nombre="La hora pico">
+        <div class="card">
+          <p class="kicker">18:10 · De regreso</p>
+          <h2>La hora pico</h2>
+          <p class="linea">Ahora todo el mundo llega a la vez a la parada del campus. Cada micro se lleva a los que caben y la fila no se vacía.</p>
+          <p class="linea cifra">Según el cuaderno, de 18 a 19 h es cuando más gente llega a la parada.</p>
           <p class="pregunta">Cuatro preguntas, un mismo campus. Lo que pasa en una toca a las demás.</p>
           <p class="hint">Toca el mapa y llegará alguien más.</p>
           <a class="more" href="#contenido">Explorar el campus en vivo →</a>

@@ -2,7 +2,7 @@
 (() => {
   const data = typeof ESCENAS === "object" ? ESCENAS[new URLSearchParams(location.search).get("id")] : null;
   if (!data) return;
-  const order = ["fes_directo", "estacionamiento", "basura", "agua"];
+  const order = typeof ESCENAS_ORDEN === "object" ? ESCENAS_ORDEN : ["fes_directo", "estacionamiento", "agua", "basura"];
   const n = order.indexOf(new URLSearchParams(location.search).get("id")) + 1;
   document.documentElement.style.setProperty("--accent", data.color);
   document.querySelector("#kicker").textContent = `Problema ${n} de 4 · ${data.hora}`;

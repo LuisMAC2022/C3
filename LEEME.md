@@ -18,17 +18,36 @@ del plan a la entrega.
 
 ## Presentación
 
-El modo cinematográfico es una película corta sobre el mapa: un día en el campus, con un
-problema por escena (parada, estacionamiento, botella, charco) y al final la
-simulación completa. Se avanza deslizando o, para proyectar, con las flechas,
-espacio o AvPág; `F` activa la pantalla completa. En la escena final, tocar el
-mapa hace llegar a alguien más.
+El modo cinematográfico es una película corta sobre el mapa: un día en el campus
+seguido de cerca por tres personas. Ella (♣) se forma en la parada de Cuatro
+Caminos y la fila crece hasta que el micro se lleva a 35; el micro recorre la
+carretera hasta la parada del campus. Ahí la cámara pasa a otra persona (♦),
+que entra en auto al sector MAC, lleno, y da vueltas sin encontrar lugar. Luego
+sigue a quien llega a pie (♠), que cruza de puntitas el charco que dejó la
+lluvia de la noche. A mediodía los tres coinciden en la cafetería grande y todos
+tiran algo a contenedores lejanos. El cierre vuelve a la parada del campus en la
+hora pico (18–19 h, la ventana que modela el cuaderno de FES Directo), y al
+final queda la simulación completa. Se avanza deslizando o, para proyectar, con
+las flechas, espacio o AvPág; `F` activa la pantalla completa. En la escena
+final, tocar el mapa hace llegar a alguien más.
 
 - `escenas.js`: hora, título, texto y color de cada escena (compartido con las
-  páginas de problema).
-- `pelicula.js`: cámara, luz, niebla, lluvia y personajes. Los títulos de
+  páginas de problema) y `ESCENAS_ORDEN`, el orden en que aparecen.
+- `pelicula.js`: cámara, luz, niebla, personajes y el escenario de Cuatro
+  Caminos, que se dibuja fuera del plano (x negativas) con el estilo del mapa.
+  La cámara sigue a cada protagonista; el estado de cada escena se arma desde
+  cero, así que se puede saltar a cualquiera desde los capítulos. Los títulos de
   apertura cubren la carga del mapa y las entregas; si algo falla, la historia
-  sigue con los textos de respaldo.
+  sigue con los textos de respaldo. Con movimiento reducido, cada escena se
+  resuelve al instante y queda quieta.
+- Supuestos de la película: la fila, los micros, los autos y las botellas son
+  ilustrativos. Cada micro se lleva a 35 personas, como en el cuaderno, y en la
+  hora pico la fila crece en la proporción 346/210 del cuaderno; las cifras del
+  cierre se leen de `data/fes_directo/resultados.json`. Los 60 cajones siguen el
+  cuaderno del estacionamiento dentro del perímetro de `ubicaciones.json`. La
+  cafetería es la marcada como `cafeteria g` en `data/basura/cafeterias.json` y
+  los contenedores son los tres más cercanos de `contenedores.json`. Cuatro
+  Caminos y la carretera no están a escala.
 - `capas.js`: en cada `problema.html`, cuatro capas que van de la idea (con un
   juguete interactivo de números ilustrativos) a la fórmula, su justificación
   y sus supuestos.
