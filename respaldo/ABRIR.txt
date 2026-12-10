@@ -1,0 +1,13 @@
+C3 · COPIA DE ENTREGA SIN CONEXIÓN
+
+1. Abre resultados.html directamente en el navegador. Contiene las cuatro
+   entregas; no necesita Wi-Fi, servidor, JavaScript, CSS ni imágenes.
+2. Si el HTML no abre, lee respaldo/resultados.txt en cualquier editor.
+3. Los enlaces a Colab o a referencias externas sí necesitan Internet.
+4. En la copia ZIP, el comando sha256sum -c SHA256SUMS verifica los archivos.
+   Si hay que reconstruir el HTML y el TXT a partir de los JSON incluidos,
+   ejecuta python3 herramientas/compilar_respaldo.py en una copia de trabajo.
+   La comprobación normal es python3 herramientas/compilar_respaldo.py --check.
+
+La simulación y la película no son fuentes de las cifras de los cuadernos.
+Conserva este ZIP fuera del repositorio y del directorio que se va a dañar.
