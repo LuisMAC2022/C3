@@ -47,6 +47,8 @@ ir al mapa interactivo. La escena final se llama «La hora pico» en el código.
 El menú dorado de la barra superior lleva al mapa, la portada, Juegos,
 Laboratorio o [los resultados](../resultados.html). Si el mapa ya está
 cargado, elegir Juegos o Laboratorio desde el menú conserva la jornada.
+**Reiniciar película** vuelve a los títulos desde el menú o desde el
+encabezado del mapa, sin reiniciar la simulación.
 
 El anillo junto al reloj se llena durante la animación principal del
 capítulo. Usa el tiempo de la escena y los límites de `limitesEscena`

@@ -68,9 +68,9 @@ conjunto de borrados tenga el mismo desenlace.
 
 | Pérdida | Líneas de código borradas | Resultado | Archivos del sitio borrados | Copias locales supervivientes |
 |---:|---:|---|---:|---|
-| 30 % | 1,534 / 5,115 | 4 fichas completas | 39 / 132 | `resultados.html`, `respaldo/resultados.txt` |
-| 50 % | 2,557 / 5,115 | 4 fichas completas | 66 / 132 | `resultados.html`, `respaldo/resultados.txt` |
-| 90 % | 4,603 / 5,115 | 4 fichas completas | 118 / 132 | Ninguna; se usa el ZIP externo. |
+| 30 % | 1,547 / 5,157 | 4 fichas completas | 39 / 132 | `resultados.html`, `respaldo/resultados.txt` |
+| 50 % | 2,578 / 5,157 | 4 fichas completas | 66 / 132 | `resultados.html`, `respaldo/resultados.txt` |
+| 90 % | 4,641 / 5,157 | 4 fichas completas | 118 / 132 | Ninguna; se usa el ZIP externo. |
 
 <!-- pruebas:fin -->
 

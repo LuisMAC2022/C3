@@ -292,5 +292,5 @@ html[data-modo="cine"] .campus-residuo[aria-disabled="true"] { cursor: default; 
   .campus-modos span, .campus-modo-panel, .campus-residuo { transition: none !important; }
 }
 .modo-cine-enlace { color: var(--forest); font-size: .82rem; justify-self: start; }
-html:not([data-modo="cine"]) .modo-cine-enlace { display: none; }
+.film[hidden] ~ .campus .modo-cine-enlace { display: none; }
 .modo-tabla-box { overflow-x: auto; max-width: 100%; }

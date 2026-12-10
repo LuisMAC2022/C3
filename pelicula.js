@@ -131,7 +131,7 @@
   // ---------- Carga: los títulos cubren la espera ----------
   defineSprites();
   buildCuatroCaminos();
-  const cast = makeCast();
+  let cast = makeCast();
   buildBeats();
   buildBeacons();
   prepararMenuCine();
@@ -290,8 +290,8 @@
     }
   }
 
-  function enter(name) {
-    if (!shots[name] || name === scene) return;
+  function enter(name, reinicio = false) {
+    if (!shots[name] || (!reinicio && name === scene)) return;
     const previous = scene;
     scene = name;
     film.dataset.escena = name;
@@ -302,7 +302,7 @@
     const continua = CONTINUAS.has(previous + ":" + name) || CONTINUAS.has(name + ":" + previous);
     frame(quiet || !continua);
     fundido?.cancel();
-    fundido = !quiet && !continua && typeof world.animate === "function"
+    fundido = !quiet && !reinicio && !continua && typeof world.animate === "function"
       ? world.animate([{ opacity: .42 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }) : null;
   }
 
@@ -316,7 +316,49 @@
     pedirRevision();
   }
 
+  function reiniciarPelicula() {
+    // Reinicia solo el decorado, los personajes y el reloj de la película.
+    agents.length = 0;
+    glows.length = 0;
+    ripples.length = 0;
+    lit.clear();
+    layers.agents.replaceChildren();
+    layers.puddle.replaceChildren();
+    cast = makeCast();
+    for (const { el } of agents) el.setAttribute("opacity", "0");
+    puddle = null;
+    bus = null;
+    rctx.clearRect(0, 0, rain.width, rain.height);
+    resetFog();
+    shownMinutes = 358;
+    clock.textContent = shots.titulo.hour;
+    last = performance.now();
+    enter("titulo", true);
+
+    if (!quiet) {
+      for (const nodo of film.querySelectorAll('.opening [class*="reveal-"]')) {
+        for (const animacion of nodo.getAnimations?.() ?? []) {
+          animacion.currentTime = 0;
+          animacion.play();
+        }
+      }
+    }
+
+    const top = film.getBoundingClientRect().top + scrollY;
+    destinoScroll = { top, limite: performance.now() + 1800 };
+    if (location.hash !== "#pelicula") history.pushState(null, "", "#pelicula");
+    scrollTo({ top, behavior: "instant" });
+    menuCine?.querySelector("summary")?.focus({ preventScroll: true });
+    pedirRevision();
+  }
+
   function prepararMenuCine() {
+    document.addEventListener("click", event => {
+      if (!event.target.closest?.("[data-reiniciar-pelicula]") || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      reiniciarPelicula();
+    });
     if (!menuCine) return;
     const resumen = menuCine.querySelector("summary");
     menuCine.addEventListener("keydown", event => {
@@ -1293,7 +1335,7 @@
 
   function loop(now) {
     if (!running) return;
-    const dt = Math.min(.05, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000));
     last = now;
     if (!quiet) { update(dt); frame(false, dt); }
     requestAnimationFrame(loop);

@@ -397,6 +397,7 @@
           <details class="cine-menu" id="menu-cine">
             <summary>Menú</summary>
             <ul>
+              <li><a href="#pelicula" data-reiniciar-pelicula>Reiniciar película</a></li>
               <li><a href="#contenido">Salir del cine</a></li>
               <li><a href="index.html">Portada</a></li>
               <li><a href="?modo=juego#contenido" data-modo-cine="juego">Juegos</a></li>
@@ -523,7 +524,7 @@
         <label><input type="radio" id="modo-laboratorio" name="modo" value="laboratorio"><span>Laboratorio</span></label>
       </fieldset>
       <p id="modo-descripcion" class="modo-nota" aria-live="polite"></p>
-      <a class="modo-cine-enlace" href="#pelicula">Volver a la película ↑</a>
+      <a class="modo-cine-enlace" href="#pelicula" data-reiniciar-pelicula>Reiniciar película ↑</a>
       <nav class="campus-filters" id="filters" aria-label="Seleccionar problema"></nav>
     </header>
     <section class="modo-panel modo-lab" id="modo-laboratorio-panel" aria-labelledby="lab-titulo" hidden>
