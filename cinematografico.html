@@ -394,6 +394,7 @@
           <img id="base" src="mapa_vectorizado.svg" alt="Plano isométrico de la FES Acatlán" width="1448" height="1086" draggable="false">
           <canvas id="scene" aria-hidden="true"></canvas>
           <div id="poi-markers" aria-label="Problemas en el plano"></div>
+          <div id="residuo-markers" role="group" aria-label="Contenedores y acopios interactivos"></div>
           <span class="campus-loading" id="loading" role="status">Preparando la simulación…</span>
         </div>
         <div class="campus-zoom" role="group" aria-label="Cámara del mapa">
@@ -411,6 +412,7 @@
         <div class="stat" data-capa="fes_directo" hidden style="--c:var(--peaton)"><i></i><dt>Entran a pie</dt><dd id="s-peaton">0</dd></div>
         <div class="stat" data-capa="estacionamiento" hidden style="--c:var(--auto)"><i></i><dt>Estacionamiento</dt><dd id="s-park">0 %</dd><div class="meter"><b id="s-meter"></b></div><span class="sub" id="s-rech">Ningún auto sin lugar</span></div>
         <div class="stat" data-capa="basura" hidden style="--c:var(--ochre)"><i></i><dt>Botellas PET depositadas</dt><dd id="s-pet">0</dd><span class="sub" id="s-dist"></span></div>
+        <div class="stat" data-capa="organicos" hidden style="--c:var(--forest)"><i></i><dt>Orgánicos depositados</dt><dd id="s-organicos">0 kg</dd><span class="sub">Ubicaciones demostrativas</span></div>
         <div class="stat" data-capa="agua" hidden style="--c:var(--agua)"><i></i><dt>Agua estancada (A4)</dt><dd id="s-agua">0.0 m³</dd></div>
       </dl>
       <div class="campus-actions">
@@ -430,6 +432,10 @@
       </div>
         <p class="campus-caption" id="caption"></p>
         <div class="campus-info" id="info"></div>
+        <details class="campus-juego-directorio" id="juego-directorio" hidden>
+          <summary>Elegir contenedor o acopio para jugar</summary>
+          <ul id="juego-lista"></ul>
+        </details>
       <section class="controls" id="coords" hidden>
         <h2>Capturar coordenadas</h2>
         <label>Punto que quieres ubicar<select id="target"></select></label>
@@ -448,6 +454,16 @@
         </noscript>
       </aside>
     </div>
+    <dialog class="campus-juego-panel" id="juego-panel" aria-labelledby="juego-titulo">
+      <header>
+        <div>
+          <h3 id="juego-titulo">Jugar desde el mapa</h3>
+          <p id="juego-saldo"></p>
+        </div>
+        <button type="button" id="juego-cerrar" aria-label="Cerrar juego">Cerrar</button>
+      </header>
+      <iframe id="juego-iframe" title="Minijuego del campus"></iframe>
+    </dialog>
     <details class="chart">
         <summary>Tasas de llegada y ocupación</summary>
         <div class="legend">
@@ -462,6 +478,8 @@
       <summary>Supuestos y herramientas</summary>
       <p>Escenario ilustrativo, no mediciones. Un punto representa unas diez personas y un cuadro unos diez autos. Las rutas y tasas son aproximadas; las entradas no se dibujan.</p>
       <a href="herramientas/generador.html">Crear mapa de puntos</a>
+      <a href="juegos/pet.html">Jugar PET por separado</a>
+      <a href="juegos/composta.html">Jugar composta por separado</a>
       <a href="index.html#contenido">Volver a los cuadernos</a>
     </details>
   </main>
@@ -480,5 +498,6 @@
   <script src="pelicula.js"></script>
   <script defer src="campus-vista.js"></script>
   <script defer src="simulacion.js"></script>
+  <script defer src="campus-juegos.js"></script>
 </body>
 </html>
