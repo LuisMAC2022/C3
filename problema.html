@@ -26,8 +26,9 @@
       border-bottom: 1px solid var(--line);
     }
     .hero-inner, main { max-width: 52rem; margin-inline: auto; }
-    .back { display: inline-block; margin-bottom: 2.5rem; color: var(--muted); font-size: .85rem; text-decoration: none; }
-    .back:hover { color: var(--ink); }
+    .ficha-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-bottom: 2.5rem; }
+    .ficha-nav a { color: var(--muted); font-size: .85rem; text-decoration: none; }
+    .ficha-nav a:hover, .ficha-nav a:focus-visible { color: var(--ink); text-decoration: underline; }
     .kicker { margin: 0 0 .8rem; color: var(--accent); font: .72rem/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; }
     .hero h1 { margin: 0 0 1rem; font: italic 400 clamp(2.8rem, 9vw, 5.5rem)/.95 var(--serif); letter-spacing: -.02em; }
     .hero .linea { max-width: 38ch; color: rgba(239, 232, 216, .85); font-size: 1.1rem; }
@@ -35,79 +36,56 @@
     .hero .formal { margin: 1rem 0 0; color: var(--muted); font-size: .85rem; }
     .hero .formal span { color: var(--ink); }
     main { padding: 2rem clamp(1rem, 6vw, 4rem) 5rem; overflow-wrap: anywhere; }
-    h2 { font: 400 1.6rem/1.2 var(--serif); margin: 0 0 .8rem; }
-
-    #capas { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; margin: 1rem 0 3rem; }
-    .capa { border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); }
-    .capa[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-    .capa summary { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: .4rem 1rem; padding: 1.1rem 1.3rem; cursor: pointer; list-style: none; }
-    .capa summary::-webkit-details-marker { display: none; }
-    .capa summary::after { content: "+"; grid-column: 3; grid-row: 1; color: var(--accent); font-size: 1.3rem; line-height: 1; }
-    .capa[open] summary::after { content: "−"; }
-    .capa .n { color: var(--accent); font: .7rem var(--mono); letter-spacing: .18em; text-transform: uppercase; }
-    .capa .t { font: 1.35rem var(--serif); }
-    .capa .para { grid-column: 2; color: var(--muted); font-size: .8rem; }
-    .cuerpo { padding: 0 1.3rem 1.4rem; }
-    .idea { font: 1.2rem/1.6 var(--serif); margin-top: 0; }
-    .prueba, .ejemplo { color: var(--muted); font-size: .9rem; }
-    .ejemplo { font: .72rem var(--mono); letter-spacing: .08em; }
-    .formula { overflow-x: auto; padding: .5rem 0; font-size: 1.05rem; }
-    .simbolos { display: grid; grid-template-columns: minmax(4rem, auto) 1fr; gap: .6rem 1.2rem; margin: 1rem 0 0; }
-    .simbolos dt { color: var(--accent); text-align: right; }
-    .simbolos dd { margin: 0; color: rgba(239, 232, 216, .88); }
-    .porque, .supuestos { margin: 0; padding-left: 1.2rem; display: grid; gap: .9rem; }
-    .porque li::marker { color: var(--accent); font-family: var(--mono); }
     .katex-display { overflow-x: auto; overflow-y: hidden; }
-
-    .juguete { margin: 1.2rem 0 .6rem; padding: 1rem; border-radius: .8rem; background: var(--panel-2); }
-    .juguete svg { display: block; width: 100%; height: auto; touch-action: none; }
-    .juguete figcaption { margin-top: .8rem; font-size: .95rem; }
-    .juguete figcaption b { color: var(--accent); }
-    .controles { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; margin-top: .8rem; align-items: center; }
-    .control { display: grid; grid-template-columns: auto minmax(7rem, 12rem) 4.5rem; gap: .6rem; align-items: center; font-size: .82rem; color: var(--muted); }
-    .control output { color: var(--ink); font-family: var(--mono); font-size: .8rem; }
-    input[type=range] { accent-color: var(--accent); width: 100%; }
-    .controles button { padding: .55rem 1.1rem; border: 1px solid var(--accent); border-radius: 2rem; background: transparent; color: var(--ink); font: inherit; font-size: .85rem; cursor: pointer; }
-    .controles button:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
-    .juguete .eje { stroke: var(--line); }
-    .juguete .rotulo { fill: var(--muted); font: 11px var(--mono); }
-    .juguete .curva { fill: none; stroke: var(--accent); stroke-width: 2.5; }
-    .juguete .area { fill: color-mix(in srgb, var(--accent) 18%, transparent); }
-    .juguete .rects rect { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: color-mix(in srgb, var(--accent) 70%, transparent); stroke-width: .6; }
-    .juguete .pico circle { fill: var(--ink); }
-    .juguete .cajon { fill: color-mix(in srgb, var(--accent) 70%, transparent); }
-    .juguete .pasillo { fill: rgba(239, 232, 216, .07); }
-    .juguete .hilo { stroke: rgba(239, 232, 216, .45); }
-    .juguete .cafe { fill: color-mix(in srgb, var(--accent) 30%, transparent); stroke: var(--accent); }
-    .juguete .bote { cursor: grab; }
-    .juguete .bote circle { fill: var(--accent); stroke: var(--bg); stroke-width: 3; }
-    .juguete .bote text { fill: var(--bg); font: bold 14px system-ui; pointer-events: none; }
-    .juguete .bote:focus-visible circle { stroke: var(--ink); }
-    .juguete .flecha { stroke: var(--ink); stroke-width: 2; transition: opacity .3s; }
-    .juguete .punta { fill: var(--ink); }
-    .juguete .suelo { fill: #2a2f3a; stroke: #4a5262; }
-    .juguete .agua { fill: color-mix(in srgb, var(--accent) 45%, transparent); }
-    .juguete .nivel { stroke: var(--accent); stroke-dasharray: 4 4; }
-    .juguete .cols rect { fill: none; stroke: rgba(239, 232, 216, .55); stroke-width: .7; }
-
-    .entrega-title { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
-    .muted { color: var(--muted); }
-    #report section { border-top: 1px solid var(--line); padding: 1.2rem 0; }
-    #report h2 { font-size: 1.3rem; }
+    #entrega { scroll-margin-top: 2rem; }
+    #entrega-titulo { font: 400 clamp(1.8rem, 4vw, 2.2rem)/1.15 var(--serif); margin: 0 0 1.2rem; }
+    #report > section { border-top: 1px solid var(--line); padding: 1.6rem 0; }
+    #report > section:first-child { border-top: 0; padding-top: 0; }
+    #report h3 { font: 400 1.35rem/1.25 var(--serif); color: var(--ink); margin: 0 0 .6rem; }
+    #report h4 {
+      font: 600 .72rem/1.4 var(--mono);
+      text-transform: uppercase; letter-spacing: .14em; color: var(--muted);
+      margin: 1.4rem 0 .4rem;
+    }
+    #report p, #report li { max-width: 68ch; line-height: 1.65; }
     #report p { margin: .45rem 0; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem; }
-    #report article { background: var(--panel-2); padding: 1rem; border-radius: .7rem; }
-    #report article strong { display: block; font: bold 2rem var(--serif); color: var(--accent); }
+    #report strong { font-weight: 600; }
+    #report .nota { color: var(--muted); font-size: .9rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; }
+    .cards article, .ia { background: var(--panel-2); border-radius: .7rem; padding: 1.1rem; }
+    .cards article { display: grid; align-content: start; }
+    #report article h4 { margin-top: 0; }
+    #report .valor { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .4rem; }
+    .num { font: 400 2rem/1.1 var(--serif); color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
+    .unidad, #report .cards article p:not(.valor) { font-size: .9rem; color: var(--muted); }
+    .ia + .ia { margin-top: .8rem; }
+    .ia dl { margin: .6rem 0 0; }
+    .ia dt { font-weight: bold; }
+    .ia dd { margin: 0 0 .5rem; white-space: pre-wrap; }
+    .ia dd:last-child { margin-bottom: 0; }
     figure img { max-width: 100%; }
-    .scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
-    td, th { border-bottom: 1px solid var(--line); padding: .5rem; }
-    dt { font-weight: bold; } dd { margin: 0 0 .5rem; white-space: pre-wrap; }
-    .simbolos dt { font-weight: normal; } .simbolos dd { white-space: normal; }
+    .scroll { max-width: 100%; overflow-x: auto; }
+    #report table { width: 100%; border-collapse: collapse; text-align: left; }
+    #report table, #report td, #report th { overflow-wrap: normal; word-break: normal; }
+    #report td, #report th { border-bottom: 1px solid var(--line); padding: .5rem; vertical-align: top; }
+    #report th, #report td::before {
+      font: 600 .7rem/1.4 var(--mono); text-transform: uppercase;
+      letter-spacing: .08em; color: var(--muted);
+    }
+    #report :is(td, th):is(:nth-child(2), :nth-child(3)) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #report .ruta { white-space: normal; }
+    #report .ruta span { white-space: nowrap; }
     @media (max-width: 560px) {
-      .control { grid-template-columns: 1fr 4rem; }
-      .control span { grid-column: 1 / -1; }
-      .simbolos { grid-template-columns: auto 1fr; }
+      #report :is(table, tbody, tr) { display: block; }
+      #report thead {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+      }
+      #report tbody tr { border-bottom: 1px solid var(--line); padding: .4rem 0; }
+      #report tbody tr:last-child { border-bottom: 0; }
+      #report td { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .45rem; padding: .3rem 0; border: 0; }
+      #report td::before { content: attr(data-label); padding-top: .32em; }
+      #report td .valor-extenso { grid-column: 1 / -1; }
     }
     @media (prefers-reduced-motion: reduce) { .curtain { display: none; } }
   </style>
@@ -115,7 +93,6 @@
   <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
   <script defer src="escenas.js"></script>
   <script defer src="entregas.js"></script>
-  <script defer src="capas.js"></script>
   <script defer src="problema.js"></script>
   <script defer src="escena-problema.js"></script>
 </head>
@@ -123,8 +100,10 @@
   <div class="curtain" aria-hidden="true"></div>
   <header class="hero">
     <div class="hero-inner">
-      <a class="back" href="cinematografico.html">← Volver al campus</a>
-      <a class="back" id="respaldo-ficha" href="resultados.html">Resultados en HTML puro</a>
+      <nav class="ficha-nav" aria-label="Navegación de la ficha">
+        <a id="volver" href="cinematografico.html">← Volver al campus</a>
+        <a id="respaldo-ficha" href="resultados.html">Resultados en HTML puro</a>
+      </nav>
       <p class="kicker" id="kicker">FES Acatlán · Cálculo III</p>
       <h1 id="escena-titulo">Un problema del campus</h1>
       <p class="linea" id="escena-linea"></p>
@@ -133,11 +112,10 @@
     </div>
   </header>
   <main>
-    <h2>Mirar más de cerca</h2>
-    <p class="muted">Cuatro capas. La primera se explora sin saber matemáticas; cada una baja un nivel de rigor.</p>
-    <section id="capas" aria-label="Capas de explicación"></section>
-    <h2 class="entrega-title">La entrega del equipo</h2>
-    <div id="report" aria-live="polite"><p>Si la ficha interactiva no se carga, <a href="resultados.html">consulta las cuatro entregas en HTML puro</a>.</p></div>
+    <section id="entrega" aria-labelledby="entrega-titulo">
+      <h2 id="entrega-titulo">La entrega del equipo</h2>
+      <div id="report" aria-live="polite"><p>Si la ficha interactiva no se carga, <a href="resultados.html">consulta las cuatro entregas en HTML puro</a>.</p></div>
+    </section>
   </main>
 </body>
 </html>

@@ -207,16 +207,7 @@
       beat.querySelector(".pregunta").textContent = data.pregunta;
       beat.querySelector(".formal").hidden = true;
       const link = beat.querySelector("a");
-      link.href = `?problema=${id}#contenido`;
-      link.addEventListener("click", event => {
-        if (!window.CampusVista || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        window.CampusVista.select(id);
-        if (location.hash !== "#contenido") location.hash = "contenido";
-        const campus = document.querySelector("#contenido");
-        campus.scrollIntoView();
-        campus.focus({ preventScroll: true });
-      });
+      link.href = `problema.html?id=${id}#entrega`;
       // Cada problema entra en su lugar del guion: el de la parada va antes del trayecto.
       const anchor = film.querySelector(`[data-despues="${id}"]`) || film.querySelector('[data-escena="todos"]');
       beatsBox.insertBefore(beat, anchor);
