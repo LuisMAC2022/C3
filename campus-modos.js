@@ -89,17 +89,21 @@
       salida.id = id + "-valor";
       input.setAttribute("aria-describedby", salida.id);
     }
+    function avisarLimites() {
+      const opciones = items?.map(([v]) => Number(v));
+      const inferior = min ?? Math.min(...(opciones ?? []));
+      const superior = max ?? Math.max(...(opciones ?? []));
+      $("modo-error").textContent = "Ese valor queda fuera de los límites del modelo (" + inferior + "–" + superior + ").";
+      actualizar();
+    }
     input.addEventListener(tipo === "range" ? "input" : "change", () => {
       if (modo === "cine") return;
       if (!input.value || (!items && !input.validity.valid) || !Number.isFinite(Number(input.value))) {
-        actualizar();
+        avisarLimites();
         return;
       }
       try { cambiar(Number(input.value)); $("modo-error").textContent = ""; }
-      catch {
-        $("modo-error").textContent = "Ese valor queda fuera de los límites del modelo.";
-        actualizar();
-      }
+      catch { avisarLimites(); }
     });
     wrap.append(label, input);
     if (salida) wrap.append(salida);
