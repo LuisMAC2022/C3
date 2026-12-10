@@ -24,6 +24,7 @@ const CFG = {
   lluvia: { centro: 15.5, sigma: .45, pico: 22, area: 400, drenaje: .8, capacidad: .0375 * Math.PI },
   minutosPorSegundo: 12
 };
+const CAPACIDAD_PET = 100, VISITAS_POR_KG = 3;  // Supuestos ilustrativos.
 const W = 1448, H = 1086, CS = 4, GW = Math.ceil(W / CS), GH = Math.ceil(H / CS);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -169,7 +170,62 @@ function route(fromCell, toCell, hubIsFrom) {   // usa el árbol del nodo concen
 }
 
 // ===== Estado =====
-let S, nodes, slots, petOptimo, active = "act", speed = 1;
+let referencePet = [], proposedPet = [], organicSites = [];
+
+// propósito: Devuelve los sitios activos del tipo solicitado sin exponer el estado interno.
+function sites(tipo) {
+  const records = tipo === "composta" ? organicSites : tipo === "pet" ? active === "act" ? referencePet : proposedPet : [];
+  return records.map(({ id, nombre, x, y, capacidad }) => ({ id, nombre, x, y, capacidad }));
+}
+
+// propósito: Devuelve el minuto simulado desde medianoche que muestra el reloj.
+function minuto() {
+  return Math.floor(Math.min(S?.t ?? CFG.inicio, CFG.fin) * 60);
+}
+
+// propósito: Devuelve las unidades que todavía están pendientes de recoger.
+function saldo(tipo, id) {
+  return S?.depositos.get(tipo)?.get(id)?.saldo ?? 0;
+}
+
+// propósito: Devuelve todas las unidades que han llegado durante esta jornada.
+function total(tipo, id) {
+  return S?.depositos.get(tipo)?.get(id)?.total ?? 0;
+}
+
+// propósito: Retira únicamente las unidades disponibles y avisa después de registrar el retiro.
+function recolectar(tipo, id, cantidad) {
+  const deposito = S?.depositos.get(tipo)?.get(id);
+  if (!deposito || typeof cantidad !== "number" || !(cantidad > 0)) return 0;
+  const cantidadReal = Math.min(deposito.saldo, Math.trunc(cantidad));
+  if (cantidadReal === 0) return 0;
+  deposito.saldo -= cantidadReal;
+  document.dispatchEvent(new CustomEvent("c3:recoleccion", {
+    detail: { tipo, contenedor: id, cantidad: cantidadReal, minuto: minuto() }
+  }));
+  return cantidadReal;
+}
+
+// propósito: Habilita la generación orgánica mientras la capa esté activa.
+function organicos(activo) {
+  organicosActivos = activo === true;
+  if (!organicosActivos && S) S.residuos = [];
+  return organicosActivos;
+}
+
+// propósito: Registra la llegada al destino seleccionado al crear el residuo.
+function depositar(tipo, id) {
+  const cuenta = S.depositos.get(tipo);
+  const previo = cuenta.get(id) ?? { total: 0, saldo: 0 };
+  previo.total++;
+  previo.saldo++;
+  cuenta.set(id, previo);
+  document.dispatchEvent(new CustomEvent(tipo === "pet" ? "c3:botella" : "c3:organico", {
+    detail: { contenedor: id, minuto: minuto() }
+  }));
+}
+
+let S, nodes, slots, petOptimo, active = "act", speed = 1, organicosActivos = false;
 let horaPesos = -1;
 const ocupados = () => slots.filter(({car}) => car?.state === "parked" || (car?.state === "out" && car.i === 0 && car.s === 0)).length;
 const kPet = () => Number($("pet-k").value);
@@ -179,7 +235,8 @@ function proponerPet() {
   horaPesos = Math.floor(S.t);
   nodes.contPropP = petOptimo.sitios;
   nodes.contProp = petOptimo.sitios.map(snap);
-  displayPetSites();
+  proposedPet = petOptimo.sitios.map(([x, y], i) => ({ id: "P-" + (i + 1), nombre: "Propuesta " + (i + 1), x, y, capacidad: CAPACIDAD_PET }));
+  displaySites();
 }
 function slotPositions() {
   const E = CFG.estacionamiento, out = [];
@@ -216,9 +273,13 @@ function reset() {
         eventos: programarLlegadas(), siguiente: 0, directo: 0, peaton: 0, otroAuto: 0, autosMac: 0, personal: 0,
         rech: 0, picoAutos: 0, pet: 0, V: 0, Vmax: 0, desborda: false, desbordo: false, cruces: 0,
         salidas: [0, 0, 0], visitas: CFG.cafeterias.map(() => 0), occ: [], caption: "", said: new Set(), done: false };
+  S.depositos = new Map([["pet", new Map()], ["composta", new Map()]]);
+  S.residuos = [];
+  S.visitasOrganicas = 0;
   slots.forEach(s => s.car = null);
   proponerPet();
   say("06:00 · El campus amanece vacío.");
+  document.dispatchEvent(new CustomEvent("c3:reinicio"));
 }
 let holdUntil = 0;
 function say(text, minor) { const now = performance.now(); if (minor && now < holdUntil) return; if (!minor) holdUntil = now + 4500; if (S.caption !== text) { S.caption = text; $("caption").textContent = text; } }
@@ -245,11 +306,33 @@ function spawnPerson(kind, at, extra = {}) {
 const chooseGate = list => list[Math.floor(rand() * list.length)];
 
 function spawnBottle(cafe) {
-  const locations = active === "act" ? nodes.contActP : nodes.contPropP;
-  const i = locations.reduce((best, p, j) => dist(cafe.p, p) < dist(cafe.p, locations[best]) ? j : best, 0);
-  const path = [cafe.p, ...route(cafe.cell, containers()[i], false), locations[i]];
-  S.bottles.push({ path, i: 0, s: 0, pos: path[0].slice(), personas: cafe.personas });
+  const destinos = active === "act" ? referencePet : proposedPet;
+  const i = destinos.reduce((best, p, j) => dist(cafe.p, [p.x, p.y]) < dist(cafe.p, [destinos[best].x, destinos[best].y]) ? j : best, 0);
+  const sitio = destinos[i];
+  const path = [cafe.p, ...route(cafe.cell, containers()[i], false), [sitio.x, sitio.y]];
+  S.bottles.push({ path, i: 0, s: 0, pos: path[0].slice(), destino: sitio.id, len: pathLen(path) });
 }
+
+// propósito: Elige la ruta más corta y fija su destino para toda la animación.
+function rutaResiduo(cafe, destinos, celdas) {
+  let mejor = null;
+  destinos.forEach((sitio, i) => {
+    const path = [cafe.p, ...route(cafe.cell, celdas[i], false), [sitio.x, sitio.y]];
+    const len = pathLen(path);
+    if (!mejor || len < mejor.len) {
+      mejor = { path, i: 0, s: 0, pos: path[0].slice(), len, destino: sitio.id };
+    }
+  });
+  return mejor;
+}
+
+// propósito: Genera un kilo ilustrativo por cada tercera visita de la capa orgánica.
+function spawnOrganic(cafe) {
+  if (!organicosActivos || ++S.visitasOrganicas % VISITAS_POR_KG !== 0) return;
+  const residuo = rutaResiduo(cafe, organicSites, nodes.contOrg);
+  if (residuo) S.residuos.push(residuo);
+}
+const pathLen = p => p.reduce((s, q, i) => i ? s + dist(q, p[i - 1]) : 0, 0);
 function advance(a, speed, dt) {
   let left = speed * dt;
   while (left > 0 && a.i < a.path.length - 1) {
@@ -351,7 +434,8 @@ function step(dtReal) {
     }
     if (p.state === "in" && p.cafe && prev < p.cafeIdx && p.i >= p.cafeIdx) {
       S.visitas[p.cafe.indice] += p.personas;
-      if (rand() < CFG.pBotella) spawnBottle({ ...p.cafe, personas: p.personas });
+      if (rand() < CFG.pBotella) spawnBottle(p.cafe);
+      spawnOrganic(p.cafe);
       p.cafe = null;
     }
     if (done) {
@@ -371,8 +455,17 @@ function step(dtReal) {
   }
   S.people = S.people.filter(p => p.state !== "gone");
   // Botellas
-  for (const b of S.bottles) if (advance(b, 170 * mv, dtReal)) { b.done = true; S.pet += b.personas; }
+  for (const b of S.bottles) if (advance(b, 170 * mv, dtReal)) {
+    b.done = true;
+    S.pet++;
+    depositar("pet", b.destino);
+  }
   S.bottles = S.bottles.filter(b => !b.done);
+  for (const b of S.residuos) if (advance(b, 170 * mv, dtReal)) {
+    b.done = true;
+    depositar("composta", b.destino);
+  }
+  S.residuos = S.residuos.filter(b => !b.done);
 
   if ($("pet-flow").checked && Math.floor(Math.min(S.t, CFG.fin)) > horaPesos) proponerPet();
   const estacionados = ocupados();
@@ -382,7 +475,7 @@ function step(dtReal) {
   if (occ > .85) once("occ", fmt(t) + " · El estacionamiento pasa del 85 %.");
   if (t >= 6.75 && t < 7) once("first", fmt(t) + " · Primera ola: faltan 15 minutos para las clases de las 7.");
   if (t >= CFG.fin) once("end", "22:00 · Termina el día. Todos salen por donde llegaron.");
-  if (t >= CFG.fin && !S.people.length && !S.cars.length && !S.bottles.length && !S.buses.length) S.done = true;
+  if (t >= CFG.fin && !S.people.length && !S.cars.length && !S.bottles.length && !S.buses.length && !S.residuos.length) S.done = true;
 }
 const fmt = t => { const h = Math.floor(t), m = Math.floor((t - h) * 60); return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"); };
 
@@ -452,26 +545,37 @@ function draw() {
       dot([p.pos[0] + p.jitter[0], p.pos[1] + p.jitter[1]], Math.max(2.3 * u, 3.2), C[p.kind === "personal" ? "forest" : p.kind === "otroAuto" ? "auto" : p.kind]);
     }
   }
-  if (layer === "basura") drawPet(u, detail);
+  if (layer === "basura") drawWaste(u, detail, "pet");
+  if (layer === "organicos") drawWaste(u, detail, "composta");
 }
 
-// propósito: distingue cafeterías, destinos activos y trayectos de las botellas.
-function drawPet(u, detail) {
+// propósito: Dibuja cafeterías, residuos en tránsito y sitios con desborde visible.
+function drawWaste(u, detail, tipo) {
+  const pet = tipo === "pet";
+  const residuos = pet ? S.bottles : S.residuos;
+  const destinos = pet ? active === "act" ? referencePet : proposedPet : organicSites;
   if (detail) {
     ctx.strokeStyle = "rgba(105,65,3,.40)"; ctx.lineWidth = 1.2 * u;
     ctx.beginPath();
-    for (const b of S.bottles) {
+    for (const b of residuos) {
       ctx.moveTo(...b.path[0]);
       for (let i = 1; i <= b.i; i++) ctx.lineTo(...b.path[i]);
       ctx.lineTo(...b.pos);
     }
     ctx.stroke();
   }
-  for (const p of (active === "act" ? nodes.contActP : nodes.contPropP)) {
-    const s = (detail ? 10 : 7) * u;
-    ctx.fillStyle = "#216741"; ctx.strokeStyle = "#fff"; ctx.lineWidth = u;
-    ctx.fillRect(p[0] - s / 2, p[1] - s / 2, s, s);
-    ctx.strokeRect(p[0] - s / 2, p[1] - s / 2, s, s);
+  for (const { id, x, y, capacidad } of destinos) {
+    const desborde = saldo(tipo, id) > capacidad;
+    const s = (desborde ? 17 : detail ? 10 : 7) * u;
+    ctx.fillStyle = desborde ? "#a51e24" : pet ? "#216741" : "#834f2a";
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = u;
+    ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    ctx.strokeRect(x - s / 2, y - s / 2, s, s);
+    if (desborde) {
+      ctx.fillStyle = "#fff"; ctx.font = `700 ${12 * u}px system-ui`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("!", x, y);
+    }
   }
   for (const c of nodes.cafes) {
     dot(c.p, (detail ? 7 : 4) * u, "#a86710");
@@ -482,7 +586,7 @@ function drawPet(u, detail) {
     }
   }
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-  for (const b of S.bottles) dot(b.pos, (detail ? 3.6 : 2.4) * u, "#714303");
+  for (const b of residuos) dot(b.pos, (detail ? 3.6 : 2.4) * u, pet ? "#714303" : "#4c2f17");
 }
 
 function drawChart() {
@@ -539,6 +643,11 @@ function hud() {
   $("s-pico").textContent = "Pico de demanda D: " + S.picoAutos + " de " + slots.length + " cajones";
   $("s-rech").textContent = S.rech ? fmtN(S.rech) + " autos sin lugar" : "Ningún auto sin lugar";
   $("s-pet").textContent = fmtN(S.pet);
+  const organicosHud = $("s-organicos");
+  if (organicosHud) {
+    const kilos = organicSites.reduce((sum, site) => sum + total("composta", site.id), 0);
+    organicosHud.textContent = fmtN(kilos) + " kg";
+  }
   const alcance = CFG.escalaCalibrada ? "" : " (escala por calibrar)";
   const sitios = active === "act" ? nodes.contActP : nodes.contPropP;
   const recorrido = CFG.cafeterias.reduce((s, c) => s + Math.min(...sitios.map(p => dist(c.p, p))), 0);
@@ -573,19 +682,27 @@ $("reset").onclick = () => { if (!S) return; reset(); setRunning(true); };
 $("speed").onchange = e => speed = +e.target.value;
 $("academic").onchange = () => { if (S) reset(); };
 ["pet-k", "pet-flow"].forEach(id => $(id).onchange = () => { if (S) proponerPet(); });
-[["c-act", "act"], ["c-prop", "prop"]].forEach(([id, k]) => $(id).onclick = () => { active = k; $("c-act").setAttribute("aria-pressed", k === "act"); $("c-prop").setAttribute("aria-pressed", k === "prop"); if (S) displayPetSites(); });
+[["c-act", "act"], ["c-prop", "prop"]].forEach(([id, k]) => $(id).onclick = () => {
+  const cambio = active !== k;
+  active = k;
+  $("c-act").setAttribute("aria-pressed", k === "act");
+  $("c-prop").setAttribute("aria-pressed", k === "prop");
+  if (S && cambio) displaySites();
+});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", colors);
 new MutationObserver(colors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 const ro = new ResizeObserver(resize); ro.observe($("map")); ro.observe(chart);
 
-let referencePet = [];
-// propósito: publica el directorio PET correspondiente al escenario visible.
-function displayPetSites() {
-  const containers = active === "act" ? referencePet : nodes.contPropP.map(([x, y], i) =>
-    ({ x, y, nombre: "Propuesta " + (i + 1) }));
+// propósito: Publica los destinos de cada directorio y notifica el cambio de escenario.
+function displaySites() {
   const cafes = nodes.cafes.map((c, i) => ({ x: c.p[0], y: c.p[1], nombre: "Cafetería " + (i + 1) }));
-  vista.setPetSites([...cafes, ...containers].map(p => ({ x: p.x, y: p.y,
-    label: `${p.nombre} · X ${+p.x.toFixed(2)}, Y ${+p.y.toFixed(2)}` })));
+  // propósito: Conserva los campos de cada sitio y formatea la etiqueta de coordenadas.
+  function entrada(p) {
+    return { ...p, label: `${p.nombre} · X ${+p.x.toFixed(2)}, Y ${+p.y.toFixed(2)}` };
+  }
+  vista.setPetSites([...cafes, ...sites("pet")].map(entrada));
+  if (typeof vista.setOrganicSites === "function") vista.setOrganicSites([...cafes, ...sites("composta")].map(entrada));
+  document.dispatchEvent(new CustomEvent("c3:sitios"));
 }
 
 // propósito: dirige la cámara a la zona del modelo, no a un marcador de navegación.
@@ -597,10 +714,10 @@ function enfoque(layer) {
     const middle = slots[Math.floor(slots.length / 2)].p;
     return [...middle, 3.1];
   }
-  if (layer === "basura") return [717, 486, 1.65];
+  if (layer === "basura" || layer === "organicos") return [717, 486, 1.65];
   return null;
 }
-window.CampusSimulacion = { enfoque };
+window.CampusSimulacion = { enfoque, sites, saldo, total, recolectar, minuto, organicos };
 
 async function leerJSON(ruta) {
   const r = await fetch(ruta);
@@ -610,10 +727,11 @@ async function leerJSON(ruta) {
 async function boot() {
   const img = $("base");
   try {
-    const [entradas, cafes, contenedores, poblacion, escala, ubicaciones] = await Promise.all([
+    const [entradas, cafes, contenedores, poblacion, escala, ubicaciones, acopios] = await Promise.all([
       window.CampusPuntos.entradas(), window.CampusPuntos.cafeterias(),
       leerJSON("data/basura/contenedores.json"), leerJSON("data/simulacion/poblacion.json"),
-      leerJSON("data/simulacion/escala.json").catch(() => null), leerJSON("data/simulacion/ubicaciones.json").catch(() => null)
+      leerJSON("data/simulacion/escala.json").catch(() => null), leerJSON("data/simulacion/ubicaciones.json").catch(() => null),
+      leerJSON("juegos/acopios.json").catch(() => [])
     ]);
     CFG.entradas = entradas;
     anclarPoblacion(poblacion);
@@ -632,7 +750,12 @@ async function boot() {
       E.origen = mover(E.origen); E.acceso = mover(E.acceso); E.peatonal = mover(E.peatonal);
     }
     CFG.cafeterias = cafes.map(c => ({ n: c.nombre, p: [c.x, c.y], w: 1 }));
-    referencePet = contenedores.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
+    referencePet = contenedores.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y))
+      .map((p, i) => ({ ...p, id: p.id || "C-" + (i + 1), capacidad: CAPACIDAD_PET }));
+    const org = Array.isArray(acopios) ? acopios : acopios?.acopios ?? [];
+    organicSites = org.filter(p => p?.categoria === "Punto de acopio" && typeof p.id === "string" &&
+        Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.capacidad_kg) && p.capacidad_kg > 0)
+      .slice(0, 6).map(p => ({ ...p, capacidad: p.capacidad_kg }));
     CFG.contenedoresActuales = referencePet.map(p => [p.x, p.y]);
     if (!CFG.contenedoresActuales.length) throw new Error("Sin contenedores.");
     buildGrid(img);
@@ -649,12 +772,13 @@ async function boot() {
     parada: cell(CFG.parada), lotPed: cell(CFG.estacionamiento.peatonal), lotIn: cell(CFG.estacionamiento.acceso),
     edificios: CFG.edificios.map(cell), aguaP: CFG.agua,
     cafes: CFG.cafeterias.map((c, indice) => ({ ...c, indice, cell: cell(c.p) })),
-    contAct: CFG.contenedoresActuales.map(cell), contActP: CFG.contenedoresActuales
+    contAct: CFG.contenedoresActuales.map(cell), contActP: CFG.contenedoresActuales,
+    contOrg: organicSites.map(p => cell([p.x, p.y]))
   };
   [nodes.parada, nodes.lotPed, ...nodes.peato.map(p => p.cell), ...nodes.coches.map(p => p.cell)].forEach(treeFrom);
   $("loading").remove();
   colors(); resize(); reset(); setRunning(running); hud();
-  if (DEBUG) window.__sim = { S: () => S, nodes, slots, cost, step, resumen,
+  if (DEBUG) window.__sim = { S: () => S, nodes, slots, cost, step, resumen, spawnBottle, spawnOrganic, draw, hud,
     dibujar() { hud(); draw(); drawChart(); },
     reiniciar() { reset(); setRunning(false); },
     tasas: { ...CFG.tasas },

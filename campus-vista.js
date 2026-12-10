@@ -9,7 +9,8 @@ window.CampusVista = (() => {
   const categories = {
     fes_directo: { name: "Parada FES Directo", color: "directo", icon: "F", hint: "Llegadas del autobús y caminatas hacia el interior del campus." },
     estacionamiento: { name: "Estacionamiento", color: "estacionamiento", icon: "E", hint: "Autos que entran y salen, ocupación y vehículos sin lugar." },
-    basura: { name: "Contenedores de PET", color: "propuesto", icon: "P", hint: "Cafeterías, contenedores del escenario seleccionado y recorridos de las botellas." },
+    basura: { name: "Contenedores de PET", color: "propuesto", icon: "P", hint: "Toca un contenedor para recolectar y procesar las botellas que llegan desde las cafeterías." },
+    organicos: { name: "Orgánicos", color: "forest", icon: "A", hint: "Ubicaciones demostrativas. Esta capa activa el flujo de orgánicos; toca un acopio para preparar composta potencial." },
     agua: { name: "Agua estancada", color: "agua", icon: "≈", hint: "Formación y drenaje del charco junto al A4." }
   };
   const buttons = new Map(), pins = new Map(), points = new Map();
@@ -35,10 +36,11 @@ window.CampusVista = (() => {
       const p = points.get(id), px = p.x * sx + x, py = p.y * sy + y;
       pin.style.left = px + "px";
       pin.style.top = py + "px";
-      pin.hidden = (layer !== "general" && p.problema !== layer) ||
+      pin.hidden = (!coords && layer === "basura" && p.problema === "basura") || (layer !== "general" && p.problema !== layer) ||
         (!coords && layer !== "general" && camera.zoom >= 1.8) ||
         px < 0 || py < 0 || px > width || py > height;
     }
+    document.dispatchEvent(new Event("c3:camara"));
   }
 
   // propósito: acerca o aleja la cámara alrededor del centro o de un punto de pantalla.
@@ -73,7 +75,8 @@ window.CampusVista = (() => {
     const category = categories[layer];
     const link = element("a", "Ver ficha y resultados →");
     link.href = `problema.html?id=${layer}`;
-    info.append(element("h3", category.name), element("p", category.hint), link);
+    info.append(element("h3", category.name), element("p", category.hint));
+    if (layer !== "organicos") info.append(link);
     if ([...points.values()].some(p => p.problema === layer && p.demo)) {
       info.append(element("p", "El marcador del problema es aproximado."));
     }
@@ -103,7 +106,7 @@ window.CampusVista = (() => {
     for (const [key, button] of buttons) button.setAttribute("aria-pressed", String(key === layer));
     document.querySelectorAll(".campus [data-capa]").forEach(node => node.hidden = node.dataset.capa !== layer);
     $("focus-layer").hidden = layer === "general";
-    document.querySelector(".campus .chart").hidden = layer === "basura" || layer === "agua";
+    document.querySelector(".campus .chart").hidden = layer === "basura" || layer === "agua" || layer === "organicos";
     if (save) {
       const url = new URL(location.href);
       if (layer === "general") url.searchParams.delete("problema");
@@ -112,6 +115,7 @@ window.CampusVista = (() => {
     }
     renderInfo();
     updateCamera();
+    document.dispatchEvent(new Event("c3:capa"));
   }
 
   // propósito: conserva los puntos del proyecto y los extras válidos de las entregas.
@@ -152,7 +156,7 @@ window.CampusVista = (() => {
     for (const [id, p] of points) target.add(new Option(p.nombre + " · " + id, id));
     target.onchange = () => { output.value = ""; copy.disabled = true; status.textContent = ""; };
     map.addEventListener("click", event => {
-      if (skipClick || !view.sx || !view.sy) return;
+      if (skipClick || event.target.closest(".campus-residuo") || !view.sx || !view.sy) return;
       const pin = event.target.closest(".campus-pin");
       const id = pin?.dataset.id || target.value, point = points.get(id);
       if (!point) return;
@@ -213,7 +217,7 @@ window.CampusVista = (() => {
   let drag, skipClick = false;
   map.addEventListener("pointerdown", event => {
     skipClick = false;
-    if (camera.zoom === 1 || !event.isPrimary || event.button !== 0 || event.target.closest(".campus-pin")) return;
+    if (camera.zoom === 1 || !event.isPrimary || event.button !== 0 || event.target.closest(".campus-pin, .campus-residuo")) return;
     drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: camera.x, y: camera.y };
   });
   map.addEventListener("pointermove", event => {
