@@ -185,3 +185,8 @@ del [temario de Cálculo III en tex](https://github.com/LuisMAC2022/tex/blob/c6d
 la lista del alumnado se toma de los créditos de C3. La portada en inglés
 enlaza a los mismos cuadernos, que están en español. Las fuentes de ambos
 emblemas quedan en [Identidad visual](assets/identidad/FUENTES.md).
+
+La [auditoría de lineamientos web UNAM](auditoria/LINEAMIENTOS-WEB-UNAM.md)
+separa las comprobaciones de la portada de los incumplimientos y pendientes
+del sitio completo. Los datos de las pruebas están en
+[auditoria/resultados.json](auditoria/resultados.json).
