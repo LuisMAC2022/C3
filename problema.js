@@ -125,9 +125,14 @@ function ai(item) {
 }
 
 function renderMath() {
-  renderMathInElement(report, { delimiters: [
-    { left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }
-  ], throwOnError: false });
+  if (typeof renderMathInElement !== "function") return;
+  try {
+    renderMathInElement(report, { delimiters: [
+      { left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }
+    ], throwOnError: false });
+  } catch {
+    // La notación de las fórmulas sigue visible si se daña la biblioteca.
+  }
 }
 
 function colabParagraph(url) {
@@ -165,8 +170,34 @@ function showPlan(problem, data) {
   renderMath();
 }
 
+function enlaceRespaldo() {
+  return Object.hasOwn(labels, id) ? `resultados.html#${id}` : "resultados.html";
+}
+
+function mostrarRespaldo(mensaje) {
+  const link = node("a", "Abrir resultados sin simulación");
+  link.href = enlaceRespaldo();
+  const p = node("p", mensaje + " ");
+  p.append(link);
+  report.replaceChildren(p);
+}
+
+async function leerFicha() {
+  if (typeof loadDeliveries === "function") {
+    try {
+      const [[, ficha]] = await loadDeliveries([id]);
+      return ficha;
+    } catch {
+      // La ficha no necesita que entregas.js exista o sea ejecutable.
+    }
+  }
+  const respuesta = await fetch(`data/${id}/resultados.json`, { cache: "no-cache" });
+  return respuesta.ok ? respuesta.json() : null;
+}
+
 async function show() {
-  if (!problemIds.includes(id)) { report.textContent = "Elige un problema desde el mapa."; return; }
+  if (!Object.hasOwn(labels, id)) { mostrarRespaldo("Elige uno de los cuatro problemas."); return; }
+  document.querySelector("#respaldo-ficha").href = enlaceRespaldo();
   const title = document.querySelector("#title");
   document.querySelector(".back").href = `cinematografico.html?problema=${id}#contenido`;
   title.textContent = labels[id];
@@ -178,8 +209,12 @@ async function show() {
     mapNav.append(mapLink);
     title.parentElement.after(mapNav);
   }
-  const [[, data]] = await loadDeliveries([id]);
-  if (!data || typeof data !== "object") { report.textContent = pending; return; }
+  const data = await leerFicha();
+  if (data?.problema?.id !== id || typeof data.modelo !== "string" ||
+      (!data.plan && (!Array.isArray(data.resultados) || !data.resultados.length))) {
+    mostrarRespaldo("La entrega interactiva no está disponible.");
+    return;
+  }
   report.replaceChildren();
   const problem = data.problema || {};
   title.textContent = problem.titulo || labels[id];
@@ -202,4 +237,4 @@ async function show() {
   section("Uso de IA", ...list(data.uso_ia).map(ai));
   renderMath();
 }
-show().catch(() => { report.textContent = pending; });
+if (report) show().catch(() => mostrarRespaldo("La entrega interactiva no está disponible."));
