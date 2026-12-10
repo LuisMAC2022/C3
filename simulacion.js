@@ -656,7 +656,7 @@ async function boot() {
   colors(); resize(); reset(); setRunning(running); hud();
   if (DEBUG) window.__sim = { S: () => S, nodes, slots, cost, step, resumen,
     dibujar() { hud(); draw(); drawChart(); },
-    reiniciar() { setRunning(false); reset(); },
+    reiniciar() { reset(); setRunning(false); },
     tasas: { ...CFG.tasas },
     integrales: Object.fromEntries(Object.keys(CFG.tasas).map(k => [k, integral(t => lambda(k, t), CFG.inicio, CFG.fin, 1024)]))
   };
