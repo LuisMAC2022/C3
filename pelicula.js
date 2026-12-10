@@ -129,7 +129,8 @@
   resetFog();
   frame(true);
 
-  const leerJSON = ruta => fetch(ruta).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  const leerJSON = ruta => window.CampusCarga?.leerJSON?.(ruta) ??
+    fetch(ruta).then(r => r.ok ? r.json() : Promise.reject(r.status));
   const tasks = [
     mapImg.decode ? mapImg.decode().catch(() => waitImage(mapImg)) : waitImage(mapImg),
     leerJSON("puntos.json"),

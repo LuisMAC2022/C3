@@ -121,7 +121,8 @@ window.CampusVista = (() => {
   // propósito: conserva los puntos del proyecto y los extras válidos de las entregas.
   async function loadPins() {
     const [raw, deliveries] = await Promise.all([
-      fetch("puntos.json").then(r => r.ok ? r.json() : []).catch(() => []),
+      (window.CampusCarga?.leerJSON?.("puntos.json") ??
+        fetch("puntos.json").then(r => r.ok ? r.json() : [])).catch(() => []),
       Promise.resolve().then(() => loadDeliveries()).catch(() => [])
     ]);
     const ids = new Map(Object.entries(categories).map(([id, c]) => [c.name, id]));

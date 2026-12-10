@@ -858,6 +858,7 @@ function enfoque(layer) {
 window.CampusSimulacion = { enfoque, sites, saldo, total, recolectar, minuto, organicos, resumen, posicionPet };
 
 async function leerJSON(ruta) {
+  if (typeof window.CampusCarga?.leerJSON === "function") return window.CampusCarga.leerJSON(ruta);
   const r = await fetch(ruta);
   if (!r.ok) throw new Error("No se pudo leer " + ruta);
   return r.json();

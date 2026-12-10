@@ -1,5 +1,20 @@
 "use strict";
 
+// Una sola lectura por URL durante la vida de la página.
+window.CampusCarga = (() => {
+  const solicitudes = new Map();
+  function leerJSON(ruta) {
+    if (!solicitudes.has(ruta)) {
+      solicitudes.set(ruta, fetch(ruta).then(respuesta => {
+        if (!respuesta.ok) throw new Error("No se pudo cargar " + ruta);
+        return respuesta.json();
+      }));
+    }
+    return solicitudes.get(ruta);
+  }
+  return { leerJSON };
+})();
+
 window.CampusPuntos = (() => {
   const puertas = ["Entrada principal", "Entrada secundaria",
     "Entrada estacionamiento 1", "Entrada estacionamiento 2"];
@@ -8,9 +23,7 @@ window.CampusPuntos = (() => {
   let cargaEntradas, cargaCafeterias;
 
   async function leer(ruta) {
-    const respuesta = await fetch(ruta);
-    if (!respuesta.ok) throw new Error("No se pudo cargar " + ruta);
-    const datos = await respuesta.json();
+    const datos = await window.CampusCarga.leerJSON(ruta);
     if (datos.mapa?.ancho !== 1448 || datos.mapa?.alto !== 1086 ||
         datos.mapa?.origen !== "superior-izquierdo" || !Array.isArray(datos.puntos)) {
       throw new Error("Coordenadas incompatibles: " + ruta);
