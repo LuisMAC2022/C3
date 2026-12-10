@@ -641,7 +641,9 @@ function draw() {
   if (layer === "estacionamiento") {
     ctx.lineWidth = 1.2 * u;
     for (const [i, slot] of slots.entries()) {
-      if (i >= capacidadAutos && !slot.car) continue;
+      // Una reducción de capacidad oculta solo los cajones fuera de cupo que ya están libres.
+      const fueraDeCupo = i >= capacidadAutos;
+      if (fueraDeCupo && slot.car === null) continue;
       ctx.save(); ctx.translate(...slot.p); ctx.rotate(Math.atan2(CFG.estacionamiento.u[1], CFG.estacionamiento.u[0]));
       if (detail) { ctx.strokeStyle = "rgba(56,68,80,.6)"; ctx.strokeRect(-3.3, -2, 6.6, 4); }
       if (slot.car?.state === "parked") { ctx.fillStyle = C.auto; ctx.fillRect(-3, -1.7, 6, 3.4); }
