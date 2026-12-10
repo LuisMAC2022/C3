@@ -903,7 +903,7 @@ async function boot() {
     contAct: CFG.contenedoresActuales.map(cell), contActP: CFG.contenedoresActuales,
     contOrg: organicSites.map(p => cell([p.x, p.y]))
   };
-  [nodes.parada, nodes.lotPed, ...nodes.peato.map(p => p.cell), ...nodes.coches.map(p => p.cell)].forEach(treeFrom);
+  prepararArboles([nodes.parada, nodes.lotPed, ...nodes.peato.map(p => p.cell), ...nodes.coches.map(p => p.cell)]);
   $("loading").remove();
   colors(); resize(); reset(); setRunning(running); hud();
   if (DEBUG) window.__sim = { S: () => S, nodes, slots, cost, step, resumen, spawnBottle, spawnOrganic, draw, hud,
@@ -917,6 +917,20 @@ async function boot() {
   }));
   requestAnimationFrame(frame);
 }
+// El trabajo adelantado no cambia las rutas: treeFrom también las resuelve a demanda.
+function prepararArboles(celdas) {
+  const pendientes = [...new Set(celdas)];
+  const esperar = callback => typeof requestIdleCallback === "function"
+    ? requestIdleCallback(callback, { timeout: 1200 })
+    : setTimeout(callback, 16);
+  function siguiente() {
+    if (!pendientes.length) return;
+    treeFrom(pendientes.shift());
+    if (pendientes.length) esperar(siguiente);
+  }
+  esperar(siguiente);
+}
+
 function esperarMapa(img) {
   if (img.naturalWidth) return Promise.resolve();
   if (typeof img.decode === "function") return img.decode();
@@ -926,5 +940,39 @@ function esperarMapa(img) {
     img.addEventListener("error", reject, { once: true });
   });
 }
-boot();
+// La película tiene su propio estado; solo el campus en vivo necesita boot().
+const contenido = $("contenido");
+let observadorInicio, iniciada = false;
+
+function iniciarCampus() {
+  if (iniciada) return;
+  iniciada = true;
+  observadorInicio?.disconnect();
+  removeEventListener("resize", observarCampus);
+  removeEventListener("hashchange", entradaDirecta);
+  void boot();
+}
+
+function entradaDirecta() {
+  if (location.hash === "#contenido" || new URLSearchParams(location.search).has("problema")) iniciarCampus();
+}
+
+function observarCampus() {
+  if (iniciada) return;
+  observadorInicio?.disconnect();
+  observadorInicio = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) iniciarCampus();
+  }, { rootMargin: `${innerHeight}px 0px` });
+  observadorInicio.observe(contenido);
+}
+
+entradaDirecta();
+if (!iniciada) {
+  if (typeof IntersectionObserver !== "function" || !contenido) iniciarCampus();
+  else {
+    observarCampus();
+    addEventListener("resize", observarCampus, { passive: true });
+    addEventListener("hashchange", entradaDirecta);
+  }
+}
 })();
