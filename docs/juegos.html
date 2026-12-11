@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PET y composta: reglas, integración y almacenamiento en el navegador."><title>Minijuegos · Documentación de Cálculo III</title>
+<link rel="stylesheet" href="estilo-docs.css"></head><body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header class="barra"><div class="barra-in"><a class="marca" href="index.html"><span class="sellos"><img src="../assets/identidad/unam-oro.webp" width="33" height="38" alt=""><img src="../assets/identidad/acatlan-oro.webp" width="31" height="38" alt=""></span><span><strong>Cálculo III</strong><small>Documentación · FES Acatlán</small></span></a>
+<nav aria-label="Proyecto original"><a href="../index.html">Proyecto</a><a href="../resultados.html">Resultados</a></nav></div></header>
+<div class="marco"><aside class="menu"><nav aria-label="Documentación"><p class="rotulo">Documentación</p><ul><li><a href="index.html">Inicio</a></li><li><a href="arquitectura.html">Arquitectura</a></li><li><a href="datos.html">Datos y entregas</a></li><li><a href="simulacion.html">Cine y simulación</a></li><li><a href="juegos.html" aria-current="page">Minijuegos</a></li><li><a href="mantenimiento.html">Mantenimiento</a></li><li><a href="resiliencia.html">Resiliencia</a></li><li><a href="rendimiento.html">Rendimiento</a></li><li><a href="auditoria.html">Auditoría web</a></li><li><a href="identidad.html">Identidad visual</a></li></ul></nav></aside>
+<main id="contenido" tabindex="-1"><p class="ceja">PROYECTO ACADÉMICO · FES ACATLÁN</p><h1 id="minijuegos-de-pet-y-composta">Minijuegos de PET y composta</h1>
+<h2 id="desde-el-campus-en-vivo">Desde «El campus en vivo»</h2>
+<p>Abre el mapa en modo <strong>Juego</strong> o <strong>Laboratorio</strong>. Elige <strong>Contenedores de PET</strong> u <strong>Orgánicos</strong> y pulsa una estación, o usa el directorio <strong>Elegir contenedor o acopio para jugar</strong>. En modo <strong>Cine</strong> las estaciones son de consulta; no abren el panel de juego.</p>
+<ul>
+<li><a href="../cinematografico.html?modo=juego&amp;problema=basura#contenido">PET en el mapa</a>: compara los contenedores de referencia (<code>C-1</code> a <code>C-16</code>) con los propuestos (<code>P-1</code>, <code>P-2</code>, etc.). En Juego puedes mover los propuestos arrastrándolos o con las flechas del teclado; en Laboratorio se pueden abrir, pero no mover. Recolecta una botella, destápala, quítale la etiqueta, vacíala, sécala y comprímela antes de canjearla.</li>
+<li><a href="../cinematografico.html?modo=juego&amp;problema=organicos#contenido">Composta en el mapa</a>: la capa Orgánicos activa el flujo de las cafeterías hacia seis acopios demostrativos (<code>A-01</code> a <code>A-06</code>). Al salir de la capa se detienen los aportes nuevos. Recolecta 1 kg, separa los impropios, trocea, agrega material seco, ajusta la humedad, airea e incorpora el aporte a la pila.</li>
+</ul>
+<p>El contador de cada estación es el <strong>saldo aún no recolectado</strong>. El mapa conserva por separado ese saldo y el total depositado durante la jornada. En PET hay alerta si el saldo supera las 100 botellas: el material excedente no desaparece. El juego recibe las llegadas y la hora del mapa; no ejecuta su generador Poisson autónomo. <strong>Reiniciar</strong> empieza un nuevo día y reinicia los saldos del mapa, pero no borra inventarios ni puntajes guardados dentro de los minijuegos.</p>
+<h2 id="juegos-autónomos">Juegos autónomos</h2>
+<p>Sirve la raíz con <code>python3 -m http.server</code> y abre <a href="../juegos/pet.html?contenedor=C-1">el juego de PET</a> o <a href="../juegos/composta.html?contenedor=A-01">el de composta</a>. Sin <code>embebido=1</code>, cada juego usa su propio reloj, generador Poisson no homogéneo y controles para pausar o generar aportes manualmente. En ambos, 1 segundo real equivale a 1 minuto simulado.</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Parámetro de URL</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>contenedor</code> o <code>id</code></td>
+<td>Identificador de estación. Sin parámetro, se usa <code>demo</code>.</td>
+</tr>
+<tr class="even">
+<td><code>nombre</code></td>
+<td>Nombre de respaldo de la estación si no está en el catálogo.</td>
+</tr>
+<tr class="odd">
+<td><code>tasa</code></td>
+<td>Tasa inicial autónoma: botellas/hora en PET o kg/hora en composta.</td>
+</tr>
+<tr class="even">
+<td><code>perfil</code></td>
+<td>Perfil horario autónomo: <code>campus</code>, <code>matutino</code> o <code>vespertino</code> en PET; <code>campus</code>, <code>desayuno</code> o <code>comida</code> en composta.</td>
+</tr>
+<tr class="odd">
+<td><code>embebido=1</code></td>
+<td>El mapa lo agrega junto con <code>contenedor</code> y <code>nombre</code> cuando abre el iframe. El juego espera que el mapa le envíe el saldo y la hora.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="puntajes-y-límites">Puntajes y límites</h2>
+<ul>
+<li><strong>PET autónomo:</strong> conserva el puntaje monetario del juego. <strong>PET embebido:</strong> se puntúan gramos de <strong>material útil</strong>. Cada botella canjeada aporta <code>24 g × (precio del juego / 0.28) × 0.85</code>. La masa, el rendimiento y las penalizaciones son didácticos; no estiman producción real de filamento. El balance del mapa suma los cambios de material útil de la jornada, no el puntaje histórico que el navegador guarda en cada estación.</li>
+<li><strong>Composta:</strong> cada tarjeta representa 1 kg de residuo húmedo. El rendimiento máximo didáctico es 0.38 kg de <strong>composta potencial</strong> por kg recolectado. Los impropios y una preparación incompleta penalizan el puntaje. No se simulan la maduración ni la calidad agronómica.</li>
+<li>Los acopios, capacidades y tasas de <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/juegos/acopios.json">su catálogo</a> son demostrativos, no sitios autorizados ni mediciones. Los cuatro puntos de procesamiento de ese archivo no son estaciones jugables en el mapa. Consulta <a href="../problema.html?id=basura#entrega">la ficha de PET</a> para distinguir el modelo del cuaderno de las reglas del juego.</li>
+</ul>
+<h2 id="mensajes-entre-el-mapa-y-los-iframes">Mensajes entre el mapa y los iframes</h2>
+<p><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/campus-juegos.js">El anfitrión</a> y los juegos usan <code>postMessage</code> con <code>location.origin</code> como destino. El anfitrión comprueba que <code>event.origin === location.origin</code>, <code>event.source === iframe.contentWindow</code> y que <code>contenedor</code> coincida con el juego abierto. El iframe comprueba el mismo origen y <code>event.source === parent</code>; valida que las llegadas y la sincronización sean para su estación. El mensaje de hora actualiza el reloj, no una estación.</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Dirección</th>
+<th>Mensaje (<code>event.data</code>)</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Juego → mapa</td>
+<td><code>{tipo: "listo", contenedor}</code></td>
+<td>Avisa que el iframe está listo. El mapa responde con el saldo actual.</td>
+</tr>
+<tr class="even">
+<td>Mapa → juego</td>
+<td><code>{tipo: "sincronizar", contenedor, cantidad, minuto}</code></td>
+<td><strong>Reemplaza</strong> el saldo pendiente de la estación; no suma la cantidad ni borra el inventario recogido. También sincroniza la hora.</td>
+</tr>
+<tr class="odd">
+<td>Mapa → juego</td>
+<td><code>{tipo: "generar", contenedor, cantidad}</code></td>
+<td><strong>Añade</strong> las nuevas llegadas a la cola de esa estación.</td>
+</tr>
+<tr class="even">
+<td>Mapa → juego</td>
+<td><code>{tipo: "hora", contenedor, minuto}</code></td>
+<td>Actualiza la hora, en minutos desde medianoche, aunque no haya llegadas. El anfitrión incluye el ID de la estación.</td>
+</tr>
+<tr class="odd">
+<td>Juego → mapa</td>
+<td><code>{tipo: "recolectadas", contenedor, cantidad}</code></td>
+<td>Descuenta el retiro del saldo del mapa. Si el saldo no alcanza, el mapa vuelve a sincronizar.</td>
+</tr>
+<tr class="even">
+<td>PET → mapa</td>
+<td><code>{tipo: "material-util", contenedor, gramos}</code></td>
+<td>Envía el cambio de puntaje de un canje. El anfitrión emite <code>c3:material</code> con <code>detail: {gramos}</code> para el balance de la jornada.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>cantidad</code> se expresa en botellas enteras para PET y en kg enteros para composta. El protocolo anterior es del modo embebido. En modo autónomo, PET también conserva los mensajes de su API <code>PETGenerador</code> con forma <code>{type, detail}</code> y control de mismo origen; no son comandos del mapa.</p>
+<h2 id="almacenamiento-en-el-navegador">Almacenamiento en el navegador</h2>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave de <code>localStorage</code></th>
+<th>Qué guarda</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>c3:modo:v1</code></td>
+<td>Última vista seleccionada: <code>cine</code>, <code>juego</code> o <code>laboratorio</code>. Un <code>?modo=</code> válido tiene prioridad.</td>
+</tr>
+<tr class="even">
+<td><code>c3:pet:v1:global</code></td>
+<td>Inventario y material útil de PET embebido por estación.</td>
+</tr>
+<tr class="odd">
+<td><code>c3:pet:v1:autonomo:global</code></td>
+<td>Estado autónomo de PET, con su propio reloj, saldos, configuración y puntaje.</td>
+</tr>
+<tr class="even">
+<td><code>c3:composta:v1:global</code></td>
+<td>Inventario y composta potencial del juego embebido por acopio.</td>
+</tr>
+<tr class="odd">
+<td><code>c3:composta:v1:independiente</code></td>
+<td>Estado autónomo de composta, con su propio reloj, saldos, configuración y puntaje.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los dos juegos separan el progreso autónomo del embebido y no usan las claves del proyecto original. El saldo embebido lo conserva el mapa durante la partida y se reintegra por mensaje al abrir el panel; no se recupera de <code>localStorage</code>. El progreso se limita al navegador y al origen donde se usó el juego, y no es una bitácora compartida.</p>
+
+<footer>Fuente: <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/docs/juegos.md">documentación de C3 · cb0068f</a>. Este sitio es una copia de esa revisión.</footer></main>
+<aside class="indice"><nav aria-label="En esta página"><p class="rotulo">En esta página</p><ul><li class="nivel-2"><a href="#desde-el-campus-en-vivo">Desde «El campus en vivo»</a></li><li class="nivel-2"><a href="#juegos-autónomos">Juegos autónomos</a></li><li class="nivel-2"><a href="#puntajes-y-límites">Puntajes y límites</a></li><li class="nivel-2"><a href="#mensajes-entre-el-mapa-y-los-iframes">Mensajes entre el mapa y los iframes</a></li><li class="nivel-2"><a href="#almacenamiento-en-el-navegador">Almacenamiento en el navegador</a></li></ul></nav></aside></div>
+</body></html>

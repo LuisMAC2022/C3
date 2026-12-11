@@ -18,6 +18,8 @@ compilar ni instalar dependencias.
 
 ## Documentación
 
+[Consultar el sitio de documentación](https://luismac2022.github.io/C3/docs/).
+
 - [Arquitectura: páginas, scripts y flujo de datos](docs/arquitectura.md)
 - [Datos: formatos y actualización de entregas](docs/datos.md)
 - [Película, simulación y modos](docs/simulacion.md)

@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Esquemas JSON, cifras de referencia y pasos para actualizar una entrega."><title>Datos y entregas · Documentación de Cálculo III</title>
+<link rel="stylesheet" href="estilo-docs.css"></head><body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header class="barra"><div class="barra-in"><a class="marca" href="index.html"><span class="sellos"><img src="../assets/identidad/unam-oro.webp" width="33" height="38" alt=""><img src="../assets/identidad/acatlan-oro.webp" width="31" height="38" alt=""></span><span><strong>Cálculo III</strong><small>Documentación · FES Acatlán</small></span></a>
+<nav aria-label="Proyecto original"><a href="../index.html">Proyecto</a><a href="../resultados.html">Resultados</a></nav></div></header>
+<div class="marco"><aside class="menu"><nav aria-label="Documentación"><p class="rotulo">Documentación</p><ul><li><a href="index.html">Inicio</a></li><li><a href="arquitectura.html">Arquitectura</a></li><li><a href="datos.html" aria-current="page">Datos y entregas</a></li><li><a href="simulacion.html">Cine y simulación</a></li><li><a href="juegos.html">Minijuegos</a></li><li><a href="mantenimiento.html">Mantenimiento</a></li><li><a href="resiliencia.html">Resiliencia</a></li><li><a href="rendimiento.html">Rendimiento</a></li><li><a href="auditoria.html">Auditoría web</a></li><li><a href="identidad.html">Identidad visual</a></li></ul></nav></aside>
+<main id="contenido" tabindex="-1"><p class="ceja">PROYECTO ACADÉMICO · FES ACATLÁN</p><h1 id="datos-de-c3">Datos de C3</h1>
+<p>El sitio separa <strong>resultados de la entrega</strong>, <strong>coordenadas de referencia</strong> y <strong>parámetros de la simulación</strong>. Cambiar un control del Laboratorio no reescribe ningún JSON ni recalcula lo que se publicó en los cuadernos. Esta guía describe lo que leen los archivos de código del repositorio, no un inventario físico del campus.</p>
+<h2 id="inventario-de-archivos">Inventario de archivos</h2>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Archivo</th>
+<th>Formato y contenido</th>
+<th>Quién lo usa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/agua/resultados.json"><code>data/agua/resultados.json</code></a></td>
+<td>Ficha de volumen de agua: escenarios hipotéticos, modelo, resultados, fuentes y Colab.</td>
+<td>Ficha interactiva, película y compilador del respaldo.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/basura/resultados.json"><code>data/basura/resultados.json</code></a></td>
+<td>Ficha de PET: escenarios para distinto número de contenedores y comparación de recorridos.</td>
+<td>Ficha interactiva, película y compilador del respaldo.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/estacionamiento/resultados.json"><code>data/estacionamiento/resultados.json</code></a></td>
+<td>Ficha de estacionamiento: área de los bloques y capacidad con reserva.</td>
+<td>Ficha interactiva, película y compilador del respaldo.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/fes_directo/resultados.json"><code>data/fes_directo/resultados.json</code></a></td>
+<td>Ficha de FES Directo: demanda estimada, capacidad y fila en tres ventanas de salida.</td>
+<td>Ficha interactiva, cifras del cierre de la película y compilador del respaldo.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/basura/cafeterias.json"><code>data/basura/cafeterias.json</code></a></td>
+<td>Exportación de puntos con metadatos del plano; 12 cafeterías aproximadas.</td>
+<td>Película, optimización PET, flujos del campus y verificación del respaldo.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/basura/contenedores.json"><code>data/basura/contenedores.json</code></a></td>
+<td>Arreglo de 16 contenedores de referencia: <code>id</code>, <code>nombre</code>, <code>x</code>, <code>y</code>. No contiene las propuestas del Laboratorio.</td>
+<td>Película, campus en vivo y verificación del respaldo.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/entradas.json"><code>data/simulacion/entradas.json</code></a></td>
+<td>Exportación de puntos con metadatos del plano; dos accesos peatonales y dos vehiculares.</td>
+<td>Película y simulación: se usan sin dibujar marcadores de acceso.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/poblacion.json"><code>data/simulacion/poblacion.json</code></a></td>
+<td>Datos y supuestos, cada uno con <code>valor</code>, <code>tipo</code> y <code>fuente</code>.</td>
+<td>Simulación y parámetros de referencia del Laboratorio.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/ubicaciones.json"><code>data/simulacion/ubicaciones.json</code></a></td>
+<td><code>fuente</code>, pares <code>fes_directo</code> y <code>agua</code>, y cuatro <code>estacionamiento.vertices</code>.</td>
+<td>Película y simulación: parada, charco y sector de estacionamiento.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/escala.json"><code>data/simulacion/escala.json</code></a></td>
+<td>Calibración opcional: <code>a</code>, <code>b</code> y <code>distancia_m</code>; actualmente son <code>null</code>.</td>
+<td>Simulación: permite convertir unidades del plano a metros si hay una distancia real.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/rejilla.json"><code>data/simulacion/rejilla.json</code></a></td>
+<td>Malla precalculada de costos de recorrido, comprimida por repeticiones.</td>
+<td>Simulación: si falta o no pasa la validación, se rasteriza el SVG.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/puntos.json"><code>puntos.json</code></a></td>
+<td>Arreglo de cuatro marcadores provisionales: <code>id</code>, <code>nombre</code>, <code>categoria</code>, <code>x</code>, <code>y</code>, <code>problema</code>, <code>demo</code>.</td>
+<td>Campus en vivo, película y captura de coordenadas.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/juegos/acopios.json"><code>juegos/acopios.json</code></a></td>
+<td>Arreglo de seis acopios y cuatro etapas conceptuales de procesamiento de orgánicos.</td>
+<td>La simulación activa solo los acopios; el juego independiente de composta también lee sus parámetros.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/auditoria/resultados.json"><code>auditoria/resultados.json</code></a> registra pruebas de la auditoría web. No es una ficha académica, una fuente de la simulación ni una entrada del compilador del respaldo.</p>
+<h2 id="formato-de-una-ficha">Formato de una ficha</h2>
+<p>Cada entrega oficial está en <code>data/&lt;id&gt;/resultados.json</code>, donde <code>&lt;id&gt;</code> es <code>agua</code>, <code>basura</code>, <code>estacionamiento</code> o <code>fes_directo</code>. El archivo es JSON UTF-8; no admite comentarios ni comas finales.</p>
+<p>En las tablas, <code>[]</code> indica un elemento de arreglo, <code>*</code> una clave variable y «—» que el campo no tiene unidad. <strong>Quién lo edita</strong> es una propuesta de mantenimiento, no una asignación formal: «Equipo» es el del problema; «Integración», quien revisa y publica la entrega; «Mapa», quien mantiene las coordenadas; «Simulación», quien mantiene los supuestos del modelo; «Orgánicos», quien mantiene el minijuego de composta.</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave</th>
+<th>Tipo</th>
+<th>Unidad</th>
+<th>Significado</th>
+<th>Quién lo edita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>problema</code></td>
+<td>Objeto</td>
+<td>—</td>
+<td>Identidad y créditos de la ficha.</td>
+<td>Equipo e Integración.</td>
+</tr>
+<tr class="even">
+<td><code>problema.id</code></td>
+<td>Cadena</td>
+<td>—</td>
+<td>Identificador igual al de su carpeta.</td>
+<td>Integración, solo al cambiar el contrato de rutas.</td>
+</tr>
+<tr class="odd">
+<td><code>problema.titulo</code>, <code>problema.pregunta</code></td>
+<td>Cadenas no vacías</td>
+<td>—</td>
+<td>Título y pregunta que responde el cuaderno.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="even">
+<td><code>problema.autores</code>, <code>problema.autores[]</code></td>
+<td>Arreglo no vacío de cadenas no vacías</td>
+<td>—</td>
+<td>Lista de créditos de la entrega.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>colab</code></td>
+<td>Cadena (URL)</td>
+<td>—</td>
+<td>HTTPS de <code>colab.research.google.com</code> con ruta <code>/drive/…</code>. También se actualiza el enlace en <a href="../index.html">la portada</a>.</td>
+<td>Equipo e Integración.</td>
+</tr>
+<tr class="even">
+<td><code>modelo</code>, <code>conclusion</code></td>
+<td>Cadenas no vacías</td>
+<td>—</td>
+<td>Método y conclusión publicada.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>puente</code></td>
+<td>Objeto</td>
+<td>—</td>
+<td>Relación del plan, el cuaderno y la simulación.</td>
+<td>Equipo con Simulación.</td>
+</tr>
+<tr class="even">
+<td><code>puente.planeado</code></td>
+<td>Cadena no vacía</td>
+<td>—</td>
+<td>Qué se planteó originalmente.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>puente.entregado</code></td>
+<td>Cadena no vacía</td>
+<td>—</td>
+<td>Qué se entregó.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="even">
+<td><code>puente.por_que</code></td>
+<td>Cadena no vacía</td>
+<td>—</td>
+<td>Motivo del cambio, sin equiparar modelos de distinto alcance.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>puente.conexion</code></td>
+<td>Cadena no vacía</td>
+<td>—</td>
+<td>Cómo se conecta la entrega con el escenario simulado.</td>
+<td>Equipo con Simulación.</td>
+</tr>
+<tr class="even">
+<td><code>resultados</code>, <code>resultados[]</code></td>
+<td>Arreglo no vacío de objetos</td>
+<td>—</td>
+<td>Resultados mostrados en tarjetas.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>resultados[].nombre</code></td>
+<td>Cadena no vacía</td>
+<td>—</td>
+<td>Nombre de la fila; algunas claves son canónicas para el compilador.</td>
+<td>Equipo con Integración.</td>
+</tr>
+<tr class="even">
+<td><code>resultados[].valor</code></td>
+<td>Cadena no vacía</td>
+<td>La de <code>unidad</code></td>
+<td>Valor impreso; el compilador interpreta ciertas filas como números.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>resultados[].unidad</code></td>
+<td>Cadena</td>
+<td>p. ej. m³, m², h o u</td>
+<td>Etiqueta de la unidad; <code>""</code> cuando no corresponde.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="even">
+<td><code>resultados[].descripcion</code></td>
+<td>Cadena</td>
+<td>—</td>
+<td>Explicación, cifras complementarias o coordenadas verificadas por el compilador.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>datos</code>, <code>datos[]</code></td>
+<td>Arreglo no vacío de objetos</td>
+<td>—</td>
+<td>Filas con insumos, supuestos o datos de referencia.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="even">
+<td><code>datos[].nombre</code>, <code>datos[].valor</code>, <code>datos[].unidad</code></td>
+<td>Cadenas (nombre y valor no vacíos)</td>
+<td>La de <code>unidad</code> para el valor</td>
+<td>Etiqueta, contenido y unidad del insumo; <code>""</code> cuando no corresponde.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>datos[].fuente</code>, <code>datos[].nota</code></td>
+<td>Cadenas</td>
+<td>—</td>
+<td>Procedencia y aclaración; si <code>fuente</code> coincide con una clave de <code>referencias</code>, la ficha la enlaza.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="even">
+<td><code>figuras</code>, <code>figuras.*</code></td>
+<td>Objeto de objetos</td>
+<td>—</td>
+<td>Figuras identificadas por clave; <code>{}</code> si no hay figuras.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>figuras.*.archivo</code>, <code>figuras.*.pie</code></td>
+<td>Cadenas</td>
+<td>—</td>
+<td>Ruta relativa a la carpeta de esa ficha y pie. No se aceptan segmentos vacíos, <code>.</code> ni <code>..</code>.</td>
+<td>Equipo con Integración.</td>
+</tr>
+<tr class="even">
+<td><code>referencias</code>, <code>referencias.*</code></td>
+<td>Objeto de objetos</td>
+<td>—</td>
+<td>Bibliografía identificada por clave, p. ej. <code>"[1]"</code>.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>referencias.*.apa</code>, <code>referencias.*.enlace</code></td>
+<td>Cadenas (enlace opcional)</td>
+<td>—</td>
+<td>Cita en APA y URL, cuando existe.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="even">
+<td><code>referencias.*.verificada</code></td>
+<td>Booleano (opcional)</td>
+<td>—</td>
+<td><code>true</code> solo cuando se revisó la referencia.</td>
+<td>Equipo e Integración.</td>
+</tr>
+<tr class="odd">
+<td><code>uso_ia</code>, <code>uso_ia[]</code></td>
+<td>Arreglo de objetos</td>
+<td>—</td>
+<td>Registro que declara el equipo; <code>[]</code> si no declaró.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="even">
+<td><code>uso_ia[].herramienta</code>, <code>uso_ia[].paso</code>, <code>uso_ia[].prompt</code>, <code>uso_ia[].verificacion</code></td>
+<td>Cadenas</td>
+<td>—</td>
+<td>Herramienta, uso, instrucción y verificación. No atribuyas usos o verificaciones sin respaldo.</td>
+<td>Equipo.</td>
+</tr>
+<tr class="odd">
+<td><code>puntos_mapa</code>, <code>puntos_mapa[]</code> (opcionales)</td>
+<td>Arreglo de objetos</td>
+<td>—</td>
+<td>Marcadores del mismo problema, con las claves de <code>puntos.json</code> descritas abajo. Si coincide un ID, sustituye al marcador de referencia.</td>
+<td>Equipo con Mapa.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Usa cadenas en <code>valor</code> y <code>unidad</code>, con <code>""</code> si una fila no tiene unidad. En <code>modelo</code> y <code>puente</code> se pueden usar párrafos, negritas con <code>**</code>, listas con <code>- </code> y fórmulas entre <code>$</code> o <code>$$</code>; escapa con doble barra las órdenes de LaTeX dentro del JSON (por ejemplo, <code>"\\pi"</code>). El respaldo conserva las fórmulas como texto, sin necesitar KaTeX. Los objetos opcionales sin contenido pueden ser <code>{}</code> y los arreglos opcionales vacíos, <code>[]</code>.</p>
+<p>La ficha todavía puede mostrar materiales de tipo <code>plan</code>, pero la <strong>entrega final</strong> no debe incluir ese campo. El compilador verifica esquema e invariantes propios de las cuatro fichas: no corre los cuadernos ni comprueba óptimos globales. No renombres filas de referencia ni cambies arbitrariamente su formato numérico (punto decimal, coma de millares cuando se usa, y prefijo opcional <code>≈ </code>); algunas validaciones también extraen cifras de <code>descripcion</code> y parámetros de <code>modelo</code>. Si un cambio académico legítimo altera el contrato de esas filas, revisa el compilador y sus pruebas junto con los datos.</p>
+<h2 id="campos-de-mapas-y-simulación">Campos de mapas y simulación</h2>
+<h3 id="datasimulacionentradasjson-y-databasuracafeteriasjson"><code>data/simulacion/entradas.json</code> y <code>data/basura/cafeterias.json</code></h3>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave</th>
+<th>Tipo</th>
+<th>Unidad</th>
+<th>Significado</th>
+<th>Quién lo edita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>version</code></td>
+<td>Entero</td>
+<td>—</td>
+<td>Versión del formato de exportación, actualmente 1.</td>
+<td>Mapa, al cambiar el formato.</td>
+</tr>
+<tr class="even">
+<td><code>mapa</code></td>
+<td>Objeto</td>
+<td>—</td>
+<td>Sistema de coordenadas.</td>
+<td>Mapa.</td>
+</tr>
+<tr class="odd">
+<td><code>mapa.archivo</code></td>
+<td>Cadena</td>
+<td>—</td>
+<td>Nombre del plano SVG.</td>
+<td>Mapa.</td>
+</tr>
+<tr class="even">
+<td><code>mapa.ancho</code>, <code>mapa.alto</code></td>
+<td>Enteros</td>
+<td>u del plano</td>
+<td>Extensión de 1448 por 1086.</td>
+<td>Mapa, junto con el lector y el SVG.</td>
+</tr>
+<tr class="odd">
+<td><code>mapa.origen</code></td>
+<td>Cadena</td>
+<td>—</td>
+<td><code>"superior-izquierdo"</code>.</td>
+<td>Mapa, junto con el lector.</td>
+</tr>
+<tr class="even">
+<td><code>mapa.unidades</code></td>
+<td>Cadena</td>
+<td>—</td>
+<td>El exportador escribe <code>"px"</code>: unidades del dibujo, no metros ni píxeles de pantalla.</td>
+<td>Mapa.</td>
+</tr>
+<tr class="odd">
+<td><code>coordenadas_aproximadas</code></td>
+<td>Booleano (solo cafeterías)</td>
+<td>—</td>
+<td>Indica que las coordenadas son aproximadas.</td>
+<td>Mapa con Equipo de PET.</td>
+</tr>
+<tr class="even">
+<td><code>puntos</code>, <code>puntos[]</code></td>
+<td>Arreglo de objetos</td>
+<td>—</td>
+<td>Entradas o cafeterías, según el archivo.</td>
+<td>Mapa.</td>
+</tr>
+<tr class="odd">
+<td><code>puntos[].nombre</code></td>
+<td>Cadena</td>
+<td>—</td>
+<td>Etiqueta de cada punto; las entradas requieren los nombres exactos del lector.</td>
+<td>Mapa con el equipo respectivo.</td>
+</tr>
+<tr class="even">
+<td><code>puntos[].x</code>, <code>puntos[].y</code></td>
+<td>Números finitos</td>
+<td>u del plano</td>
+<td>Coordenadas dentro del plano.</td>
+<td>Mapa con el equipo respectivo.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="databasuracontenedoresjson"><code>data/basura/contenedores.json</code></h3>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave</th>
+<th>Tipo</th>
+<th>Unidad</th>
+<th>Significado</th>
+<th>Quién lo edita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Raíz, <code>[]</code></td>
+<td>Arreglo de objetos</td>
+<td>—</td>
+<td>Contenedores de referencia, no propuestas del Laboratorio.</td>
+<td>Equipo de PET con Mapa.</td>
+</tr>
+<tr class="even">
+<td><code>[].id</code></td>
+<td>Cadena</td>
+<td>—</td>
+<td>Identificador estable de contenedor, p. ej. <code>C-4</code>.</td>
+<td>Equipo de PET con Mapa.</td>
+</tr>
+<tr class="odd">
+<td><code>[].nombre</code></td>
+<td>Cadena</td>
+<td>—</td>
+<td>Etiqueta visible.</td>
+<td>Equipo de PET.</td>
+</tr>
+<tr class="even">
+<td><code>[].x</code>, <code>[].y</code></td>
+<td>Números finitos</td>
+<td>u del plano</td>
+<td>Posición de referencia.</td>
+<td>Mapa con Equipo de PET.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="datasimulacionpoblacionjson"><code>data/simulacion/poblacion.json</code></h3>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave</th>
+<th>Tipo</th>
+<th>Unidad</th>
+<th>Significado</th>
+<th>Quién lo edita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>N_escolarizado</code>, <code>N_total_licenciatura</code>, <code>N_mac</code>, <code>personal_academico</code>, <code>asistencia</code>, <code>turnos</code>, <code>modos</code></td>
+<td>Objetos</td>
+<td>—</td>
+<td>Entradas con <code>valor</code>, <code>tipo</code> y <code>fuente</code>.</td>
+<td>Simulación.</td>
+</tr>
+<tr class="even">
+<td><code>N_escolarizado.valor</code>, <code>N_total_licenciatura.valor</code>, <code>N_mac.valor</code></td>
+<td>Enteros</td>
+<td>estudiantes</td>
+<td>Matrícula escolarizada, total de licenciatura y de MAC, respectivamente.</td>
+<td>Simulación, con el informe a la vista.</td>
+</tr>
+<tr class="odd">
+<td><code>personal_academico.valor</code></td>
+<td>Entero</td>
+<td>personas</td>
+<td>Planta docente; las llegadas de personal pueden activarse aparte.</td>
+<td>Simulación, con el informe a la vista.</td>
+</tr>
+<tr class="even">
+<td><code>asistencia.valor</code></td>
+<td>Número</td>
+<td>fracción</td>
+<td>Proporción de asistencia.</td>
+<td>Simulación.</td>
+</tr>
+<tr class="odd">
+<td><code>turnos.valor</code>, <code>modos.valor</code></td>
+<td>Objetos</td>
+<td>—</td>
+<td>Repartos de referencia.</td>
+<td>Simulación.</td>
+</tr>
+<tr class="even">
+<td><code>turnos.valor.matutino</code>, <code>turnos.valor.vespertino</code></td>
+<td>Números</td>
+<td>fracción</td>
+<td>Reparto por turno.</td>
+<td>Simulación.</td>
+</tr>
+<tr class="odd">
+<td><code>modos.valor.directo</code>, <code>modos.valor.peaton</code>, <code>modos.valor.auto</code></td>
+<td>Números</td>
+<td>fracción</td>
+<td>Reparto por forma de llegada.</td>
+<td>Simulación.</td>
+</tr>
+<tr class="even">
+<td><code>*.tipo</code>, <code>*.fuente</code> (las siete entradas listadas)</td>
+<td>Cadenas</td>
+<td>—</td>
+<td><code>"dato"</code> o <code>"supuesto"</code>, más procedencia declarada.</td>
+<td>Simulación.</td>
+</tr>
+<tr class="odd">
+<td><code>escala</code> o <code>escala.valor</code> (opcionales)</td>
+<td>Objeto</td>
+<td>Según sus claves</td>
+<td>Sobrescritura de calibración; mismas claves que <code>escala.json</code>.</td>
+<td>Mapa con Simulación.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="datasimulacionubicacionesjson"><code>data/simulacion/ubicaciones.json</code></h3>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave</th>
+<th>Tipo</th>
+<th>Unidad</th>
+<th>Significado</th>
+<th>Quién lo edita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fuente</code></td>
+<td>Cadena</td>
+<td>—</td>
+<td>Procedencia de las posiciones aproximadas.</td>
+<td>Mapa con los equipos.</td>
+</tr>
+<tr class="even">
+<td><code>fes_directo</code>, <code>agua</code>; <code>fes_directo[]</code>, <code>agua[]</code></td>
+<td>Pares de números finitos</td>
+<td>u del plano</td>
+<td>Coordenadas <code>[x, y]</code> de la parada y del charco.</td>
+<td>Mapa con los equipos.</td>
+</tr>
+<tr class="odd">
+<td><code>estacionamiento</code></td>
+<td>Objeto</td>
+<td>—</td>
+<td>Geometría del sector mostrado.</td>
+<td>Mapa con Equipo de estacionamiento.</td>
+</tr>
+<tr class="even">
+<td><code>estacionamiento.vertices</code>, <code>estacionamiento.vertices[]</code>, <code>estacionamiento.vertices[][]</code></td>
+<td>Arreglo de cuatro pares de números finitos</td>
+<td>u del plano</td>
+<td>Vértices <code>[x, y]</code> en orden de perímetro.</td>
+<td>Mapa con Equipo de estacionamiento.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="datasimulacionescalajson"><code>data/simulacion/escala.json</code></h3>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave</th>
+<th>Tipo</th>
+<th>Unidad</th>
+<th>Significado</th>
+<th>Quién lo edita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>a</code>, <code>b</code>; <code>a[]</code>, <code>b[]</code></td>
+<td>Par de números finitos o <code>null</code></td>
+<td>u del plano</td>
+<td>Extremos distintos del tramo medido.</td>
+<td>Mapa con medición documentada.</td>
+</tr>
+<tr class="even">
+<td><code>distancia_m</code></td>
+<td>Número positivo o <code>null</code></td>
+<td>m</td>
+<td>Distancia real entre los extremos.</td>
+<td>Mapa con medición documentada.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="datasimulacionrejillajson"><code>data/simulacion/rejilla.json</code></h3>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave</th>
+<th>Tipo</th>
+<th>Unidad</th>
+<th>Significado</th>
+<th>Quién lo edita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ancho</code>, <code>alto</code></td>
+<td>Enteros</td>
+<td>u del plano</td>
+<td>Dimensiones del SVG.</td>
+<td>Generador de rejilla; Mapa regenera.</td>
+</tr>
+<tr class="even">
+<td><code>cs</code></td>
+<td>Entero</td>
+<td>u del plano/celda</td>
+<td>Lado de celda, actualmente 4.</td>
+<td>Generador de rejilla; Mapa regenera.</td>
+</tr>
+<tr class="odd">
+<td><code>gw</code>, <code>gh</code></td>
+<td>Enteros</td>
+<td>celdas</td>
+<td>Columnas y filas (362 × 272).</td>
+<td>Generador de rejilla; Mapa regenera.</td>
+</tr>
+<tr class="even">
+<td><code>codificacion</code></td>
+<td>Cadena</td>
+<td>—</td>
+<td><code>"rle"</code>, codificación por repeticiones.</td>
+<td>Generador de rejilla.</td>
+</tr>
+<tr class="odd">
+<td><code>costo</code>, <code>costo[]</code></td>
+<td>Arreglo de enteros</td>
+<td>costo relativo y celdas, alternados</td>
+<td>Cada par guarda un costo y cuántas celdas consecutivas lo tienen.</td>
+<td>Generador de rejilla; no se edita a mano.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="puntosjson"><code>puntos.json</code></h3>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave</th>
+<th>Tipo</th>
+<th>Unidad</th>
+<th>Significado</th>
+<th>Quién lo edita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Raíz, <code>[]</code></td>
+<td>Arreglo de objetos</td>
+<td>—</td>
+<td>Marcadores interactivos de los problemas.</td>
+<td>Mapa con Integración.</td>
+</tr>
+<tr class="even">
+<td><code>[].id</code>, <code>[].nombre</code></td>
+<td>Cadenas</td>
+<td>—</td>
+<td>Identificador único y etiqueta visible.</td>
+<td>Mapa con el equipo respectivo.</td>
+</tr>
+<tr class="odd">
+<td><code>[].categoria</code>, <code>[].problema</code></td>
+<td>Cadenas</td>
+<td>—</td>
+<td>Categoría exacta y clave de problema coherente; el mapa infiere la clave con la categoría.</td>
+<td>Integración con Mapa.</td>
+</tr>
+<tr class="even">
+<td><code>[].x</code>, <code>[].y</code></td>
+<td>Números finitos</td>
+<td>u del plano</td>
+<td>Posición del marcador; separada de la configuración de la simulación.</td>
+<td>Mapa.</td>
+</tr>
+<tr class="odd">
+<td><code>[].demo</code></td>
+<td>Booleano</td>
+<td>—</td>
+<td>Marca una posición por confirmar.</td>
+<td>Mapa con el equipo respectivo.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="juegosacopiosjson"><code>juegos/acopios.json</code></h3>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave</th>
+<th>Tipo</th>
+<th>Unidad</th>
+<th>Significado</th>
+<th>Quién lo edita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Raíz, <code>[]</code></td>
+<td>Arreglo de objetos</td>
+<td>—</td>
+<td>Catálogo demostrativo de acopios y etapas.</td>
+<td>Orgánicos.</td>
+</tr>
+<tr class="even">
+<td><code>[].id</code>, <code>[].nombre</code>, <code>[].categoria</code></td>
+<td>Cadenas</td>
+<td>—</td>
+<td>Identificador único, etiqueta y categoría (<code>Punto de acopio</code> o <code>Punto de procesamiento</code>).</td>
+<td>Orgánicos con Mapa.</td>
+</tr>
+<tr class="odd">
+<td><code>[].x</code>, <code>[].y</code></td>
+<td>Números finitos</td>
+<td>u del plano</td>
+<td>Ubicación demostrativa, no validada.</td>
+<td>Mapa con Orgánicos.</td>
+</tr>
+<tr class="even">
+<td><code>[].zona</code>, <code>[].horario</code></td>
+<td>Cadenas</td>
+<td>—</td>
+<td>Descripción de la zona y horario supuesto o no definido.</td>
+<td>Orgánicos.</td>
+</tr>
+<tr class="odd">
+<td><code>[].acepta</code>, <code>[].evita</code></td>
+<td>Cadenas</td>
+<td>—</td>
+<td>Ejemplos de materiales aceptados o excluidos.</td>
+<td>Orgánicos.</td>
+</tr>
+<tr class="even">
+<td><code>[].capacidad_kg</code></td>
+<td>Entero positivo</td>
+<td>kg</td>
+<td>Capacidad propuesta para la demostración.</td>
+<td>Orgánicos con Simulación.</td>
+</tr>
+<tr class="odd">
+<td><code>[].tasa_kg_hora</code></td>
+<td>Número, solo en acopios</td>
+<td>kg/h</td>
+<td>Tasa de generación del juego independiente.</td>
+<td>Orgánicos.</td>
+</tr>
+<tr class="even">
+<td><code>[].perfil_organicos</code></td>
+<td>Cadena, solo en acopios</td>
+<td>—</td>
+<td>Perfil de generación del juego independiente.</td>
+<td>Orgánicos.</td>
+</tr>
+<tr class="odd">
+<td><code>[].simulador</code></td>
+<td>Cadena, solo en acopios</td>
+<td>—</td>
+<td>Ruta relativa para abrir el juego independiente con ese ID.</td>
+<td>Orgánicos con Integración.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="auditoriaresultadosjson-fuera-de-data"><code>auditoria/resultados.json</code> (fuera de <code>data/</code>)</h3>
+<p>Es evidencia histórica; no se usa como entrada del sitio ni del respaldo académico. Responsable propuesto: quien levante una nueva auditoría.</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Clave</th>
+<th>Tipo</th>
+<th>Unidad</th>
+<th>Significado</th>
+<th>Quién lo edita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>protocol</code>, <code>target</code>, <code>source</code>, <code>date</code>, <code>verdict</code></td>
+<td>Cadenas</td>
+<td>—</td>
+<td>Protocolo, sitio, revisión auditada, fecha y dictamen.</td>
+<td>Auditoría.</td>
+</tr>
+<tr class="even">
+<td><code>capabilities</code>, <code>capabilities[]</code></td>
+<td>Arreglo de cadenas</td>
+<td>—</td>
+<td>Herramientas de comprobación disponibles.</td>
+<td>Auditoría.</td>
+</tr>
+<tr class="odd">
+<td><code>sample_size</code></td>
+<td>Entero</td>
+<td>páginas</td>
+<td>Tamaño de la muestra.</td>
+<td>Auditoría.</td>
+</tr>
+<tr class="even">
+<td><code>results</code>, <code>results[]</code></td>
+<td>Arreglo de objetos</td>
+<td>—</td>
+<td>Comprobaciones individuales.</td>
+<td>Auditoría.</td>
+</tr>
+<tr class="odd">
+<td><code>results[].id</code>, <code>level</code>, <code>source</code>, <code>method</code>, <code>status</code>, <code>evidence</code> de cada fila</td>
+<td>Cadenas</td>
+<td>—</td>
+<td>Identificador, nivel, cita del criterio, método, estado y evidencia.</td>
+<td>Auditoría.</td>
+</tr>
+<tr class="even">
+<td><code>results[].pages</code>, <code>fix</code>, <code>conflict</code> de cada fila</td>
+<td>Cadena o <code>null</code></td>
+<td>páginas para <code>pages</code></td>
+<td>Cobertura, corrección sugerida y conflicto, si se registraron.</td>
+<td>Auditoría.</td>
+</tr>
+<tr class="odd">
+<td><code>results[].attested</code></td>
+<td><code>null</code> en esta edición</td>
+<td>—</td>
+<td>No se aporta constancia en los registros actuales.</td>
+<td>Auditoría.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="coordenadas-fuentes-y-supuestos">Coordenadas, fuentes y supuestos</h2>
+<ul>
+<li><strong>Plano.</strong> Usa unidades de <code>mapa_vectorizado.svg</code>: ancho 1448, alto 1086, origen superior izquierdo; <code>x</code> crece a la derecha y <code>y</code> hacia abajo. No son coordenadas geográficas ni metros. Los JSON de entradas y cafeterías tienen <code>version: 1</code>, objeto <code>mapa</code> (<code>archivo</code>, <code>ancho</code>, <code>alto</code>, <code>origen</code>, <code>unidades</code>) y arreglo <code>puntos</code> con <code>nombre</code>, <code>x</code> y <code>y</code> numéricos finitos dentro del plano. El lector exige las dimensiones, el origen <code>"superior-izquierdo"</code> y los nombres de entrada exactos: <code>Entrada principal</code>, <code>Entrada secundaria</code>, <code>Entrada estacionamiento 1</code> y <code>Entrada estacionamiento 2</code>. Conserva el orden de cafeterías: los 12 pesos de PET en el Laboratorio se asignan por posición en el arreglo.</li>
+<li><strong>Marcadores.</strong> Conserva IDs únicos, coordenadas finitas y las categorías exactas <code>Parada FES Directo</code>, <code>Agua estancada</code>, <code>Estacionamiento</code> y <code>Contenedores de PET</code>. <code>demo: true</code> señala una ubicación por confirmar. Las ubicaciones de la simulación se leen aparte: si mueves la parada, el charco o el sector del estacionamiento, revisa <code>puntos.json</code> y <code>ubicaciones.json</code>; no se sincronizan solos. El lector calcula el centro del sector a partir de cuatro vértices; procura mantener su orden perimetral. El marcador PET en C-4 es provisional; no sustituye las coordenadas de la cafetería que usa la película ni una propuesta del modelo.</li>
+<li><strong>Calibración.</strong> En <code>escala.json</code>, escribe <code>a: [x, y]</code> y <code>b: [x, y]</code> con puntos distintos, más una <code>distancia_m</code> real, numérica y positiva. La simulación usa primero una calibración válida en <code>poblacion.escala</code> (directa o bajo <code>valor</code>), y luego la del archivo separado. El factor es <code>distancia_m / distancia(a,b)</code>. Sin calibración se conserva el supuesto <code>0.7 m/u</code> donde la simulación usa ese factor; los recorridos publicados de PET se mantienen en unidades del mapa.</li>
+<li><strong>Por verificar: calibración.</strong> Falta una distancia medida en campo.</li>
+<li><strong>Población.</strong> El <a href="https://web.planeacion.unam.mx/informes/PDF/FESA-2024-2025.pdf">informe de actividades de FES Acatlán</a> es la fuente declarada: 18,096 estudiantes escolarizados, 20,417 en el total de licenciatura y 1,367 en MAC (matrícula 2025-II, p. 10); 1,998 integrantes del personal académico (planta docente 2025-I, p. 22). La simulación toma <code>N_escolarizado</code> como universo de llegadas estudiantiles y usa la proporción <code>N_mac / N_escolarizado</code>; el personal académico es opcional y se contabiliza aparte. Mantén matrícula y proporciones coherentes: asistencia <code>0.72</code>, turnos <code>0.50 / 0.50</code>, modos <code>directo / peaton / auto = 0.62 / 0.27 / 0.11</code> son <strong>supuestos</strong> de referencia, no aforos. Las fracciones van de 0 a 1 y cada grupo suma 1.</li>
+<li><strong>Orgánicos.</strong> Para <code>A-01</code> a <code>A-06</code> conserva IDs únicos, categoría <code>Punto de acopio</code>, coordenadas finitas y <code>capacidad_kg</code> positiva. El catálogo también incluye nombre, zona y material que acepta o evita; <code>tasa_kg_hora</code> y <code>perfil_organicos</code> (campus, desayuno o comida) se leen en el juego independiente. El horario es descriptivo. Los registros <code>P-01</code> a <code>P-04</code> son etapas conceptuales y no se abren como acopios en el mapa.</li>
+<li><strong>Por verificar: acopios.</strong> Faltan ubicaciones, capacidades, horarios, tasas, coeficientes y autorización de operación; el juego no aporta mediciones.</li>
+<li><strong>Rejilla.</strong> Es un artefacto derivado del SVG, no un levantamiento de rutas. La malla es de 362 columnas por 272 filas, con celda de lado 4 (<code>gw</code>, <code>gh</code>, <code>cs</code>). <code>costo</code> guarda pares consecutivos <code>[valor, cantidad, valor, cantidad, …]</code> en orden de filas (<code>codificacion: "rle"</code>). Usa 0 para bloqueado, 1 para paso preferente y 3 para paso de mayor costo. Las cantidades deben ser enteros positivos, sumar exactamente 98,464 y debe existir al menos una celda de valor 1. Si cambia el plano, regenera con <a href="../herramientas/rejilla.html">la herramienta de rejilla</a> desde el servidor local y guarda la descarga en <code>data/simulacion/rejilla.json</code>; no la edites a mano.</li>
+</ul>
+<h2 id="incorporar-o-actualizar-una-entrega">Incorporar o actualizar una entrega</h2>
+<ol type="1">
+<li><p>Revisa el cuaderno del equipo y acuerdos de autoría. Si se entregó <code>entrega_&lt;id&gt;.zip</code>, revisa su contenido antes de extraerlo en un directorio temporal. Copia <strong>solo</strong> el JSON y sus recursos correspondientes a <code>data/&lt;id&gt;/</code>; no sobrescribas código ni datos de otro problema. Alinea los enlaces de Colab, verifica que se puedan abrir con la cuenta prevista y conserva la distinción entre hipótesis y datos.</p></li>
+<li><p>Desde la raíz, valida los JSON nuevos o editados y regenera las copias:</p>
+<pre class="sh"><code>for id in agua basura estacionamiento fes_directo; do
+  python3 -m json.tool &quot;data/$id/resultados.json&quot; &gt;/dev/null || exit 1
+done
+python3 herramientas/compilar_respaldo.py
+python3 herramientas/compilar_respaldo.py --check</code></pre>
+<p>Se actualizan <a href="../resultados.html"><code>resultados.html</code></a>, <a href="../respaldo/resultados.txt"><code>respaldo/resultados.txt</code></a> y el bloque generado de <a href="../index.html"><code>index.html</code></a>. Revisa sus diffs junto con los JSON; no edites a mano los resultados congelados. El ZIP del compilador es de <strong>recuperación académica</strong>, no de todo el sitio; incluye las fuentes necesarias para reproducir el respaldo y sus huellas.</p></li>
+<li><p>Sirve con <code>python3 -m http.server</code> desde la raíz y abre las cuatro <code>problema.html?id=&lt;id&gt;</code> y <code>resultados.html</code>. Comprueba cifras y unidades, enlaces, créditos y fórmulas. Si tocaste coordenadas o parámetros, revisa también el mapa; <a href="../cinematografico.html?coords=1#contenido">Captura de coordenadas</a> y el <a href="../herramientas/generador.html">Generador</a> ayudan a comprobar el mismo sistema de unidades. Una descarga del generador no modifica el repositorio ni sustituye automáticamente <code>puntos.json</code>.</p></li>
+<li><p>Si cambió la entrega, corre <code>python3 herramientas/probar_resiliencia.py</code>. Conserva un ZIP fuera del sitio con <code>python3 herramientas/compilar_respaldo.py --check --paquete ../C3-entrega-resiliente.zip</code>. Para alcance, recuperación y comprobación de huellas, consulta <a href="resiliencia.html">Resiliencia</a>.</p></li>
+</ol>
+<h2 id="qué-valida-el-compilador">Qué valida el compilador</h2>
+<p><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/herramientas/compilar_respaldo.py"><code>herramientas/compilar_respaldo.py</code></a> primero valida la estructura: ID de carpeta, ausencia de <code>plan</code>, título, pregunta, autoría no vacía, modelo, conclusión, URL HTTPS de Colab con ruta <code>/drive/</code>, las cuatro partes del puente y arreglos no vacíos de resultados y datos. Cada fila requiere cadenas no vacías para nombre y valor, y una cadena para unidad. Las filas obligatorias tienen que aparecer exactamente una vez por nombre (el sufijo que sigue a « · » no cuenta).</p>
+<p>Después contrasta las relaciones que usa el respaldo:</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Problema</th>
+<th>Comprobaciones exactas de <code>invariantes()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FES Directo</td>
+<td>Lee la demanda publicada de 13–14, 18–19 y 21–22 h; toma la capacidad de cada micro de la tabla y el intervalo del texto final <code>T = n</code>. Recalcula capacidad = estudiantes por micro × ⌊60/T⌋ y micros necesarios = ⌈demanda / estudiantes por micro⌉; busca ambos resultados en la descripción. Exige que la fila publicada coincida con máximo(0, demanda − capacidad) con tolerancia de 0.05 estudiantes. Constata que 18–19 h sea la ventana de más demanda y que el área publicada coincida con <code>80 + 80/π</code> redondeada a dos decimales.</td>
+</tr>
+<tr class="even">
+<td>Estacionamiento</td>
+<td>Extrae <code>a</code>, <code>b</code>, <code>p</code> y <code>r</code> del modelo. Con largos 32.1, 31.8 y 31.6 m, verifica que ⌊(largo − 2r)/a⌋ coincida para los tres pasillos y con las parejas publicadas; la capacidad debe ser el doble de su suma. El área modular se compara con <code>a(2b+p)</code>. Para 59, 60 y 61 autos, el área publicada debe coincidir con ⌈(demanda + 1)/2⌉ multiplicado por el área de un módulo.</td>
+</tr>
+<tr class="odd">
+<td>Agua</td>
+<td>Toma el nivel <code>h</code> de la tabla, exige 0 ≤ h ≤ 0.036 m para que el caso siga dentro de la depresión y compara el volumen del escenario principal con <code>3πh²/(2 × 0.036)</code>, con tolerancia absoluta de 0.00005 m³.</td>
+</tr>
+<tr class="even">
+<td>PET</td>
+<td>Extrae las tres coordenadas propuestas de la descripción de <code>k = 3</code> y verifica que los recuentos de cafeterías y referencias coincidan con los JSON de puntos. Calcula la suma de distancias rectas al destino más cercano para los tres propuestos, para todas las ternas de referencias (y elige la mínima), y para las 16 referencias juntas. Los tres totales redondeados a unidades deben coincidir con las cifras publicadas.</td>
+</tr>
+</tbody>
+</table></div>
+<p>El compilador <strong>no</strong> vuelve a calcular el área de los bloques del estacionamiento, el óptimo global de PET u otros valores de <code>k</code>, la demanda de FES Directo ni los casos secundarios de agua. Valida coherencia, no sustituye el cuaderno ni su revisión.</p>
+<h2 id="cifras-de-referencia-protegidas">Cifras de referencia protegidas</h2>
+<ul>
+<li><strong>FES Directo:</strong> capacidad de 245 / 210 / 140 estudiantes por hora con los intervalos publicados. En 18–19 h, 346.17 estudiantes/h y una fila calculada de 136.17 (136.2 en la presentación redondeada).</li>
+<li><strong>Estacionamiento:</strong> 60 cajones; caben 59 autos simultáneos con una reserva. El módulo de dos cajones y pasillo ocupa 40 m².</li>
+<li><strong>Agua:</strong> 0.1178 m³, aproximadamente 118 L, para el escenario hipotético con nivel de 0.03 m. El cuaderno no incluye lluvia ni drenaje.</li>
+<li><strong>PET:</strong> 1,309 u frente a 1,346 u usando tres posiciones en ambos casos. Con las 16 referencias juntas son 596 u. El costo optimizado usa distancia cuadrática; estas cifras son sumas de distancias en línea recta, no metros recorridos ni resultados de los minijuegos.</li>
+</ul>
+<h2 id="notas-de-mantenimiento-respecto-al-leeme">Notas de mantenimiento respecto al LEEME</h2>
+<ul>
+<li>«Descomprime <code>entrega_&lt;id&gt;.zip</code> y recarga» no basta para publicar: la ficha dinámica puede leer el cambio, pero el respaldo y las conclusiones estáticas no cambian hasta regenerarlos.</li>
+<li><strong>Por verificar: paquetes por problema.</strong> No hay una estructura de ZIP formalizada en el código; inspecciona cada entrega.</li>
+<li>El reparto 50/50 no es solo documental: la simulación normaliza el perfil por turno y usa esas fracciones para programar llegadas pendientes.</li>
+<li>No hay un control vigente que vuelva a ponderar PET automáticamente cada hora por visitas. El código cuenta las visitas; la ponderación del modelo usa los pesos editables del Laboratorio (12 pesos iguales por defecto).</li>
+<li>El límite fijo de agua y los 60 cajones citados en el relato corresponden al escenario de referencia. El Laboratorio recalcula la capacidad a partir de sus parámetros; no altera las cifras de la entrega congelada.</li>
+</ul>
+
+<footer>Fuente: <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/docs/datos.md">documentación de C3 · cb0068f</a>. Este sitio es una copia de esa revisión.</footer></main>
+<aside class="indice"><nav aria-label="En esta página"><p class="rotulo">En esta página</p><ul><li class="nivel-2"><a href="#inventario-de-archivos">Inventario de archivos</a></li><li class="nivel-2"><a href="#formato-de-una-ficha">Formato de una ficha</a></li><li class="nivel-2"><a href="#campos-de-mapas-y-simulación">Campos de mapas y simulación</a></li><li class="nivel-3"><a href="#datasimulacionentradasjson-y-databasuracafeteriasjson">data/simulacion/entradas.json y data/basura/cafeterias.json</a></li><li class="nivel-3"><a href="#databasuracontenedoresjson">data/basura/contenedores.json</a></li><li class="nivel-3"><a href="#datasimulacionpoblacionjson">data/simulacion/poblacion.json</a></li><li class="nivel-3"><a href="#datasimulacionubicacionesjson">data/simulacion/ubicaciones.json</a></li><li class="nivel-3"><a href="#datasimulacionescalajson">data/simulacion/escala.json</a></li><li class="nivel-3"><a href="#datasimulacionrejillajson">data/simulacion/rejilla.json</a></li><li class="nivel-3"><a href="#puntosjson">puntos.json</a></li><li class="nivel-3"><a href="#juegosacopiosjson">juegos/acopios.json</a></li><li class="nivel-3"><a href="#auditoriaresultadosjson-fuera-de-data">auditoria/resultados.json (fuera de data/)</a></li><li class="nivel-2"><a href="#coordenadas-fuentes-y-supuestos">Coordenadas, fuentes y supuestos</a></li><li class="nivel-2"><a href="#incorporar-o-actualizar-una-entrega">Incorporar o actualizar una entrega</a></li><li class="nivel-2"><a href="#qué-valida-el-compilador">Qué valida el compilador</a></li><li class="nivel-2"><a href="#cifras-de-referencia-protegidas">Cifras de referencia protegidas</a></li><li class="nivel-2"><a href="#notas-de-mantenimiento-respecto-al-leeme">Notas de mantenimiento respecto al LEEME</a></li></ul></nav></aside></div>
+</body></html>

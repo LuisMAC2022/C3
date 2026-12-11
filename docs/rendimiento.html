@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Mediciones de carga y correcciones a las transiciones del cine."><title>Rendimiento · Documentación de Cálculo III</title>
+<link rel="stylesheet" href="estilo-docs.css"></head><body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header class="barra"><div class="barra-in"><a class="marca" href="index.html"><span class="sellos"><img src="../assets/identidad/unam-oro.webp" width="33" height="38" alt=""><img src="../assets/identidad/acatlan-oro.webp" width="31" height="38" alt=""></span><span><strong>Cálculo III</strong><small>Documentación · FES Acatlán</small></span></a>
+<nav aria-label="Proyecto original"><a href="../index.html">Proyecto</a><a href="../resultados.html">Resultados</a></nav></div></header>
+<div class="marco"><aside class="menu"><nav aria-label="Documentación"><p class="rotulo">Documentación</p><ul><li><a href="index.html">Inicio</a></li><li><a href="arquitectura.html">Arquitectura</a></li><li><a href="datos.html">Datos y entregas</a></li><li><a href="simulacion.html">Cine y simulación</a></li><li><a href="juegos.html">Minijuegos</a></li><li><a href="mantenimiento.html">Mantenimiento</a></li><li><a href="resiliencia.html">Resiliencia</a></li><li><a href="rendimiento.html" aria-current="page">Rendimiento</a></li><li><a href="auditoria.html">Auditoría web</a></li><li><a href="identidad.html">Identidad visual</a></li></ul></nav></aside>
+<main id="contenido" tabindex="-1"><p class="ceja">PROYECTO ACADÉMICO · FES ACATLÁN</p><h1 id="carga-y-transiciones-de-la-película">Carga y transiciones de la película</h1>
+<p><strong>Base:</strong> <code>946d124</code> (main). <strong>Perfil de prueba:</strong> Chrome 149 (Chromium headless), 1366 × 768, 150 ms de latencia, 1.6 Mbps de descarga, CPU 4×, caché del objetivo desactivada y servidor local con gzip nivel 6. La tabla cuenta las solicitudes HTTP realmente servidas, incluidas las de los Workers de la base. KB son 1,000 bytes de cuerpo transferido, sin cabeceras. Por eso el conteo de la base difiere de las 27 solicitudes de la medición inicial aportada: la traza del objetivo principal mostró 26, y el servidor vio 8 lecturas adicionales de JSON desde los dos Workers.</p>
+<h2 id="antes-y-después-mismo-recorrido">Antes y después, mismo recorrido</h2>
+<p>Al estar lista la película se recorren los capítulos y se entra en el campus en vivo. Los tiempos se miden desde la navegación inicial. «Entrada» marca el desplazamiento explícito a <code>#contenido</code>, no el primer instante en que el campus queda a una pantalla de distancia.</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Versión</th>
+<th style="text-align: right;">Solicitudes</th>
+<th style="text-align: right;">KB transferidos</th>
+<th style="text-align: right;">Película lista</th>
+<th style="text-align: right;">Simulación lista</th>
+<th style="text-align: right;">Tarea larga máxima</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Antes, main</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">534.7</td>
+<td style="text-align: right;">3.158 s</td>
+<td style="text-align: right;">4.171 s, durante la película</td>
+<td style="text-align: right;">780 ms</td>
+</tr>
+<tr class="even">
+<td>Después, optimizacion-carga</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">391.0</td>
+<td style="text-align: right;">2.380 s</td>
+<td style="text-align: right;">7.423 s, 49 ms antes de la entrada</td>
+<td style="text-align: right;">161 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>El tiempo absoluto de simulación en el recorrido aumenta a propósito: ya no se prepara al abrir la película. Comparación adicional abriendo directamente <code>cinematografico.html?problema=agua#contenido</code>: simulación <strong>4.017 → 1.569 s</strong>, película <strong>3.158 → 2.449 s</strong>, tarea máxima <strong>626 → 120 ms</strong>; mismo volumen y conteo de solicitudes por versión. Son mediciones del entorno de prueba, no una promesa de latencia idéntica en otros dispositivos.</p>
+<h2 id="verificación-por-fase">Verificación por fase</h2>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Fase</th>
+<th style="text-align: right;">Solicitudes / KB en el recorrido</th>
+<th style="text-align: right;">Película</th>
+<th style="text-align: right;">Simulación desde navegación</th>
+<th style="text-align: right;">Tarea máx.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 · Solicitudes compartidas</td>
+<td style="text-align: right;">25 / 524.5</td>
+<td style="text-align: right;">3.139 s</td>
+<td style="text-align: right;">4.232 s</td>
+<td style="text-align: right;">860 ms</td>
+</tr>
+<tr class="even">
+<td>2 · Rejilla cruda guardada</td>
+<td style="text-align: right;">26 / 530.6</td>
+<td style="text-align: right;">3.157 s</td>
+<td style="text-align: right;">1.888 s</td>
+<td style="text-align: right;">416 ms</td>
+</tr>
+<tr class="odd">
+<td>3 · Arranque diferido</td>
+<td style="text-align: right;">26 / 531.1</td>
+<td style="text-align: right;">3.116 s</td>
+<td style="text-align: right;">8.314 s (entrada a 8.057 s)</td>
+<td style="text-align: right;">167 ms; 109 ms antes de la entrada</td>
+</tr>
+<tr class="even">
+<td>4 · SVG compacto</td>
+<td style="text-align: right;">26 / 391.0</td>
+<td style="text-align: right;">2.380 s</td>
+<td style="text-align: right;">7.423 s (entrada a 7.472 s)</td>
+<td style="text-align: right;">161 ms</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Montaje:</strong> a 390 y 1366 px, Espacio activó solo el siguiente capítulo; saltar de Trayecto a Cafetería activó solo Cafetería. Oscilar ±30 px alrededor de Estacionamiento/Agua no reinició ninguna escena; cruzar 90 px activó Agua una sola vez. El trayecto continuo conserva el seguimiento; los cambios de lugar cortan y funden el mapa 180 ms, o cortan directamente con movimiento reducido. El reloj cancela su animación anterior.</li>
+<li><strong>Fase 1:</strong> cero URLs repetidas en la traza de <code>cinematografico.html</code> y en <code>problema.html?id=fes_directo</code>. El segundo cargó 13 solicitudes. No quedó ningún consumidor de <code>lector.js</code>. La revalidación de fichas queda en <code>fetch(..., { cache: "no-cache" })</code>.</li>
+<li><strong>Fase 2:</strong> se descargó el JSON desde <a href="../herramientas/rejilla.html">la herramienta de rejilla</a>. Comparación temporal en <code>?debug</code>: 98,464 de 98,464 celdas idénticas a las de la rasterización original, antes de <code>conectarRejilla</code>. La simulación arrancó bloqueando el SVG. Bloquear el JSON o responder con dimensiones inválidas volvió a rasterizar el SVG. Se retiró la comprobación temporal.</li>
+<li><strong>Fase 3:</strong> <code>campus-modos.js</code> escucha <code>c3:simulacion-lista</code>. Las vistas, modos y juegos consultan <code>CampusSimulacion</code>; la película no lo hace. Su botón opcional de exploración llama a <code>CampusVista.select</code>, que no necesita que la simulación esté lista. En la prueba no se pidió la rejilla durante los primeros capítulos. Arrancó al quedar el campus a menos de una pantalla y también con el enlace directo a Agua. El recorrido no registró tareas mayores de 200 ms.</li>
+<li><strong>Fase 4:</strong> el mapa se validó con <code>xml.dom.minidom.parse</code>, conservando la declaración XML y los 758 trazos. Gzip: <strong>442,248 → 302,145 bytes</strong>. La película mostró el mapa y la simulación arrancó. Las capturas de «Llegada» a zoom 7× fueron idénticas; esa escena encuadra la geometría separada de Cuatro Caminos. Para evaluar el SVG también se encuadró el campus a ese mismo zoom: cambió el 1.75 % de los píxeles, en bordes, sin diferencias a simple vista (media de 0.05/255 por canal). El modo normal sigue usando la rejilla original ya validada. Solo al faltar esa rejilla, volver a rasterizar el SVG redondeado produce 105 costos crudos de 98,464 que difieren del SVG original por el redondeo de sus bordes.</li>
+</ul>
+<p>No se midió en dispositivos físicos, Safari ni Firefox ni se desplegó la rama en GitHub Pages. No se cambiaron modelos, escenas, textos de las entregas ni los datos existentes.</p>
+
+<footer>Fuente: <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/RENDIMIENTO.md">documentación de C3 · cb0068f</a>. Este sitio es una copia de esa revisión.</footer></main>
+<aside class="indice"><nav aria-label="En esta página"><p class="rotulo">En esta página</p><ul><li class="nivel-2"><a href="#antes-y-después-mismo-recorrido">Antes y después, mismo recorrido</a></li><li class="nivel-2"><a href="#verificación-por-fase">Verificación por fase</a></li></ul></nav></aside></div>
+</body></html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Publicación, herramientas del plano y cómo registrar otro problema."><title>Mantenimiento · Documentación de Cálculo III</title>
+<link rel="stylesheet" href="estilo-docs.css"></head><body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header class="barra"><div class="barra-in"><a class="marca" href="index.html"><span class="sellos"><img src="../assets/identidad/unam-oro.webp" width="33" height="38" alt=""><img src="../assets/identidad/acatlan-oro.webp" width="31" height="38" alt=""></span><span><strong>Cálculo III</strong><small>Documentación · FES Acatlán</small></span></a>
+<nav aria-label="Proyecto original"><a href="../index.html">Proyecto</a><a href="../resultados.html">Resultados</a></nav></div></header>
+<div class="marco"><aside class="menu"><nav aria-label="Documentación"><p class="rotulo">Documentación</p><ul><li><a href="index.html">Inicio</a></li><li><a href="arquitectura.html">Arquitectura</a></li><li><a href="datos.html">Datos y entregas</a></li><li><a href="simulacion.html">Cine y simulación</a></li><li><a href="juegos.html">Minijuegos</a></li><li><a href="mantenimiento.html" aria-current="page">Mantenimiento</a></li><li><a href="resiliencia.html">Resiliencia</a></li><li><a href="rendimiento.html">Rendimiento</a></li><li><a href="auditoria.html">Auditoría web</a></li><li><a href="identidad.html">Identidad visual</a></li></ul></nav></aside>
+<main id="contenido" tabindex="-1"><p class="ceja">PROYECTO ACADÉMICO · FES ACATLÁN</p><h1 id="mantenimiento-de-c3">Mantenimiento de C3</h1>
+<h2 id="trabajar-en-local-y-publicar">Trabajar en local y publicar</h2>
+<p>Arranca un servidor estático desde la raíz del repositorio:</p>
+<pre class="sh"><code>python3 -m http.server</code></pre>
+<p>Abre <a href="../index.html">la portada</a>, <a href="../mapa-del-sitio.html">el mapa del sitio</a> o <a href="../cinematografico.html#contenido">el campus en vivo</a> bajo <code>http://localhost:8000/</code>. La portada y su menú funcionan sin JavaScript; para la película, los juegos y las herramientas necesitas JavaScript y el servidor HTTP. No hay compilación ni paquetes que instalar. <a href="../creditos.html">Créditos</a> identifica al equipo y <a href="identidad.html">Fuentes de identidad visual</a> registra la procedencia de los emblemas. La <a href="../english.html">portada en inglés</a> enlaza a los mismos cuadernos en español.</p>
+<p>Para migrar, exporta la rama <code>main</code> sin llevarte <code>.git</code>:</p>
+<pre class="sh"><code>git archive --format=zip -o acatlan-sitio.zip main</code></pre>
+<p>Coloca los archivos en la raíz del repositorio de destino y configura GitHub Pages para publicar desde ahí. Conserva los datos, las herramientas, los recursos locales, el SVG del campus y <code>vendor/katex/</code>. El sitio usa rutas relativas; si cambia el dominio o la ruta pública, revisa también las URL absolutas de <a href="../sitemap.xml">sitemap.xml</a>. Mantén las redirecciones de <a href="../generador.html">generador.html</a>, <a href="../simulacion.html">simulacion.html</a> y <a href="../mapa-pet.html">mapa-pet.html</a> para no romper enlaces existentes.</p>
+<p>Por verificar: rama y carpeta activas en GitHub Pages. No hay un flujo de despliegue ni ajustes de Pages en los archivos del repositorio; consulta la configuración del repositorio de destino.</p>
+<h2 id="actualizar-las-entregas-y-registrar-un-problema-nuevo">Actualizar las entregas y registrar un problema nuevo</h2>
+<p>Las cuatro entregas académicas tienen estos identificadores: <code>agua</code>, <code>basura</code>, <code>estacionamiento</code> y <code>fes_directo</code>. Cada ficha lee <code>data/&lt;id&gt;/resultados.json</code>. Si recibes un ZIP, sigue el <a href="datos.html#incorporar-o-actualizar-una-entrega">procedimiento de actualización</a>. Si cambia un cuaderno, actualiza su dirección tanto en el JSON como en ambas portadas. Si agregas o cambias rutas públicas, revisa el mapa del sitio y el sitemap.</p>
+<p><strong>Orgánicos no es una quinta entrega académica.</strong> Es una capa demostrativa y un minijuego de <a href="../juegos/composta.html">composta</a>, habilitado desde el campus en vivo. Modela aportes a seis acopios demostrativos y composta potencial; no acredita rutas reales, capacidad instalada ni producción medida. No tiene ficha <code>data/organicos/resultados.json</code> ni un Colab registrado.</p>
+<p>Para incorporar una quinta entrega:</p>
+<ol type="1">
+<li><p>Define un identificador estable y prepara el JSON con la pregunta, la autoría, los resultados, sus unidades y supuestos, las fuentes y el cuaderno. Usa una ficha existente como ejemplo.</p></li>
+<li><p>No supongas que el alta en el JSON actualiza todo. Busca primero las listas cerradas y las menciones al número de proyectos. Revisa qué archivos aplican a esa entrega: portada, ficha, película, vista del campus, respaldo y pruebas. Desde la raíz:</p>
+<pre class="sh"><code>git grep -n -E &#39;fes_directo|cuatro|organicos|composta&#39; -- \
+  index.html english.html mapa-del-sitio.html sitemap.xml \
+  problema.html problema.js entregas.js cinematografico.html escenas.js \
+  campus-vista.js campus-modos.js herramientas/compilar_respaldo.py \
+  herramientas/probar_resiliencia.py</code></pre></li>
+<li><p>Usa el mismo identificador en los registros que correspondan. En la tabla, <code>&lt;id&gt;</code> es el identificador nuevo:</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Registro</th>
+<th>Archivo</th>
+<th>Qué actualizar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&lt;id&gt;</code> académico</td>
+<td><code>data/&lt;id&gt;/resultados.json</code></td>
+<td>Incluye <code>problema.id</code>, título, pregunta, autoría, resultados con unidades, supuestos, fuentes y Colab.</td>
+</tr>
+<tr class="even">
+<td><code>&lt;id&gt;</code> en fichas</td>
+<td><code>entregas.js</code>, <code>problema.js</code>, <code>problema.html</code></td>
+<td>Agrega a <code>problemIds</code> y <code>labels</code>; revisa el mensaje de selección y el enlace a <code>resultados.html#&lt;id&gt;</code> que construye <code>enlaceRespaldo</code>.</td>
+</tr>
+<tr class="odd">
+<td>URL de la ficha y Colab</td>
+<td><code>index.html</code>, <code>english.html</code>, <code>mapa-del-sitio.html</code>, <code>sitemap.xml</code></td>
+<td>Incluye los enlaces nuevos y actualiza las menciones a cuatro entregas donde corresponda.</td>
+</tr>
+<tr class="even">
+<td><code>&lt;id&gt;</code> en película o campus</td>
+<td><code>escenas.js</code>, <code>cinematografico.html</code>, <code>pelicula.js</code>, <code>campus-vista.js</code>, <code>campus-modos.js</code></td>
+<td>Si tiene escena o capa, registra <code>ESCENAS</code> y <code>ESCENAS_ORDEN</code>, su sección y animación; revisa <code>shots</code>, <code>SETUP</code> y los rótulos de orden en <code>pelicula.js</code>. En <code>campus-vista.js</code>, registra la categoría en <code>categories</code>; en <code>campus-modos.js</code>, revisa <code>archivos</code>, los controles y los enlaces a la ficha.</td>
+</tr>
+<tr class="odd">
+<td>Pines y geometría, si corresponde</td>
+<td><code>puntos.json</code> y <code>data/simulacion/ubicaciones.json</code></td>
+<td>Usa una categoría admitida por <code>categories</code>. La ubicación del pin no actualiza por sí sola la simulación; revisa los consumidores espaciales de la película y del motor.</td>
+</tr>
+<tr class="even">
+<td><code>&lt;id&gt;</code> en el respaldo académico</td>
+<td><code>herramientas/compilar_respaldo.py</code></td>
+<td>Agrega a <code>TEMAS</code> (que alimenta <code>FUENTES</code>) y <code>OBLIGATORIAS</code>. Extiende <code>invariantes</code> y el resumen de portada: hoy se desestructuran exactamente cuatro fichas y se validan valores de referencia concretos de FES, estacionamiento, agua y PET. Agrega validaciones para la quinta sin retirar las anteriores. Regenera <a href="../resultados.html">resultados.html</a>, <a href="../respaldo/resultados.txt">resultados.txt</a> y el resumen de portada desde el compilador; no los edites a mano.</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;id&gt;</code> en pruebas de recuperación</td>
+<td><code>herramientas/probar_resiliencia.py</code></td>
+<td>Actualiza <code>IDS</code>, el orden y el número de bloques esperados (derivado de <code>len(IDS)</code>), y los Colab esperados. Conserva la prueba dirigida que altera el volumen de agua e incorpora una comprobación propia de la nueva entrega.</td>
+</tr>
+</tbody>
+</table></div></li>
+</ol>
+<p>No sustituyas cifras del cuaderno por las de un juego o por resultados de la jornada simulada.</p>
+<h2 id="herramientas-del-plano">Herramientas del plano</h2>
+<ul>
+<li><strong><a href="../herramientas/generador.html">Generador de mapa de puntos</a>:</strong> agrega puntos pulsando el plano o escribiendo X e Y. Exporta PNG para compartir una imagen y JSON para reutilizar los nombres y coordenadas. También se abre desde <strong>Supuestos y herramientas</strong> en el campus. Para capturar coordenadas en el mapa, usa <a href="../cinematografico.html?coords=1"><code>?coords=1</code></a>.</li>
+<li><strong><a href="../herramientas/rejilla.html">Generador de rejilla</a>:</strong> descarga los costos crudos del plano, antes de conectarlo con la parada. Solo si cambiaste intencionalmente la geometría o los costos, valida las rutas y sustituye <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/rejilla.json"><code>data/simulacion/rejilla.json</code></a>. La simulación prefiere esta rejilla; si falta o sus dimensiones no sirven, vuelve a rasterizar el SVG.</li>
+<li><strong><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/herramientas/redondear_mapa.py">Compactar el SVG</a>:</strong> si necesitas procesar otra versión del plano, ejecuta el script sobre una copia del SVG: modifica el archivo que recibe. Verifica la forma del plano y las rutas antes de sustituir el original.</li>
+</ul>
+<h2 id="regenerar-respaldos-y-recuperar-una-entrega">Regenerar respaldos y recuperar una entrega</h2>
+<p>Tras cambiar intencionalmente los JSON académicos, regenera el respaldo y ejecuta las comprobaciones:</p>
+<pre class="sh"><code>python3 herramientas/compilar_respaldo.py
+python3 herramientas/compilar_respaldo.py --check
+python3 herramientas/probar_resiliencia.py
+python3 herramientas/compilar_respaldo.py --check --paquete ../C3-entrega-resiliente.zip</code></pre>
+<p>Guarda el ZIP fuera del repositorio. En una recuperación, extráelo en otra carpeta, verifica <code>SHA256SUMS</code> con <code>sha256sum -c SHA256SUMS</code> y abre <code>resultados.html</code> sin servidor, JavaScript ni conexión. El <a href="../respaldo/resultados.txt">respaldo en texto</a> se lee en cualquier editor. El paquete restaura la entrega académica, no la película ni el sitio completo. Para estos últimos, recupera una revisión íntegra de Git. Véase <a href="resiliencia.html">Resiliencia y pruebas de borrado</a>.</p>
+<h2 id="lista-previa-a-publicación">Lista previa a publicación</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Abre <strong>todas</strong> las páginas listadas en <a href="../sitemap.xml"><code>sitemap.xml</code></a> en el servidor local, conservando la consulta (por ejemplo, <code>?id=agua</code>); abre también los cuadernos y comprueba sus permisos con la cuenta prevista.</label></li>
+<li><label><input type="checkbox" />Comprueba el menú, las fichas, los resultados estáticos, la película, la simulación, el generador y los juegos en escritorio y celular. Revisa la portada y el respaldo con JavaScript deshabilitado.</label></li>
+<li><label><input type="checkbox" />Ejecuta <code>compilar_respaldo.py --check</code> y <code>probar_resiliencia.py</code>; guarda el ZIP fuera del repositorio.</label></li>
+<li><label><input type="checkbox" />Una vez publicado, repite el recorrido en GitHub Pages y comprueba que los destinos del sitemap respondan con la rama y el contenido esperados.</label></li>
+</ul>
+<h2 id="pendientes-comprobables">Pendientes comprobables</h2>
+<ul>
+<li><strong>Calibrar la escala:</strong> en <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/escala.json"><code>escala.json</code></a>, <code>a</code>, <code>b</code> y <code>distancia_m</code> siguen en <code>null</code>. Registra dos puntos del plano y una distancia conocida en metros. Mientras tanto, el campus usa el supuesto de 0.7 m por unidad y avisa que falta calibrar.</li>
+<li><strong>Validar ubicaciones:</strong> <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/ubicaciones.json"><code>ubicaciones.json</code></a> guarda posiciones de referencia sobre el plano, no mediciones de campo. Los acopios de Orgánicos son demostrativos y el punto C-4 de PET es una referencia, no una propuesta.</li>
+<li><strong>SVG:</strong> la cifra anterior de 1.1 MB ya no describe el archivo: <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/mapa_vectorizado.svg"><code>mapa_vectorizado.svg</code></a> ocupa <strong>846,641 bytes</strong> en esta revisión. El plano compacto ya está en el repositorio. El pendiente no es volver a comprimirlo: si se pierde la rejilla guardada, rasterizar el SVG redondeado puede cambiar algunos costos respecto del plano original. La <a href="rendimiento.html">verificación de rendimiento</a> registró 105 de 98,464 celdas distintas en ese escenario. Después de tocar la geometría, compara la rejilla de reemplazo y vuelve a probar trayectos. El informe también delimita lo que no se midió en dispositivos físicos, Safari y Firefox.</li>
+<li><strong>Revisión web:</strong> la <a href="auditoria.html">auditoría de lineamientos UNAM</a> es una revisión histórica, no una certificación. Consulta <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/auditoria/resultados.json">los datos de sus pruebas</a> y vuelve a verificar cada hallazgo en la revisión que vayas a publicar.</li>
+<li><strong>Generador sin JavaScript:</strong> <a href="../herramientas/generador.html"><code>herramientas/generador.html</code></a> deja el mensaje «Cargando el plano…» y los controles deshabilitados. Falta un mensaje de respaldo que explique que la herramienta requiere JavaScript.</li>
+<li><strong>Títulos:</strong> <a href="../problema.html?id=agua">la ficha</a> declara «Cálculo 3» mientras que la portada usa «Cálculo III». PET declara «3 · Simulación del MVP PET | FES Acatlán» y muestra inicialmente «Fase 3 · Simulador de la cadena de valor del PET». Con JavaScript, ambos juegos forman el título usando nombre e identificador; en la instancia predeterminada ambos son <code>demo</code>, de modo que aparece «demo (demo)». En ejecución, PET escribe el mismo título dinámico en el documento y en su encabezado; la diferencia indicada es la del HTML inicial. En la ficha, <code>problema.js</code> también tiene un título «Cálculo 3» para PET; <code>escena-problema.js</code> escribe «Cálculo III» en la cabecera que genera.</li>
+<li><strong>Archivos de publicación:</strong> la raíz no incluye <code>LICENSE</code>, <code>robots.txt</code> ni <code>404.html</code> personalizado. La licencia la decide el propietario. Confirma por separado la política de indexación antes de publicarla; una página de error propia debe ofrecer regreso al inicio.</li>
+</ul>
+
+<footer>Fuente: <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/docs/mantenimiento.md">documentación de C3 · cb0068f</a>. Este sitio es una copia de esa revisión.</footer></main>
+<aside class="indice"><nav aria-label="En esta página"><p class="rotulo">En esta página</p><ul><li class="nivel-2"><a href="#trabajar-en-local-y-publicar">Trabajar en local y publicar</a></li><li class="nivel-2"><a href="#actualizar-las-entregas-y-registrar-un-problema-nuevo">Actualizar las entregas y registrar un problema nuevo</a></li><li class="nivel-2"><a href="#herramientas-del-plano">Herramientas del plano</a></li><li class="nivel-2"><a href="#regenerar-respaldos-y-recuperar-una-entrega">Regenerar respaldos y recuperar una entrega</a></li><li class="nivel-2"><a href="#lista-previa-a-publicación">Lista previa a publicación</a></li><li class="nivel-2"><a href="#pendientes-comprobables">Pendientes comprobables</a></li></ul></nav></aside></div>
+</body></html>

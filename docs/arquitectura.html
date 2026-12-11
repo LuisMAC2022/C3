@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Páginas, scripts y flujo de datos desde Colab hasta cada ficha."><title>Arquitectura · Documentación de Cálculo III</title>
+<link rel="stylesheet" href="estilo-docs.css"></head><body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header class="barra"><div class="barra-in"><a class="marca" href="index.html"><span class="sellos"><img src="../assets/identidad/unam-oro.webp" width="33" height="38" alt=""><img src="../assets/identidad/acatlan-oro.webp" width="31" height="38" alt=""></span><span><strong>Cálculo III</strong><small>Documentación · FES Acatlán</small></span></a>
+<nav aria-label="Proyecto original"><a href="../index.html">Proyecto</a><a href="../resultados.html">Resultados</a></nav></div></header>
+<div class="marco"><aside class="menu"><nav aria-label="Documentación"><p class="rotulo">Documentación</p><ul><li><a href="index.html">Inicio</a></li><li><a href="arquitectura.html" aria-current="page">Arquitectura</a></li><li><a href="datos.html">Datos y entregas</a></li><li><a href="simulacion.html">Cine y simulación</a></li><li><a href="juegos.html">Minijuegos</a></li><li><a href="mantenimiento.html">Mantenimiento</a></li><li><a href="resiliencia.html">Resiliencia</a></li><li><a href="rendimiento.html">Rendimiento</a></li><li><a href="auditoria.html">Auditoría web</a></li><li><a href="identidad.html">Identidad visual</a></li></ul></nav></aside>
+<main id="contenido" tabindex="-1"><p class="ceja">PROYECTO ACADÉMICO · FES ACATLÁN</p><h1 id="arquitectura-del-sitio-c3">Arquitectura del sitio C3</h1>
+<p>Inventario de la revisión <code>e5ff4b8</code> de <code>main</code>. El sitio sirve HTML, CSS, JavaScript clásico, JSON e imágenes como archivos estáticos. No hay servidor de aplicación, gestor de paquetes ni paso de compilación para navegar. El modo interactivo usa <code>fetch</code> y necesita un origen HTTP; en local basta ejecutar <code>python3 -m http.server</code> en la raíz. La <a href="../index.html">portada</a> y el <a href="../resultados.html">respaldo académico</a> se leen sin JavaScript.</p>
+<h2 id="portada-académica">Portada académica</h2>
+<p>La <a href="../index.html">portada</a> enlaza directamente los cuatro cuadernos. El menú lleva al <a href="../cinematografico.html">modo cinematográfico</a> y al <a href="../herramientas/generador.html">generador</a>. La <a href="../english.html">versión en inglés</a> enlaza los mismos cuadernos, que están en español. El curso y el profesor Ricardo Guzmán Fuentes figuran en el <a href="https://github.com/LuisMAC2022/tex/blob/c6daf28e097d1fa673a6db83f270f1f329200eb8/temario.md">temario de Cálculo III en tex</a>. La <a href="../index.html#integrantes">portada</a> y los <a href="../creditos.html">créditos</a> identifican al equipo. La procedencia de los emblemas está en <a href="identidad.html">Identidad visual</a>.</p>
+<h2 id="páginas-y-carga-de-scripts">Páginas y carga de scripts</h2>
+<p>Orden de la tabla: de izquierda a derecha. Los scripts clásicos sin <code>defer</code> se ejecutan al encontrarlos; los diferidos se ejecutan en el orden de sus etiquetas después de analizar el documento. Se enumeran las 14 páginas propias; no se incluye el contenido de terceros bajo <code>vendor/</code>.</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Página</th>
+<th>Función y entrada</th>
+<th>Scripts</th>
+<th>Datos que lee</th>
+<th>Sin JavaScript</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="../index.html"><code>index.html</code></a></td>
+<td>Inicio en español; cuatro cuadernos, conclusiones breves y navegación.</td>
+<td>Ninguno; usa <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/portada.css"><code>portada.css</code></a>.</td>
+<td>Ningún JSON; cuadernos, integrantes y conclusiones están escritos en el HTML.</td>
+<td>Portada completa, incluidos el menú y el acceso a Colab y al respaldo.</td>
+</tr>
+<tr class="even">
+<td><a href="../english.html"><code>english.html</code></a></td>
+<td>Portada equivalente en inglés; el resto de la experiencia se enlaza en español.</td>
+<td>Ninguno; <code>portada.css</code>.</td>
+<td>Ningún JSON; el contenido y las URL están en el HTML.</td>
+<td>Portada completa en inglés.</td>
+</tr>
+<tr class="odd">
+<td><a href="../creditos.html"><code>creditos.html</code></a></td>
+<td>Autoría y procedencia de los logotipos.</td>
+<td>Ninguno; <code>portada.css</code>.</td>
+<td>Ningún JSON; emblemas locales y enlaces a sus fuentes.</td>
+<td>Créditos completos.</td>
+</tr>
+<tr class="even">
+<td><a href="../mapa-del-sitio.html"><code>mapa-del-sitio.html</code></a></td>
+<td>Directorio navegable. También enlaza el <a href="../sitemap.xml">mapa XML</a>, que no es una página HTML ni enumera las rutas de compatibilidad.</td>
+<td>Ninguno; <code>portada.css</code>.</td>
+<td>Ningún JSON; lista de páginas escrita en el HTML.</td>
+<td>Directorio navegable completo.</td>
+</tr>
+<tr class="odd">
+<td><a href="../resultados.html"><code>resultados.html</code></a></td>
+<td>Copia académica autónoma de las cuatro entregas. Los enlaces a Colab y fuentes externas sí necesitan Internet.</td>
+<td>Ninguno; tampoco depende de CSS externo, imágenes ni JSON en tiempo de ejecución.</td>
+<td>La copia contiene los datos incorporados por el generador; no los solicita después.</td>
+<td>Las cuatro fichas congeladas, con fórmulas detalladas en LaTeX textual.</td>
+</tr>
+<tr class="even">
+<td><a href="../cinematografico.html"><code>cinematografico.html</code></a></td>
+<td>Película y campus interactivo (<code>#contenido</code>); modos <code>cine</code>, <code>laboratorio</code> y <code>juego</code>; capas por problema, coordenadas y minijuegos.</td>
+<td>Clásicos al pie: <code>entregas.js</code> → <code>escenas.js</code> → <code>campus-puntos.js</code> → <code>pelicula.js</code>. Luego diferidos: <code>campus-vista.js</code> → <code>simulacion-pet.js</code> → <code>campus-modelos.js</code> → <code>campus-modos.js</code> → <code>simulacion.js</code> → <code>campus-juegos.js</code>.</td>
+<td>Plano SVG; <code>puntos.json</code>; cuatro entregas; <code>data/simulacion/{entradas,poblacion,escala,ubicaciones,rejilla}.json</code>; <code>data/basura/{cafeterias,contenedores}.json</code>; <code>juegos/acopios.json</code>.</td>
+<td>Oculta película y simulación y ofrece enlaces a las cuatro entregas en HTML puro y a los cuadernos.</td>
+</tr>
+<tr class="odd">
+<td><a href="../problema.html?id=basura"><code>problema.html</code></a></td>
+<td>Plantilla de ficha. <code>?id=</code> admite <code>agua</code>, <code>basura</code>, <code>estacionamiento</code> y <code>fes_directo</code>.</td>
+<td>Todos diferidos: <code>vendor/katex/katex.min.js</code> → <code>vendor/katex/contrib/auto-render.min.js</code> → <code>escenas.js</code> → <code>entregas.js</code> → <code>problema.js</code> → <code>escena-problema.js</code>.</td>
+<td><code>data/&lt;id&gt;/resultados.json</code> de la ficha solicitada; imágenes de figuras referenciadas en el JSON, si existen.</td>
+<td>Encabezado genérico y enlaces a las cuatro entregas en HTML puro.</td>
+</tr>
+<tr class="even">
+<td><a href="../simulacion.html"><code>simulacion.html</code></a></td>
+<td>Compatibilidad. Conserva parámetros y redirige a <code>cinematografico.html#contenido</code>.</td>
+<td>Un script en línea con <code>location.replace</code>; enlace de respaldo.</td>
+<td>Ninguno.</td>
+<td>El enlace estático abre la vista integrada.</td>
+</tr>
+<tr class="odd">
+<td><a href="../mapa-pet.html"><code>mapa-pet.html</code></a></td>
+<td>Compatibilidad. Conserva parámetros, fija <code>problema=basura</code> y dirige al campus integrado.</td>
+<td>Un script en línea con <code>location.replace</code>; enlace de respaldo.</td>
+<td>Ninguno.</td>
+<td>El enlace estático abre la capa PET en la vista integrada.</td>
+</tr>
+<tr class="even">
+<td><a href="../generador.html"><code>generador.html</code></a></td>
+<td>Compatibilidad. Redirige a <code>herramientas/generador.html</code>.</td>
+<td>Script en línea preserva consulta y fragmento; también hay <code>meta refresh</code> y enlace directo.</td>
+<td>Ninguno.</td>
+<td>El navegador sigue el <code>meta refresh</code> sin trasladar la consulta ni el fragmento; queda además el enlace directo.</td>
+</tr>
+<tr class="odd">
+<td><a href="../herramientas/generador.html"><code>herramientas/generador.html</code></a></td>
+<td>Editor del plano: coloca puntos y descarga PNG o JSON.</td>
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/herramientas/generador.js"><code>herramientas/generador.js</code></a>, clásico al pie.</td>
+<td><code>mapa_vectorizado.svg</code>; los puntos nuevos los introduce el usuario.</td>
+<td>Formulario deshabilitado y plano sin dibujar ni exportar.</td>
+</tr>
+<tr class="even">
+<td><a href="../herramientas/rejilla.html"><code>herramientas/rejilla.html</code></a></td>
+<td>Regenera el costo de la rejilla para guardar en <code>data/simulacion/rejilla.json</code>.</td>
+<td><code>../campus-puntos.js</code>, diferido; el script en línea registra el clic y usa <code>CampusRejilla</code> al pulsar descargar.</td>
+<td><code>mapa_vectorizado.svg</code> como imagen, sin leer una rejilla existente.</td>
+<td>Descripción y vista del plano; el botón no genera la descarga.</td>
+</tr>
+<tr class="odd">
+<td><a href="../juegos/pet.html"><code>juegos/pet.html</code></a></td>
+<td>Clasificación y preparación de envases PET; autónomo o embebido con <code>?embebido=1&amp;contenedor=…</code>.</td>
+<td>Un script clásico en línea; no reutiliza el motor del campus.</td>
+<td><code>../data/basura/contenedores.json</code>; estado local del juego; saldo y reloj del campus si está embebido.</td>
+<td>Instrucciones y valores iniciales sin generación, inventario dinámico ni acciones.</td>
+</tr>
+<tr class="even">
+<td><a href="../juegos/composta.html"><code>juegos/composta.html</code></a></td>
+<td>Preparación de residuos orgánicos; autónomo o embebido con la misma convención de URL.</td>
+<td>Un script clásico en línea; no reutiliza el motor del campus.</td>
+<td><code>juegos/acopios.json</code>; estado local del juego; saldo y reloj del campus si está embebido.</td>
+<td>Instrucciones, supuestos y valores iniciales sin recolección ni preparación interactiva.</td>
+</tr>
+</tbody>
+</table></div>
+<p>En el campus, <code>?problema=</code> preselecciona la capa; <code>?coords=1</code> omite la película y habilita captura de coordenadas. La selección de modo se resuelve desde la URL, después desde <code>localStorage</code> (<code>c3:modo:v1</code>) y, si no hay valor válido, se usa Cine. Cambiar de modo no crea otra página ni otro motor de simulación.</p>
+<h2 id="módulos-y-contratos">Módulos y contratos</h2>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Archivo</th>
+<th>Globales compartidas o frontera pública</th>
+<th>Responsabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/entregas.js"><code>entregas.js</code></a></td>
+<td><code>loadDeliveries(ids)</code>; <code>problemIds</code> como constante de script clásico, no propiedad de <code>window</code>.</td>
+<td>Resuelve pares <code>[id, ficha o null]</code>; valida el identificador del JSON y comparte una promesa por ficha y por lote durante la vida de la página.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/escenas.js"><code>escenas.js</code></a></td>
+<td>Constantes de script clásico <code>ESCENAS</code> y <code>ESCENAS_ORDEN</code>.</td>
+<td>Textos, color y orden narrativo que comparten película y cabeceras de ficha.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/campus-puntos.js"><code>campus-puntos.js</code></a></td>
+<td><code>window.CampusCarga.leerJSON(ruta)</code>; <code>window.CampusPuntos.entradas()</code> y <code>.cafeterias()</code>; <code>window.CampusRejilla</code> con dimensiones y <code>construir</code>, <code>guardar</code>, <code>leer</code>.</td>
+<td>Memoriza promesas por ruta; comprueba el sistema de coordenadas; carga puntos; serializa o reconstruye la rejilla.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/pelicula.js"><code>pelicula.js</code></a></td>
+<td><code>window.__pelicula</code> para diagnóstico (<code>escena</code>, <code>avanzar</code>, <code>entrar</code>).</td>
+<td>Escenas, navegación, cámara narrativa y animaciones. Consulta datos compartidos con el campus; conserva respaldo narrativo cuando alguna carga falla. No lleva el reloj de la simulación.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/campus-vista.js"><code>campus-vista.js</code></a></td>
+<td><code>window.CampusVista</code>: <code>select</code>, <code>camera</code>, <code>layer</code>, <code>setPetSites</code>; eventos <code>c3:camara</code> y <code>c3:capa</code>.</td>
+<td>Plano, pines, información de capas, zoom, paneo y coordenadas; la cámara no sustituye el estado de la jornada.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/simulacion-pet.js"><code>simulacion-pet.js</code></a></td>
+<td><code>window.CampusPet.optimizar(gen, k)</code>.</td>
+<td>Optimización determinista de sitios a partir de cafeterías y pesos; devuelve posiciones, costo cuadrático y recorrido recto.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/campus-modelos.js"><code>campus-modelos.js</code></a></td>
+<td><code>window.CampusModelos</code>: <code>iniciar</code>, <code>estado</code>, <code>cambiar</code>, <code>reset</code>, <code>esReferencia</code>, <code>poblacion</code>, <code>fes</code>, <code>areaParada</code>, <code>parking</code>, <code>aguaCap</code>; evento <code>c3:parametros</code>.</td>
+<td>Valida y mantiene los parámetros compartidos; calcula referencias comparables con los cuadernos. No ejecuta Colab.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/campus-modos.js"><code>campus-modos.js</code></a></td>
+<td>No exporta un objeto propio; publica <code>c3:modo</code>.</td>
+<td>Selector y controles de Cine/Laboratorio/Juego, edición de parámetros y resumen de consecuencias. Lee el modelo y consulta la simulación.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/simulacion.js"><code>simulacion.js</code></a></td>
+<td><code>window.CampusSimulacion</code>: <code>enfoque</code>, <code>sites</code>, <code>saldo</code>, <code>total</code>, <code>recolectar</code>, <code>minuto</code>, <code>organicos</code>, <code>resumen</code>, <code>posicionPet</code>; <code>window.__sim</code> solo con <code>?debug</code>.</td>
+<td>Reloj, agentes, rutas, estacionamiento, agua y depósitos. Consume <code>c3:parametros</code>; emite <code>c3:simulacion-lista</code>, <code>c3:reinicio</code>, <code>c3:sitios</code>, <code>c3:botella</code>, <code>c3:organico</code>, <code>c3:recoleccion</code> y <code>c3:fin</code>.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/campus-juegos.js"><code>campus-juegos.js</code></a></td>
+<td>No exporta un objeto propio; publica <code>c3:material</code> y enlaza el <code>iframe</code> por <code>postMessage</code>.</td>
+<td>Marcadores de residuos y saldos, arrastre de propuestas, apertura y sincronización de cada juego. Valida origen, ventana emisora e identificador del contenedor para mensajes del juego abierto.</td>
+</tr>
+<tr class="odd">
+<td><a href="../juegos/pet.html"><code>juegos/pet.html</code></a> / <a href="../juegos/composta.html"><code>juegos/composta.html</code></a></td>
+<td><code>window.PETGenerador</code> / <code>window.OrganicosGenerador</code> en la ventana de cada juego, no en el campus.</td>
+<td>Mecánicas y persistencia local del juego. En modo embebido, el anfitrión suministra saldo/reloj y registra retiros; el almacenamiento del modo autónomo se separa por clave.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/problema.js"><code>problema.js</code></a> / <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/escena-problema.js"><code>escena-problema.js</code></a></td>
+<td>La ficha usa <code>loadDeliveries</code> y <code>renderMathInElement</code> si están disponibles; la cabecera usa las constantes narrativas.</td>
+<td>Recupera, valida y presenta el JSON; si no está el cargador, intenta <code>fetch</code> directo. Si falta KaTeX, queda el LaTeX visible. Si no hay datos útiles, enlaza a <a href="../resultados.html"><code>resultados.html</code></a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="qué-leen-y-escriben-los-scripts">Qué leen y escriben los scripts</h3>
+<p>Se distinguen las exportaciones de aplicación de las API del navegador. Las constantes de un script clásico comparten alcance léxico con los otros scripts clásicos, aunque no sean propiedades de <code>window</code>.</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Script</th>
+<th>Lee del alcance global</th>
+<th>Escribe en el alcance global</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>entregas.js</code></td>
+<td>No consume otro módulo.</td>
+<td><code>problemIds</code>, <code>entregasPorId</code>, <code>lotesDeEntregas</code>, <code>leerEntrega</code> y <code>loadDeliveries</code>.</td>
+</tr>
+<tr class="even">
+<td><code>escenas.js</code></td>
+<td>No consume otro módulo.</td>
+<td><code>ESCENAS</code> y <code>ESCENAS_ORDEN</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>campus-puntos.js</code></td>
+<td>Su propio <code>CampusCarga</code> para entradas y cafeterías.</td>
+<td><code>window.CampusCarga</code>, <code>window.CampusPuntos</code> y <code>window.CampusRejilla</code>.</td>
+</tr>
+<tr class="even">
+<td><code>pelicula.js</code></td>
+<td><code>ESCENAS</code>, <code>ESCENAS_ORDEN</code>, <code>loadDeliveries</code>, <code>CampusCarga</code> y <code>CampusPuntos</code>.</td>
+<td><code>window.__pelicula</code>; no crea el estado de la simulación.</td>
+</tr>
+<tr class="odd">
+<td><code>campus-vista.js</code></td>
+<td><code>CampusCarga</code>, <code>loadDeliveries</code> y <code>CampusSimulacion</code> para buscar un encuadre.</td>
+<td><code>window.CampusVista</code>.</td>
+</tr>
+<tr class="even">
+<td><code>simulacion-pet.js</code> y <code>campus-modelos.js</code></td>
+<td>No consumen otro módulo para inicializarse.</td>
+<td><code>window.CampusPet</code> y <code>window.CampusModelos</code>, respectivamente.</td>
+</tr>
+<tr class="odd">
+<td><code>campus-modos.js</code></td>
+<td><code>CampusModelos</code>, <code>CampusVista</code> y, al consultar el resumen, <code>CampusSimulacion</code>.</td>
+<td>No exporta un objeto.</td>
+</tr>
+<tr class="even">
+<td><code>simulacion.js</code></td>
+<td><code>CampusRejilla</code>, <code>CampusCarga</code>, <code>CampusPuntos</code>, <code>CampusModelos</code>, <code>CampusPet</code>, <code>CampusVista</code>.</td>
+<td><code>window.CampusSimulacion</code> y, en depuración, <code>window.__sim</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>campus-juegos.js</code></td>
+<td><code>CampusVista</code> y <code>CampusSimulacion</code>.</td>
+<td>No exporta un objeto.</td>
+</tr>
+<tr class="even">
+<td><code>katex.min.js</code> y <code>auto-render.min.js</code></td>
+<td>El segundo lee <code>katex</code>.</td>
+<td>El primero expone <code>katex</code>; el segundo expone <code>renderMathInElement</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>problema.js</code></td>
+<td><code>loadDeliveries</code> y <code>renderMathInElement</code> si están disponibles.</td>
+<td>Constantes léxicas <code>id</code>, <code>report</code>, <code>pending</code>, <code>labels</code> y funciones de script clásico, entre ellas <code>show</code>, <code>leerFicha</code> y <code>markdown</code>. No exporta una API de campus.</td>
+</tr>
+<tr class="even">
+<td><code>escena-problema.js</code></td>
+<td><code>ESCENAS</code> y <code>ESCENAS_ORDEN</code>.</td>
+<td>No exporta un objeto; rellena la cabecera y cambia el título del documento.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="flujo-de-datos-y-dependencias">Flujo de datos y dependencias</h2>
+<ul>
+<li><strong>Entregas:</strong> las salidas de los cuadernos de Colab se trasladan a los cuatro <code>data/&lt;id&gt;/resultados.json</code>; no hay llamada a la API de Colab en el navegador. <code>entregas.js</code> los entrega a la ficha, que crea el HTML y aplica KaTeX local a la notación cuando está disponible. <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/herramientas/compilar_respaldo.py"><code>herramientas/compilar_respaldo.py</code></a> genera las copias <a href="../resultados.html">HTML</a> y <a href="../respaldo/resultados.txt">TXT</a> fuera del navegador. Ni la película ni el puntaje de un juego escriben estos resultados.</li>
+<li><strong>Campus:</strong> <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/puntos.json"><code>puntos.json</code></a> da los pines; la simulación usa además <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/entradas.json">entradas</a>, <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/poblacion.json">población</a>, <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/escala.json">escala</a>, <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/ubicaciones.json">ubicaciones</a>, <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/basura/cafeterias.json">cafeterías</a>, <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/basura/contenedores.json">contenedores</a> y <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/juegos/acopios.json">acopios</a>. El plano <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/mapa_vectorizado.svg">SVG</a> define las coordenadas: 1448 × 1086, con origen arriba a la izquierda. La <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/data/simulacion/rejilla.json">rejilla precalculada</a> evita leer píxeles del SVG al arrancar cuando es válida; la simulación puede reconstruirla a partir de la imagen.</li>
+<li><strong>Minijuegos:</strong> el campus abre <code>juegos/pet.html</code> o <code>juegos/composta.html</code> en un único <code>iframe</code> cuando se solicita. El mensaje <code>listo</code> permite sincronizar; los avisos de nuevas botellas u orgánicos y los minutos simulados fluyen hacia el juego. Los retiros confirmados regresan por <code>recolectadas</code>; PET puede reportar <code>material-util</code> en gramos. No hay escritura en el servidor.</li>
+<li><strong>Comprobación de alcance:</strong> no existen <code>lector.js</code> ni <code>capas.js</code> en esta revisión, ni se instancian Web Workers para cargar entregas. <code>entregas.js</code> hace <code>fetch</code> en el hilo principal y la ficha puede leer el JSON incluso sin él. Las capas de la interfaz del campus son de <code>campus-vista.js</code>, no del antiguo script de fichas. Véase <a href="resiliencia.html">la estrategia vigente de respaldo</a>.</li>
+</ul>
+<div class="flujo"><p><strong>Ficha web</strong> · Colab → resultados.json → entregas.js → problema.html + KaTeX.</p><p><strong>Respaldo autónomo</strong> · resultados.json → compilar_respaldo.py → resultados.html y resultados.txt.</p><details><summary>Ver diagrama completo en Mermaid</summary><pre><code>flowchart TD
+    Inicio[&quot;index.html / english.html&quot;] --&gt; Cine[&quot;cinematografico.html&quot;]
+    Inicio --&gt; Copia[&quot;resultados.html (autónomo)&quot;]
+    Inicio --&gt; Colab[&quot;Cuadernos de Colab&quot;]
+    Cine --&gt; Ficha[&quot;problema.html?id=…&quot;]
+    Cine --&gt; Pelicula[&quot;pelicula.js&quot;]
+    Cine --&gt; Vista[&quot;CampusVista · capas y cámara&quot;]
+    Escenas[&quot;escenas.js&quot;] --&gt; Pelicula
+    Escenas --&gt; Ficha
+    Entregas[&quot;entregas.js · fetch y memo&quot;] --&gt; Pelicula
+    Entregas --&gt; Ficha
+    Colab --&gt;|&quot;resultados incorporados al repositorio&quot;| Datos[&quot;data/*/resultados.json&quot;]
+    Datos --&gt; Entregas
+    Ficha --&gt;|&quot;render de fórmulas&quot;| Katex[&quot;KaTeX local&quot;]
+    Datos -. &quot;fetch directo de respaldo&quot; .-&gt; Ficha
+    Datos --&gt; Compilar[&quot;compilar_respaldo.py&quot;]
+    Compilar --&gt; Copia
+    Compilar --&gt; Plano[&quot;respaldo/resultados.txt&quot;]
+    Ficha -. &quot;si no hay entrega interactiva&quot; .-&gt; Copia
+    Puntos[&quot;CampusCarga / CampusPuntos / CampusRejilla&quot;] --&gt; Pelicula
+    Puntos --&gt; Motor[&quot;CampusSimulacion · jornada&quot;]
+    Puntos --&gt; Vista
+    Mapa[&quot;SVG y datos espaciales&quot;] --&gt; Puntos
+    Modelos[&quot;CampusModelos · parámetros&quot;] --&gt;|&quot;c3:parametros&quot;| Motor
+    Optimo[&quot;CampusPet · optimización&quot;] --&gt; Motor
+    Vista --&gt;|&quot;cámara&quot;| Motor
+    Motor --&gt;|&quot;enfoque&quot;| Vista
+    Modos[&quot;campus-modos.js&quot;] --&gt; Modelos
+    Modos --&gt; Vista
+    Motor --&gt;|&quot;c3:botella / c3:organico&quot;| Puente[&quot;campus-juegos.js&quot;]
+    Puente --&gt;|&quot;recolección en simulación&quot;| Motor
+    Puente --&gt;|&quot;postMessage, mismo origen&quot;| Juegos[&quot;iframe PET o composta&quot;]
+    Juegos --&gt;|&quot;retiro / material&quot;| Puente</code></pre></details></div>
+<h2 id="auditoría">Auditoría</h2>
+<p>La <a href="auditoria.html">auditoría de lineamientos web UNAM</a> separa las comprobaciones de la portada del alcance del resto del sitio. Sus <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/auditoria/resultados.json">datos de pruebas</a> quedan junto al informe.</p>
+
+<footer>Fuente: <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/docs/arquitectura.md">documentación de C3 · cb0068f</a>. Este sitio es una copia de esa revisión.</footer></main>
+<aside class="indice"><nav aria-label="En esta página"><p class="rotulo">En esta página</p><ul><li class="nivel-2"><a href="#portada-académica">Portada académica</a></li><li class="nivel-2"><a href="#páginas-y-carga-de-scripts">Páginas y carga de scripts</a></li><li class="nivel-2"><a href="#módulos-y-contratos">Módulos y contratos</a></li><li class="nivel-3"><a href="#qué-leen-y-escriben-los-scripts">Qué leen y escriben los scripts</a></li><li class="nivel-2"><a href="#flujo-de-datos-y-dependencias">Flujo de datos y dependencias</a></li><li class="nivel-2"><a href="#auditoría">Auditoría</a></li></ul></nav></aside></div>
+</body></html>

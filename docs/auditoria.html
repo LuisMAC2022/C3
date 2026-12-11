@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Revisión histórica de los lineamientos UNAM, con hallazgos y pendientes."><title>Auditoría web · Documentación de Cálculo III</title>
+<link rel="stylesheet" href="estilo-docs.css"></head><body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header class="barra"><div class="barra-in"><a class="marca" href="index.html"><span class="sellos"><img src="../assets/identidad/unam-oro.webp" width="33" height="38" alt=""><img src="../assets/identidad/acatlan-oro.webp" width="31" height="38" alt=""></span><span><strong>Cálculo III</strong><small>Documentación · FES Acatlán</small></span></a>
+<nav aria-label="Proyecto original"><a href="../index.html">Proyecto</a><a href="../resultados.html">Resultados</a></nav></div></header>
+<div class="marco"><aside class="menu"><nav aria-label="Documentación"><p class="rotulo">Documentación</p><ul><li><a href="index.html">Inicio</a></li><li><a href="arquitectura.html">Arquitectura</a></li><li><a href="datos.html">Datos y entregas</a></li><li><a href="simulacion.html">Cine y simulación</a></li><li><a href="juegos.html">Minijuegos</a></li><li><a href="mantenimiento.html">Mantenimiento</a></li><li><a href="resiliencia.html">Resiliencia</a></li><li><a href="rendimiento.html">Rendimiento</a></li><li><a href="auditoria.html" aria-current="page">Auditoría web</a></li><li><a href="identidad.html">Identidad visual</a></li></ul></nav></aside>
+<main id="contenido" tabindex="-1"><p class="ceja">PROYECTO ACADÉMICO · FES ACATLÁN</p><blockquote>
+<p>Instantánea del 10 dic 2026 sobre la rama dot/portada-unam, hoy integrada en main. Algunos hallazgos ya se corrigieron; por ejemplo, las fichas sin JavaScript ya enlazan a resultados.html.</p>
+</blockquote>
+<h1 id="informe-de-cumplimiento--catic-2016">Informe de cumplimiento · CATIC 2016</h1>
+<p><strong>Sitio:</strong> <a href="../index.html">C3 en GitHub Pages</a> · <strong>Fecha:</strong> 10 de diciembre de 2026 · <strong>Modo:</strong> AUDIT · <strong>Protocolo:</strong> v1.0 · <strong>Idioma:</strong> es. <strong>Fuente auditada:</strong> rama <code>dot/portada-unam</code>, servida con <code>python3 -m http.server</code>. El sitio público se inspeccionó en lectura; no se desplegó la propuesta. Las URLs del anexo identifican el destino previsto; las observaciones de portadas, metadatos y navegador corresponden a la rama, salvo cuando se indica “público”.</p>
+<p><strong>Capacidades:</strong> FETCH ✓ · RENDER ✓ (Chromium; Gecko y WebKit pendientes) · EXEC ✓ (axe-core, Playwright, Nu, parser XML) · WEBTOOLS — (no se usó validación HTML/CSS en línea) · SOURCE ✓. <strong>Parámetros:</strong> FES Acatlán es la entidad académica de origen, no una administradora confirmada; PARENT_ENTITY_URL: <a href="https://www.acatlan.unam.mx/">https://www.acatlan.unam.mx/</a>. MAX_PAGES: 50; sin envío de formularios; sin decisiones ni atestaciones. No se proporcionaron ENTITY_NAME/INSTITUTIONAL_EMAIL (IMG-07), EXPECTED_GA_ID (EST-01), PREVIOUS_URLS (VIS-07) ni informe anterior. No se copiaron contactos del temario. <strong>Fuentes:</strong> <a href="https://www.red-tic.unam.mx/recursos/2016/2016_Lineamiento_ConsejoAsesorTecnologiasInformacionComunicacion_01.pdf">Lineamientos de CATIC, octubre de 2016</a>, <a href="https://www.red-tic.unam.mx/PautasAccesibilidadWeb">pautas UNAM de accesibilidad 2024</a> como equivalencia de ACC-01 y <a href="https://visibilidadweb.unam.mx/recomendaciones-identidad-institucional">guía de identidad de Visibilidad Web</a> como referencia de diseño.</p>
+<h2 id="veredicto-no-cumple">Veredicto: NO CUMPLE</h2>
+<p>El dictamen aplica el protocolo institucional como referencia, no certifica ni presenta como oficial este proyecto estudiantil. Una portada accesible no subsana los incumplimientos del resto del sitio.</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Nivel</th>
+<th style="text-align: right;">PASS</th>
+<th style="text-align: right;">FAIL</th>
+<th style="text-align: right;">PARTIAL</th>
+<th style="text-align: right;">N/A</th>
+<th style="text-align: right;">NOT-VERIFIED</th>
+<th style="text-align: right;">NEEDS-HUMAN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td>M*</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>S</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="incumplimientos-obligatorios">Incumplimientos obligatorios</h2>
+<ul>
+<li><strong>Alojamiento y administración:</strong> GitHub Pages no está bajo <code>unam.mx</code> (VIS-11), no hay administración/contacto confirmado (IMG-07) ni etiqueta institucional (EST-01). No se inventaron los datos ni se agregó rastreo.</li>
+<li><strong>Navegación e identidad:</strong> los emblemas y el menú están en la portada y tres páginas auxiliares. La película, las fichas, el generador y los juegos no comparten todavía esta plantilla.</li>
+<li><strong>Accesibilidad:</strong> fichas con «Cargando entrega…» sin JavaScript; semántica del juguete PET y de las estadísticas del cine; falta un equivalente estático de la película.</li>
+<li><strong>Validación:</strong> hay errores de Nu en la película heredada (entre ellos dos <code>main</code> visibles y el <code>main</code> dentro de <code>noscript</code>). Cuatro mensajes se refieren a una propiedad moderna (<code>paint-order</code>) no reconocida por el validador utilizado; no se cuentan como errores de ejecución.</li>
+<li><strong>Error y localización:</strong> el 404 público es genérico de GitHub, sin retorno ni contacto de C3. Para el resto de criterios, véanse el estado y la evidencia de cada regla en el Anexo B.</li>
+</ul>
+<h2 id="comprobaciones-de-la-portada">Comprobaciones de la portada</h2>
+<ul>
+<li>Chromium 149.0.7827.23: 0 errores de ejecución/HTTP en los destinos locales muestreados al cargar. La portada presenta nueve nombres, dos imágenes locales y cuatro destinos Colab, todos con área de acción de al menos 44 px; no se verificaron los permisos privados de Colab.</li>
+<li>Con scripts deshabilitados: Tab mostró el enlace de salto; Enter enfocó el título de cuadernos; Enter en «Menú» lo abrió y Tab enfocó «Inicio». El mapa HTML también funcionó como navegación sin scripts.</li>
+<li>Prueba adicional a 390 px: ancho de documento 390 px. Los cuatro enlaces coinciden exactamente con <code>data/*/resultados.json</code>. En medios de impresión se mantienen las cuatro tarjetas y desaparece el menú.</li>
+<li>Contraste calculado de portada: texto principal <strong>13.73:1</strong> y secundario <strong>7.07:1</strong> sobre el fondo.</li>
+<li>Nu: 0 errores de HTML en los cuatro archivos nuevos/rediseñados (sección de créditos, mapa del sitio y portadas en ambos idiomas), y 0 mensajes en <code>portada.css</code> con <code>--css</code>. axe: 0 infracciones automáticas en esos cuatro destinos; no equivale a certificar WCAG.</li>
+</ul>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Ventana (px)</th>
+<th style="text-align: right;">Documento (px)</th>
+<th style="text-align: right;">Emblemas cargados</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1024×768</td>
+<td style="text-align: right;">1024×768</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">320×768</td>
+<td style="text-align: right;">320×1563</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">360×768</td>
+<td style="text-align: right;">360×1494</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">768×768</td>
+<td style="text-align: right;">768×946</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1440×768</td>
+<td style="text-align: right;">1440×774</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="confirmaciones-y-pruebas-pendientes">Confirmaciones y pruebas pendientes</h2>
+<ul>
+<li>¿Quién se haría cargo de revisar contenido, enlaces y disponibilidad, y con qué frecuencia? ¿Hubo validación con usuarios durante el diseño?</li>
+<li>Si se quiere publicar como sitio institucional: confirmar dependencia, correo funcional, titularidad, dominio y si procede analítica institucional.</li>
+<li>Probar Gecko y WebKit, zoom real al 200 %, navegación completa con tecnologías de apoyo y Jigsaw. Repetir los checks HTTP de candidatos nuevos después de publicar.</li>
+</ul>
+<h2 id="conflictos-del-lineamiento-aplicados">Conflictos del lineamiento aplicados</h2>
+<p>CF-01/02/09: prevalece la lista final en pie, créditos y demás requisitos repetidos. CF-03: GA4 como sustituto moderno, sin inventar ID. CF-04: se exige una sola pantalla a 1024×768. CF-05: validación de marcado y errores del servicio se revisan por separado. CF-06/07: equivalentes actuales de accesibilidad y tecnologías obsoletas. CF-08: no hay medios audiovisuales grabados. CF-10: portada inglesa propia, no un widget.</p>
+<h2 id="anexo-a--muestra">Anexo A · Muestra</h2>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>URL prevista</th>
+<th style="text-align: right;">Profundidad</th>
+<th style="text-align: right;">HTTP local</th>
+<th style="text-align: right;">axe WCAG A/AA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="../index.html">Inicio</a></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td><a href="../english.html">english.html</a></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td><a href="../creditos.html">creditos.html</a></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td><a href="../mapa-del-sitio.html">mapa-del-sitio.html</a></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td><a href="../cinematografico.html">cinematografico.html</a></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td><a href="../herramientas/generador.html">herramientas/generador.html</a></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td><a href="../problema.html?id=agua">problema.html?id=agua</a></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td><a href="../problema.html?id=basura">problema.html?id=basura</a></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td><a href="../problema.html?id=estacionamiento">problema.html?id=estacionamiento</a></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td><a href="../problema.html?id=fes_directo">problema.html?id=fes_directo</a></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td><a href="../juegos/pet.html">juegos/pet.html</a></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td><a href="../juegos/composta.html">juegos/composta.html</a></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Origen público:</strong> robots.txt de host = 404; sitemap.xml de proyecto = 404; 10 HTML enlazados respondieron 200; la ruta de error respondió 404. El rastreo público usó un segundo entre solicitudes, sin autenticación, formularios ni pruebas de seguridad. El sitemap de la rama se analizó como XML y sus 12 rutas devolvieron 200 al resolverlas en local.</p>
+<h2 id="anexo-b--tabla-completa">Anexo B · Tabla completa</h2>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de referencia"><table>
+<thead>
+<tr class="header">
+<th>Regla</th>
+<th>Nivel</th>
+<th>Estado</th>
+<th>Evidencia y corrección cuando corresponde</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NAV-01</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../problema.html?id=agua">Evidencia</a>: 6 páginas a profundidad 2: las 4 fichas y los 2 juegos; ninguna presenta ruta de navegación completa. (0/6). <strong>Acción:</strong> Añadir Inicio › sección › página actual.</td>
+</tr>
+<tr class="even">
+<td>NAV-02</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../problema.html?id=agua">Evidencia</a>: La ficha solo enlaza a «Volver al campus»; conteo de enlaces explícitos a la portada. (7/12). <strong>Acción:</strong> Añadir Inicio visible en fichas y generador.</td>
+</tr>
+<tr class="odd">
+<td>NAV-03</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../herramientas/generador.html">Evidencia</a>: Solo las cuatro páginas nuevas enlazan tanto a UNAM como a FES Acatlán. (4/12). <strong>Acción:</strong> Reutilizar enlaces institucionales en páginas internas.</td>
+</tr>
+<tr class="even">
+<td>NAV-06</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: No hay campo de búsqueda en la portada. <strong>Acción:</strong> Ofrecer búsqueda del contenido del proyecto o acordar una excepción.</td>
+</tr>
+<tr class="odd">
+<td>NAV-08</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../cinematografico.html">Evidencia</a>: El menú compartido aparece solo en 4 páginas; la película tiene navegación por escenas, no el menú principal. (4/12). <strong>Acción:</strong> Unificar rutas principales también en las páginas existentes.</td>
+</tr>
+<tr class="even">
+<td>FUN-06</td>
+<td>M</td>
+<td>PARTIAL</td>
+<td><a href="../problema.html?id=agua">Evidencia</a>: La portada y sus tres auxiliares comparten @media print; los resultados y el generador no ofrecen una vista de impresión declarada. <strong>Acción:</strong> Definir y probar la impresión de fichas y documentación.</td>
+</tr>
+<tr class="odd">
+<td>CLA-04</td>
+<td>M</td>
+<td>PARTIAL</td>
+<td><a href="../index.html">Evidencia</a>: portada.css distingue :visited (#62427e). El CSS heredado no ofrece una regla equivalente común. <strong>Acción:</strong> Distinguir enlaces visitados en las páginas existentes.</td>
+</tr>
+<tr class="even">
+<td>CLA-09</td>
+<td>M</td>
+<td>PARTIAL</td>
+<td><a href="../index.html">Evidencia</a>: Portada y auxiliares: enlaces de texto subrayados. No se midieron todos los estados ni los enlaces embebidos del sitio. <strong>Acción:</strong> Comprobar los estados de los enlaces en cada pantalla interna.</td>
+</tr>
+<tr class="odd">
+<td>CLA-10</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../problema.html?id=agua">Evidencia</a>: Portada clara con contraste 13.73:1 y texto secundario 7.07:1; las fichas usan tema oscuro, contrario a fondo claro/texto oscuro del protocolo. <strong>Acción:</strong> Aplicar un tema claro legible a las fichas, sin alterar la lectura de los datos.</td>
+</tr>
+<tr class="even">
+<td>RET-01</td>
+<td>M</td>
+<td>PARTIAL</td>
+<td><a href="../herramientas/generador.html">Evidencia</a>: La portada muestra foco y aria-current; el generador anuncia «Cargando el plano…». No se comprobó toda la retroalimentación de los juegos. <strong>Acción:</strong> Revisar estados y anuncios de los flujos interactivos.</td>
+</tr>
+<tr class="odd">
+<td>COH-02</td>
+<td>M</td>
+<td>PARTIAL</td>
+<td><a href="../problema.html?id=basura">Evidencia</a>: Los enlaces especifican el tema, pero el nombre de varias fichas difiere del título que introduce la escena. <strong>Acción:</strong> Usar títulos descriptivos que coincidan con los enlaces.</td>
+</tr>
+<tr class="even">
+<td>COH-03</td>
+<td>M</td>
+<td>PARTIAL</td>
+<td><a href="../problema.html?id=basura">Evidencia</a>: Los 12 títulos renderizados son distintos; el título de la ficha PET («La cafetería») no describe por sí solo los resultados. <strong>Acción:</strong> Combinar nombre de escena con tema de la ficha.</td>
+</tr>
+<tr class="odd">
+<td>ERR-02</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="https://luismac2022.github.io/C3/auditoria-lineamientos-404-check">Evidencia</a>: La página pública de error de GitHub habla en inglés y no orienta a recuperar C3. <strong>Acción:</strong> Crear un 404 en español con enlace directo al inicio de C3.</td>
+</tr>
+<tr class="even">
+<td>ERR-03</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="https://luismac2022.github.io/C3/auditoria-lineamientos-404-check">Evidencia</a>: HTTP 404 real; la plantilla genérica de GitHub no enlaza al inicio ni a un contacto propio de C3. <strong>Acción:</strong> Añadir ambos a una página de error, con el contacto confirmado.</td>
+</tr>
+<tr class="odd">
+<td>VIS-01</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../herramientas/generador.html">Evidencia</a>: Solo la portada y tres HTML auxiliares declaran keywords. (4/12). <strong>Acción:</strong> Añadir términos pertinentes en páginas restantes.</td>
+</tr>
+<tr class="even">
+<td>VIS-02</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../herramientas/generador.html">Evidencia</a>: La descripción falta en el generador, las cuatro fichas y PET. (6/12). <strong>Acción:</strong> Añadir una descripción distinta por contenido.</td>
+</tr>
+<tr class="odd">
+<td>VIS-05</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../problema.html?id=agua">Evidencia</a>: Solo la portada y auxiliares tienen la leyenda «UNAM, México». (4/12). <strong>Acción:</strong> Añadir la leyenda a los títulos internos, también si JavaScript los cambia.</td>
+</tr>
+<tr class="even">
+<td>VIS-11</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: El destino público previsto usa luismac2022.github.io, no un dominio terminado en .unam.mx. <strong>Acción:</strong> Un eventual portal oficial necesita un dominio asignado por la Universidad.</td>
+</tr>
+<tr class="odd">
+<td>ACC-01</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../problema.html?id=basura">Evidencia</a>: axe notificó aria-required-attr y nested-interactive en el juego de la ficha PET; en Cine, definition-list (.stats). La portada y tres auxiliares: 0 infracciones automáticas. (10/12 sin infracción automática). <strong>Acción:</strong> Corregir semántica del control SVG de PET y de la lista de definición en Cine; completar pruebas manuales.</td>
+</tr>
+<tr class="even">
+<td>ACC-03</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../problema.html?id=agua">Evidencia</a>: La portada abre menú y Colab sin JS, pero la ficha conserva «Cargando entrega…» sin mostrar los resultados. <strong>Acción:</strong> Servir un resumen estático y enlace al cuaderno en las fichas.</td>
+</tr>
+<tr class="odd">
+<td>ACC-07</td>
+<td>M*</td>
+<td>FAIL</td>
+<td><a href="../cinematografico.html">Evidencia</a>: Nu marca main dentro de noscript y dos main en el documento; axe marca .stats. No hay plantilla compartida en toda la muestra. <strong>Acción:</strong> Corregir landmarks y listas y reutilizar estructura visual.</td>
+</tr>
+<tr class="even">
+<td>ACC-08</td>
+<td>M*</td>
+<td>PARTIAL</td>
+<td><a href="../herramientas/generador.html">Evidencia</a>: El generador tiene figcaption que identifica el campus y explica la acción; no se verificaron descripciones equivalentes de todos los gráficos.</td>
+</tr>
+<tr class="odd">
+<td>ACC-09</td>
+<td>M*</td>
+<td>FAIL</td>
+<td><a href="../herramientas/generador.html">Evidencia</a>: El canvas sugiere introducir X/Y, pero el fieldset está desactivado sin JS; la película solo explica que necesita JavaScript. <strong>Acción:</strong> Ofrecer plano estático y resumen textual del recorrido.</td>
+</tr>
+<tr class="even">
+<td>EST-01</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: No hay etiqueta institucional GA4/GTM en la muestra. <strong>Acción:</strong> Instalar solamente si la entidad administradora suministra identificador y autoriza la medición.</td>
+</tr>
+<tr class="odd">
+<td>IMG-01</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: En la portada y tres auxiliares: escudo dorado a la izquierda y nombre completo visible en el mismo enlace. Las otras ocho vistas no lo incorporan. (4/12). <strong>Acción:</strong> Propagar encabezado si se decide institucionalizar el sitio.</td>
+</tr>
+<tr class="even">
+<td>IMG-02</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: Se usa alt="Universidad Nacional Autónoma de México, UNAM" en los cuatro encabezados nuevos. (4/12). <strong>Acción:</strong> Propagar encabezado a las vistas restantes.</td>
+</tr>
+<tr class="odd">
+<td>IMG-03</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: Los escudos nuevos enlazan a <a href="https://www.unam.mx/">https://www.unam.mx/</a>; no existe ese enlace con escudo en otras ocho vistas. (4/12). <strong>Acción:</strong> Propagar encabezado a las vistas restantes.</td>
+</tr>
+<tr class="even">
+<td>IMG-04</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: Identidad de FES Acatlán a la derecha en los encabezados nuevos; no en las páginas heredadas. (4/12). <strong>Acción:</strong> Propagar identidad de la facultad a las vistas restantes.</td>
+</tr>
+<tr class="odd">
+<td>IMG-05</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../problema.html?id=agua">Evidencia</a>: La portada identifica el trabajo estudiantil, pero no se inventó pie legal ni declaración de titularidad institucional. (5/12 con elemento footer, 0/12 con leyenda institucional). <strong>Acción:</strong> Definir un texto legal con el titular y aplicarlo como plantilla.</td>
+</tr>
+<tr class="even">
+<td>IMG-06</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: No hay leyenda de titularidad «© [año]» confirmada. <strong>Acción:</strong> Acordar titular y leyenda antes de incluirla.</td>
+</tr>
+<tr class="odd">
+<td>IMG-07</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: No hay dependencia administradora ni buzón institucional confirmado. El aviso identifica un proyecto estudiantil. <strong>Acción:</strong> Confirmar entidad y dirección funcional; no usar el correo del temario como administrador.</td>
+</tr>
+<tr class="even">
+<td>IMG-11</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: La portada mantiene los dos emblemas y nombre visible a 360, 768 y 1440 px. Ocho páginas no tienen encabezado equivalente. (4/12 con encabezado adaptado). <strong>Acción:</strong> Aplicar el encabezado adaptado también a las páginas internas.</td>
+</tr>
+<tr class="odd">
+<td>PLA-02</td>
+<td>M</td>
+<td>PARTIAL</td>
+<td><a href="../cinematografico.html">Evidencia</a>: Portada y auxiliares cargan portada.css; páginas heredadas definen tipografía en bloques style embebidos. <strong>Acción:</strong> Extraer tipografía interna a hojas externas.</td>
+</tr>
+<tr class="even">
+<td>ANI-03</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../cinematografico.html">Evidencia</a>: Sin JavaScript aparece «La película y la simulación necesitan JavaScript» y un enlace a Colab, pero no un resumen estático de las escenas. <strong>Acción:</strong> Incluir texto o imágenes estáticas que cuenten el recorrido.</td>
+</tr>
+<tr class="odd">
+<td>COD-01</td>
+<td>M</td>
+<td>FAIL</td>
+<td><a href="../cinematografico.html">Evidencia</a>: Nu v26.12.9: 29 mensajes de error y 2 avisos en Cine; 0 en HTML nuevo y 0 mensajes en la hoja nueva con Nu --css. No se ejecutó Jigsaw por separado. <strong>Acción:</strong> Corregir estructura de Cine y repetir ambos validadores para completar el criterio.</td>
+</tr>
+<tr class="even">
+<td>USE-01</td>
+<td>M</td>
+<td>NEEDS-HUMAN</td>
+<td><a href="../index.html">Evidencia</a>: No hay acta ni fecha de validación con usuarios durante diseño y desarrollo. <strong>Acción:</strong> Confirmar qué participantes y tareas se usaron y cuándo.</td>
+</tr>
+<tr class="odd">
+<td>NAV-11</td>
+<td>M</td>
+<td>NEEDS-HUMAN</td>
+<td><a href="../mapa-del-sitio.html">Evidencia</a>: Las 12 URLs del sitemap candidato devolvieron 200 en la prueba local. El 404 deliberado no es un enlace interno. <strong>Acción:</strong> Confirmar responsable, periodicidad y herramienta de revisión; la foto puntual no prueba un proceso.</td>
+</tr>
+<tr class="even">
+<td>FUN-03</td>
+<td>M</td>
+<td>NEEDS-HUMAN</td>
+<td><a href="../index.html">Evidencia</a>: La portada pública respondió 200; 10 URLs HTML públicas respondieron 200. Esto no demuestra disponibilidad anual. <strong>Acción:</strong> Aportar historial de disponibilidad.</td>
+</tr>
+<tr class="odd">
+<td>CON-06</td>
+<td>M</td>
+<td>NEEDS-HUMAN</td>
+<td><a href="../index.html">Evidencia</a>: El sitio es una entrega, sin convocatorias vencidas presentadas como abiertas. <strong>Acción:</strong> Confirmar el proceso para actualizar Colab, créditos y datos.</td>
+</tr>
+<tr class="even">
+<td>EST-02</td>
+<td>M</td>
+<td>NEEDS-HUMAN</td>
+<td><a href="../index.html">Evidencia</a>: No se proporcionó evidencia de revisión de métricas. <strong>Acción:</strong> Confirmar responsable, frecuencia y qué cambio se hizo a partir de métricas.</td>
+</tr>
+<tr class="odd">
+<td>EST-03</td>
+<td>R</td>
+<td>NEEDS-HUMAN</td>
+<td><a href="../index.html">Evidencia</a>: La rama tiene 12 documentos HTML; no hay acceso a estadísticas institucionales. <strong>Acción:</strong> Pedir las métricas al administrador si se necesita compararlas.</td>
+</tr>
+<tr class="even">
+<td>SOP-03</td>
+<td>R</td>
+<td>NEEDS-HUMAN</td>
+<td><a href="../creditos.html">Evidencia</a>: Se identifican alumnado y profesor, no responsables formales de edición o publicación. <strong>Acción:</strong> Confirmar roles si el sitio pasa a operación institucional.</td>
+</tr>
+<tr class="odd">
+<td>CTL-01</td>
+<td>S</td>
+<td>NOT-VERIFIED</td>
+<td><a href="../cinematografico.html">Evidencia</a>: Hay un diálogo de minijuego con botón Cerrar; no se ejecutó Esc en todos los flujos. <strong>Acción:</strong> Probar cierre con Esc, devolución de foco y cancelación.</td>
+</tr>
+<tr class="even">
+<td>CTL-03</td>
+<td>R</td>
+<td>NOT-VERIFIED</td>
+<td><a href="../index.html">Evidencia</a>: viewport no fija máximo ni desactiva zoom; se probó reflujo, no ampliación real de texto al 200 % en todos los flujos.</td>
+</tr>
+<tr class="odd">
+<td>CLA-03</td>
+<td>M</td>
+<td>NOT-VERIFIED</td>
+<td><a href="../cinematografico.html">Evidencia</a>: En la portada no hay animación; la película y la simulación se mueven para representar flujos. No se inventariaron todas las animaciones de juegos y escenas.</td>
+</tr>
+<tr class="even">
+<td>CLA-08</td>
+<td>R</td>
+<td>NOT-VERIFIED</td>
+<td><a href="../cinematografico.html">Evidencia</a>: No se realizó un recuento consistente de más de 1500 palabras en las vistas que cambian por escena y modo.</td>
+</tr>
+<tr class="odd">
+<td>CLA-12</td>
+<td>M</td>
+<td>NOT-VERIFIED</td>
+<td><a href="../index.html">Evidencia</a>: Chromium operativo; Firefox no abrió su perfil en este entorno y WebKit no arrancó por bibliotecas del sistema. <strong>Acción:</strong> Repetir portada e interiores en Gecko y WebKit.</td>
+</tr>
+<tr class="even">
+<td>VIS-08</td>
+<td>M</td>
+<td>NOT-VERIFIED</td>
+<td><a href="../sitemap.xml">Evidencia</a>: En la rama, XML bien formado y sus 12 destinos verificaron 200 en servidor local. El sitemap público actual devuelve 404; la rama no está desplegada. <strong>Acción:</strong> Verificar públicamente después de publicar.</td>
+</tr>
+<tr class="odd">
+<td>VIS-09</td>
+<td>M</td>
+<td>NOT-VERIFIED</td>
+<td><a href="../index.html">Evidencia</a>: El texto oculto de la nueva portada corresponde al salto de navegación. No se compararon sistemáticamente variantes por agente de usuario.</td>
+</tr>
+<tr class="even">
+<td>ACC-02</td>
+<td>M</td>
+<td>NOT-VERIFIED</td>
+<td><a href="../cinematografico.html">Evidencia</a>: Se cargó Cine con movimiento reducido; no se midió el destello ni la capacidad de pausa de toda la muestra.</td>
+</tr>
+<tr class="odd">
+<td>ACC-10</td>
+<td>M*</td>
+<td>NOT-VERIFIED</td>
+<td><a href="../problema.html?id=agua">Evidencia</a>: Se vieron tablas de datos en las fichas, pero no se verificó lectura fila a fila con tecnología de apoyo ni todas las tablas dinámicas.</td>
+</tr>
+<tr class="even">
+<td>IMG-09</td>
+<td>M</td>
+<td>NOT-VERIFIED</td>
+<td><a href="../index.html">Evidencia</a>: Se consultó la guía de identidad de Visibilidad Web, pero no se recibió un paquete EXTRA_SOURCES ni una validación de marca de la entidad.</td>
+</tr>
+<tr class="odd">
+<td>CLA-06</td>
+<td>S</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Orden visible: identidad, ficha y alumnado, cuadernos, ubicación y créditos.</td>
+</tr>
+<tr class="even">
+<td>RET-02</td>
+<td>S</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: No hay correo del proyecto ni formulario de sugerencias visible. <strong>Acción:</strong> Vincular un canal confirmado, no el contacto personal del profesor.</td>
+</tr>
+<tr class="odd">
+<td>ACC-04</td>
+<td>S</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Portada en system-ui, 16 px y 24 px de interlínea; texto principal 13.73:1.</td>
+</tr>
+<tr class="even">
+<td>NAV-07</td>
+<td>R</td>
+<td>PASS</td>
+<td><a href="../problema.html?id=basura">Evidencia</a>: Máximo 2 clics: Inicio → Mapa del sitio → ficha PET o minijuego (abrir Menú no navega).</td>
+</tr>
+<tr class="odd">
+<td>NAV-10</td>
+<td>R</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: generador.html, mapa-pet.html y simulacion.html quedan fuera de la navegación interna; son redirecciones de compatibilidad, no páginas de contenido. <strong>Acción:</strong> Conservar las redirecciones; acordar si se excluyen del inventario de huérfanas.</td>
+</tr>
+<tr class="even">
+<td>CON-02</td>
+<td>R</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: La ficha académica, el alumnado y los cuatro cuadernos están agrupados.</td>
+</tr>
+<tr class="odd">
+<td>CON-03</td>
+<td>R</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Las tarjetas usan una pregunta corta y una acción; la sección de cuadernos no exige conocer el modo cinematográfico.</td>
+</tr>
+<tr class="even">
+<td>CON-04</td>
+<td>R</td>
+<td>FAIL</td>
+<td><a href="../problema.html?id=basura">Evidencia</a>: Se explican variables matemáticas dentro de las fichas, pero no hay glosario conjunto del vocabulario técnico. <strong>Acción:</strong> Vincular un glosario breve si se amplía la audiencia.</td>
+</tr>
+<tr class="odd">
+<td>CLA-02</td>
+<td>R</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Las tarjetas y el bloque de alumnado se separan con interlineado y espacio, sin duplicar la navegación.</td>
+</tr>
+<tr class="even">
+<td>CLA-05</td>
+<td>R</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Portada de título y texto corrido sin párrafos en negrita o mayúsculas; PET, FES y UNAM son siglas.</td>
+</tr>
+<tr class="odd">
+<td>COH-01</td>
+<td>R</td>
+<td>PARTIAL</td>
+<td><a href="../problema.html?id=basura">Evidencia</a>: «Contenedores de PET» en portada y mapa del sitio, pero el título de la ficha al ejecutarse es «La cafetería | Cálculo III». <strong>Acción:</strong> Alinear títulos de ficha, menús y encabezados.</td>
+</tr>
+<tr class="even">
+<td>VIS-06</td>
+<td>R</td>
+<td>FAIL</td>
+<td><a href="../index.html">Evidencia</a>: Los cuadernos se enlazan, pero no se ofrecen sus resultados completos en PDF. <strong>Acción:</strong> Si se necesita consulta sin conexión, ofrecer PDF accesible.</td>
+</tr>
+<tr class="odd">
+<td>IMG-10</td>
+<td>R</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: El encabezado en Chromium a 1024×768 cabe en el ancho y muestra ambos emblemas completos.</td>
+</tr>
+<tr class="even">
+<td>PLA-01</td>
+<td>R</td>
+<td>PARTIAL</td>
+<td><a href="../index.html">Evidencia</a>: Se optó por WebP con transparencia. El escudo UNAM pesa 43 628 B, por encima de los 40 KB de la plantilla orientativa.</td>
+</tr>
+<tr class="odd">
+<td>NAV-04</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Cine, generador, mapa y cuadernos son destinos directos del inicio; Menú se abre con teclado y no carga otra página.</td>
+</tr>
+<tr class="even">
+<td>NAV-05</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../mapa-del-sitio.html">Evidencia</a>: Mapa HTML enlazado desde la portada con fichas, herramientas y juegos; conserva 11 enlaces de contenido sin JavaScript.</td>
+</tr>
+<tr class="odd">
+<td>NAV-09</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Menú orientado a tareas: cuadernos, película, generador y mapa; no refleja un organigrama.</td>
+</tr>
+<tr class="even">
+<td>FUN-01</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Abrir Colab: 1 clic; abrir Cine y generador: un enlace tras desplegar Menú. Acceso a Colab comprobado hasta el enlace, no a permisos de los cuadernos.</td>
+</tr>
+<tr class="odd">
+<td>FUN-02</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: «Abrir en Colab», «Modo cinematográfico» y «Crear mapa de puntos» identifican para qué sirve cada servicio.</td>
+</tr>
+<tr class="even">
+<td>FUN-04</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: El código de la muestra no requiere object, embed ni applet; usa HTML, SVG, canvas y scripts.</td>
+</tr>
+<tr class="odd">
+<td>FUN-05</td>
+<td>M*</td>
+<td>PASS</td>
+<td><a href="../cinematografico.html">Evidencia</a>: El único iframe observado sirve al minijuego y tiene title="Minijuego del campus"; no se emplea para maquetar.</td>
+</tr>
+<tr class="even">
+<td>CON-01</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: A 1024×768, el título, profesor, alumnado y los cuatro accesos a Colab aparecen en el primer pantallazo; fin de tarjetas en y=628 px.</td>
+</tr>
+<tr class="odd">
+<td>CON-05</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: La portada para el alumnado pregunta «¿Cuántos autos caben y qué área requiere cada escenario de demanda?» y enlaza al cuaderno.</td>
+</tr>
+<tr class="even">
+<td>CON-08</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: La portada da la dirección en texto y enlaza «Plano y ubicación de la FES Acatlán» a la página oficial.</td>
+</tr>
+<tr class="odd">
+<td>CLA-01</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Portada sin animación, con dos emblemas, una ficha académica y cuatro tarjetas; sin imágenes decorativas de fondo.</td>
+</tr>
+<tr class="even">
+<td>CLA-07</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: La portada expone la entrega en frases breves; la información base no está escondida en la película.</td>
+</tr>
+<tr class="odd">
+<td>CLA-11</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Chromium: ventana 1024×768, documento 1024×768; el pie termina en y=753 px. A 320 px el desplazamiento es vertical.</td>
+</tr>
+<tr class="even">
+<td>IDI-01</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../english.html">Evidencia</a>: Portada en inglés escrita como HTML. Los cuadernos y las herramientas son entregas en español para el curso; la traducción avisa de ello.</td>
+</tr>
+<tr class="odd">
+<td>IDI-02</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../english.html">Evidencia</a>: Enlaces English y Español, con hreflang, llevan a la otra versión en ambos sentidos.</td>
+</tr>
+<tr class="even">
+<td>IDI-03</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../english.html">Evidencia</a>: Revisión de títulos, navegación, preguntas y nota de idioma: la traducción mantiene nombres y sentido técnico.</td>
+</tr>
+<tr class="odd">
+<td>AYU-01</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Las preguntas describen los cuadernos y el botón nombra el servicio; la portada no requiere instrucciones.</td>
+</tr>
+<tr class="even">
+<td>AYU-02</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../herramientas/generador.html">Evidencia</a>: La instrucción de elegir una ubicación o escribir coordenadas aparece junto al canvas; Cine explica flechas y pantalla completa.</td>
+</tr>
+<tr class="odd">
+<td>RET-03</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../herramientas/generador.html">Evidencia</a>: El formulario del generador agrega puntos localmente, sin enviar información. Su código actualiza el estado tras agregar un punto; no hay formularios de envío al servidor.</td>
+</tr>
+<tr class="even">
+<td>RET-05</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: La portada muestra «Última actualización: 10 de diciembre de 2026» en time[datetime="2026-12-10"].</td>
+</tr>
+<tr class="odd">
+<td>ERR-01</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="https://luismac2022.github.io/C3/auditoria-lineamientos-404-check">Evidencia</a>: El 404 de prueba muestra una página de error visible; reportValidity() bloqueó un nombre vacío, enfocó #name y mostró el aviso del navegador sin enviar el formulario.</td>
+</tr>
+<tr class="even">
+<td>VIS-03</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../problema.html?id=basura">Evidencia</a>: 12/12 URLs usan nombres reconocibles. Las fichas usan id de tema legible (por ejemplo, id=basura), no identificadores numéricos opacos. (12/12).</td>
+</tr>
+<tr class="odd">
+<td>VIS-04</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: Chromium contó 0 imágenes HTML sin alt en 12 páginas; los dos logos tienen nombres institucionales. (12/12).</td>
+</tr>
+<tr class="even">
+<td>VIS-12</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: No se observó IP literal en el host, el sitemap ni los enlaces de navegación muestreados. La IP de prueba local no se publica.</td>
+</tr>
+<tr class="odd">
+<td>IMG-08</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../creditos.html">Evidencia</a>: Créditos enlazados desde el pie nuevo; documentan autoría académica y fuentes de los emblemas.</td>
+</tr>
+<tr class="even">
+<td>ANI-01</td>
+<td>M</td>
+<td>PASS</td>
+<td><a href="../index.html">Evidencia</a>: No se encontró Flash o Shockwave. Menú y cuadernos de portada funcionan sin JS.</td>
+</tr>
+<tr class="odd">
+<td>CTL-02</td>
+<td>M</td>
+<td>N/A</td>
+<td><a href="../index.html">Evidencia</a>: No hay inicio de sesión propio en C3. Colab es un sitio externo y no se auditó su autenticación.</td>
+</tr>
+<tr class="even">
+<td>CON-07</td>
+<td>R</td>
+<td>N/A</td>
+<td><a href="../english.html">Evidencia</a>: La portada se tradujo como página propia; no se instaló traducción automática.</td>
+</tr>
+<tr class="odd">
+<td>RET-04</td>
+<td>R</td>
+<td>N/A</td>
+<td><a href="../index.html">Evidencia</a>: La muestra no contiene contenido que requiera complementos.</td>
+</tr>
+<tr class="even">
+<td>VIS-07</td>
+<td>R</td>
+<td>N/A</td>
+<td><a href="../index.html">Evidencia</a>: No se proporcionó una lista de URLs históricas para verificar; esta rama no retira ni renombra páginas.</td>
+</tr>
+<tr class="odd">
+<td>VIS-10</td>
+<td>M</td>
+<td>N/A</td>
+<td><a href="../index.html">Evidencia</a>: No hay noticias ni calendario que se actualicen periódicamente; el sitio es la entrega de un proyecto.</td>
+</tr>
+<tr class="even">
+<td>VIS-13</td>
+<td>M</td>
+<td>N/A</td>
+<td><a href="../cinematografico.html">Evidencia</a>: La “película” se genera con HTML, SVG y JavaScript; no hay video o audio embebido en la muestra. El respaldo de la animación se juzga en ANI-03.</td>
+</tr>
+<tr class="odd">
+<td>ACC-05</td>
+<td>R</td>
+<td>N/A</td>
+<td><a href="../cinematografico.html">Evidencia</a>: No hay audio o video grabado en la muestra; se verifica la animación generada en ANI-03.</td>
+</tr>
+<tr class="even">
+<td>ACC-06</td>
+<td>M*</td>
+<td>N/A</td>
+<td><a href="../cinematografico.html">Evidencia</a>: No se emplea map/area. Los mapas son SVG o canvas.</td>
+</tr>
+<tr class="odd">
+<td>ANI-02</td>
+<td>M</td>
+<td>N/A</td>
+<td><a href="../index.html">Evidencia</a>: No hay recursos Flash (tecnología obsoleta).</td>
+</tr>
+<tr class="even">
+<td>SOP-01</td>
+<td>M</td>
+<td>N/A</td>
+<td><a href="../index.html">Evidencia</a>: El sitio usa archivos estáticos sin CMS.</td>
+</tr>
+<tr class="odd">
+<td>SOP-02</td>
+<td>S</td>
+<td>N/A</td>
+<td><a href="../index.html">Evidencia</a>: No se detectó CMS ni extensiones de CMS.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="anexo-c--datos-para-comparar-auditorías">Anexo C · Datos para comparar auditorías</h2>
+<p><a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/auditoria/resultados.json">resultados.json</a> contiene los estados de las 103 reglas y su evidencia.</p>
+
+<footer>Fuente: <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/auditoria/LINEAMIENTOS-WEB-UNAM.md">documentación de C3 · cb0068f</a>. Este sitio es una copia de esa revisión.</footer></main>
+<aside class="indice"><nav aria-label="En esta página"><p class="rotulo">En esta página</p><ul><li class="nivel-2"><a href="#veredicto-no-cumple">Veredicto: NO CUMPLE</a></li><li class="nivel-2"><a href="#incumplimientos-obligatorios">Incumplimientos obligatorios</a></li><li class="nivel-2"><a href="#comprobaciones-de-la-portada">Comprobaciones de la portada</a></li><li class="nivel-2"><a href="#confirmaciones-y-pruebas-pendientes">Confirmaciones y pruebas pendientes</a></li><li class="nivel-2"><a href="#conflictos-del-lineamiento-aplicados">Conflictos del lineamiento aplicados</a></li><li class="nivel-2"><a href="#anexo-a--muestra">Anexo A · Muestra</a></li><li class="nivel-2"><a href="#anexo-b--tabla-completa">Anexo B · Tabla completa</a></li><li class="nivel-2"><a href="#anexo-c--datos-para-comparar-auditorías">Anexo C · Datos para comparar auditorías</a></li></ul></nav></aside></div>
+</body></html>

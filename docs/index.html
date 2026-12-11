@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Abre el proyecto, consulta los cuadernos y encuentra la guía que necesitas."><title>Inicio · Documentación de Cálculo III</title>
+<link rel="stylesheet" href="estilo-docs.css"></head><body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header class="barra"><div class="barra-in"><a class="marca" href="index.html"><span class="sellos"><img src="../assets/identidad/unam-oro.webp" width="33" height="38" alt=""><img src="../assets/identidad/acatlan-oro.webp" width="31" height="38" alt=""></span><span><strong>Cálculo III</strong><small>Documentación · FES Acatlán</small></span></a>
+<nav aria-label="Proyecto original"><a href="../index.html">Proyecto</a><a href="../resultados.html">Resultados</a></nav></div></header>
+<div class="marco"><aside class="menu"><nav aria-label="Documentación"><p class="rotulo">Documentación</p><ul><li><a href="index.html" aria-current="page">Inicio</a></li><li><a href="arquitectura.html">Arquitectura</a></li><li><a href="datos.html">Datos y entregas</a></li><li><a href="simulacion.html">Cine y simulación</a></li><li><a href="juegos.html">Minijuegos</a></li><li><a href="mantenimiento.html">Mantenimiento</a></li><li><a href="resiliencia.html">Resiliencia</a></li><li><a href="rendimiento.html">Rendimiento</a></li><li><a href="auditoria.html">Auditoría web</a></li><li><a href="identidad.html">Identidad visual</a></li></ul></nav></aside>
+<main id="contenido" tabindex="-1"><p class="ceja">PROYECTO ACADÉMICO · FES ACATLÁN</p><h1>Documentación de Cálculo III</h1>
+<p>Proyecto académico de la FES Acatlán. Presenta cuatro problemas del campus: FES Directo, estacionamiento, volumen de agua y contenedores de PET. La portada enlaza a los cuadernos de Colab. El modo cinematográfico ofrece una película y una simulación del campus. El sitio es estático; no requiere compilar ni instalar dependencias.</p>
+<h2 id="abrir-el-sitio">Abrir el sitio</h2>
+<ul>
+<li>Abre la <a href="../index.html">portada del proyecto</a> para consultar los cuadernos de Colab. Para leer las cuatro entregas sin conexión, abre <a href="../resultados.html">resultados.html</a> o la <a href="../respaldo/resultados.txt">versión en texto</a>. Los cuadernos de Colab sí requieren conexión.</li>
+<li>Para usar las fichas interactivas, <a href="../cinematografico.html">la película</a>, la simulación y las herramientas, ejecuta <code>python3 -m http.server</code> en la raíz y abre <a href="http://localhost:8000/">localhost:8000</a>.</li>
+</ul>
+<section aria-labelledby="guias"><h2 id="guias">Guías y referencia</h2><div class="guias"><a href="arquitectura.html"><strong>Arquitectura</strong><span>Páginas, scripts y flujo de datos desde Colab hasta cada ficha.</span></a><a href="datos.html"><strong>Datos y entregas</strong><span>Esquemas JSON, cifras de referencia y pasos para actualizar una entrega.</span></a><a href="simulacion.html"><strong>Cine y simulación</strong><span>Escenas, modos de uso, modelos del campus y opciones de diagnóstico.</span></a><a href="juegos.html"><strong>Minijuegos</strong><span>PET y composta: reglas, integración y almacenamiento en el navegador.</span></a><a href="mantenimiento.html"><strong>Mantenimiento</strong><span>Publicación, herramientas del plano y cómo registrar otro problema.</span></a><a href="resiliencia.html"><strong>Resiliencia</strong><span>Pruebas de borrado, respaldo portátil y restauración de las entregas.</span></a><a href="rendimiento.html"><strong>Rendimiento</strong><span>Mediciones de carga y correcciones a las transiciones del cine.</span></a><a href="auditoria.html"><strong>Auditoría web</strong><span>Revisión histórica de los lineamientos UNAM, con hallazgos y pendientes.</span></a><a href="identidad.html"><strong>Identidad visual</strong><span>Procedencia de los emblemas y alcance de su uso.</span></a></div></section>
+<h2 id="antes-de-publicar">Antes de publicar</h2>
+<pre class="sh"><code>python3 herramientas/compilar_respaldo.py --check
+python3 herramientas/probar_resiliencia.py</code></pre>
+<p>Abre también las páginas del <a href="../sitemap.xml">mapa del sitio</a> desde el servidor local y revisa los enlaces antes de publicar.</p>
+
+<footer>Fuente: <a href="https://github.com/LuisMAC2022/C3/blob/cb0068fb5e57b11ea8cee80f83663513b4662d18/README.md">documentación de C3 · cb0068f</a>. Este sitio es una copia de esa revisión.</footer></main>
+<aside class="indice"><nav aria-label="En esta página"><p class="rotulo">En esta página</p><ul><li><a href="#abrir-el-sitio">Abrir el sitio</a></li><li><a href="#guias">Guías y referencia</a></li><li><a href="#antes-de-publicar">Antes de publicar</a></li></ul></nav></aside></div>
+</body></html>
